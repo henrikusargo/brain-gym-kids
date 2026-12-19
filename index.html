@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BrainFit Studio">
-  <title>BrainFit Studio v2.0 — Kids to Adults</title>
+  <title>BrainFit Studio v2.1 — Kids to Adults</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -35,7 +35,7 @@
         <b>Belajar tanpa tekanan</b>
         <p>Luangkan waktu, nikmati proses, dan gunakan pemanasan gerak 2 menit sebelum mulai.</p>
       </div>
-      <div class="version">BrainFit Studio <span>v2.0 PWA</span></div>
+      <div class="version">BrainFit Studio <span>v2.1 PWA</span></div>
     </div>
   </aside>
 
@@ -140,8 +140,12 @@
           </div>
           <div class="preview-footer">
             <button id="key" class="outline">✓ Kunci jawaban</button>
-            <button id="print" class="primary">⎙ Cetak / Simpan PDF</button>
-            <button id="check" class="primary" hidden>✓ Periksa jawaban</button>
+            <div class="footer-actions">
+              <button id="resetPage" class="outline" hidden title="Hapus semua jawaban di halaman ini untuk mengulang">↺ Mulai ulang</button>
+              <button id="newSet" class="outline" hidden title="Buat kombinasi soal acak baru">⟳ Soal baru</button>
+              <button id="print" class="primary">⎙ Cetak / Simpan PDF</button>
+              <button id="check" class="primary" hidden>✓ Periksa jawaban</button>
+            </div>
           </div>
           <div id="feedback" class="feedback" role="status"></div>
         </section>
@@ -159,6 +163,7 @@
         <div class="warmup-controls">
           <span id="warmupClock" class="warmup-clock">02:00</span>
           <button id="warmupBtn" class="primary">▶ Mulai</button>
+          <button id="warmupResetBtn" class="outline quiet" title="Kembalikan timer ke 02:00">↺ Reset</button>
         </div>
       </div>
       <div class="syllabus-top">
@@ -167,7 +172,10 @@
           <button class="syl-tab" data-syl="4">🌱 Usia 4 Tahun (Discovery)</button>
           <button class="syl-tab" data-syl="5">🎨 Usia 5 Tahun (Adventure)</button>
         </div>
-        <button id="printObsBtn" class="outline">⎙ Cetak Laporan MM/BB/M</button>
+        <div class="syl-top-actions">
+          <button id="resetObsBtn" class="outline quiet" title="Kosongkan semua status observasi pada usia ini">↺ Reset Observasi</button>
+          <button id="printObsBtn" class="outline">⎙ Cetak Laporan MM/BB/M</button>
+        </div>
       </div>
       <div id="syllabusList" class="syllabus-grid"></div>
     </div>
@@ -207,8 +215,9 @@
               <button class="color-dot" data-color="#dc2626" style="background:#dc2626" title="Merah"></button>
               <button class="color-dot" data-color="#d97706" style="background:#d97706" title="Oranye"></button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              <button id="clearCanvasBtn" class="outline quiet">🧹 Bersihkan Coretan</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button id="undoCanvasBtn" class="outline quiet" disabled title="Batalkan goresan terakhir">↩ Batalkan (Undo)</button>
+              <button id="clearCanvasBtn" class="outline quiet" title="Hapus semua coretan dan mulai ulang">↺ Mulai Ulang Coretan</button>
             </div>
           </div>
           <div id="canvasHost">
@@ -244,7 +253,7 @@
     <!-- VIEW 6: PANDUAN -->
     <div id="guide" class="view" hidden>
       <section class="page-title">
-        <h1>Panduan BrainFit Studio v2.0</h1>
+        <h1>Panduan BrainFit Studio v2.1</h1>
         <p>Cara memaksimalkan Worksheet Studio, Silabus 3–5 Tahun, Kanvas Motorik, dan Mode Offline (PWA).</p>
       </section>
       <div class="guide-grid">

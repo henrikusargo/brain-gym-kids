@@ -59,3 +59,15 @@
 .obs-table th,.obs-table td{border:1px solid #dce4df;padding:8px;text-align:left}
 .obs-table th{background:#edf3ef;color:#244d46}
 @media(max-width:860px){.canvas-layout{grid-template-columns:1fr}}
+
+
+/* === v2.1 Controls: Reset, Undo & Cancel Selection === */
+.qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.qclear{border:1px solid #dce5dd;background:#fff;color:#738078;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;line-height:1.2;flex:none}
+.qclear:hover{background:#fde2e1;border-color:#e5a9a7;color:#a93f3c}
+.footer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.obs-clear{border:0;background:transparent;padding:6px 8px;border-radius:6px;font-size:12px;font-weight:800;color:#94a3b8}
+.obs-clear:hover{background:#fde2e1;color:#b91c1c}
+.syl-top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sym-actions{display:flex;justify-content:center;gap:10px;margin-top:8px}
+@media print{.qclear,.obs-clear,.sym-actions{display:none!important}}
