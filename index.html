@@ -1,1501 +1,565 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brain Gym Kids (Usia 3–5 Tahun) — Aplikasi Stimulasi Kognitif</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --font-main: 'Nunito', system-ui, -apple-system, sans-serif;
-    }
-    body {
-      font-family: var(--font-main);
-      background-color: #f8fafc;
-      color: #1e293b;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Mode Hemat Tinta */
-    body.ink-saving {
-      filter: grayscale(100%) contrast(110%);
-      background-color: #ffffff !important;
-    }
-    body.ink-saving * {
-      box-shadow: none !important;
-    }
-    /* Siluet untuk BG4-02 */
-    .silhouette {
-      filter: brightness(0);
-      opacity: 0.85;
-    }
-    /* Kanvas ramah sentuh */
-    canvas.draw-canvas {
-      touch-action: none;
-      cursor: crosshair;
-      background: #ffffff;
-      border-radius: 1rem;
-    }
-    /* Animasi Konfeti & Bintang */
-    @keyframes popIn {
-      0% { transform: scale(0.6); opacity: 0; }
-      70% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .animate-pop {
-      animation: popIn 0.35s ease-out forwards;
-    }
-    @keyframes floatStar {
-      0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(-70px) scale(1.4); opacity: 0; }
-    }
-    .star-burst {
-      position: fixed;
-      pointer-events: none;
-      z-index: 100;
-      font-size: 2rem;
-      animation: floatStar 1s ease-out forwards;
-    }
-    /* Print-friendly untuk Laporan & Silabus */
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; }
-      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
-      @page { size: A4 portrait; margin: 12mm; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Brain Gym Kids — Usia 3–5 Tahun</title>
+<meta name="description" content="Aplikasi stimulasi kognitif dan motorik halus untuk anak usia 3–5 tahun (30 sesi progresif).">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Brain Gym Kids">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root {
+    --bg: #f4f7fb; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+    --accent: #2563eb; --accent-soft: #eff6ff; --border: #dbe3ee;
+    --ok: #16a34a; --warn: #d97706; --info: #0284c7;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 40;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; color: var(--accent); }
+  .pill { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+  .pill.online { background: #dcfce7; color: #166534; }
+  .pill.offline { background: #fef3c7; color: #92400e; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input[type="text"] {
+    padding: 8px 13px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text); font-weight: 600; font-size: 0.88rem;
+  }
+  button { cursor: pointer; transition: 0.15s; }
+  button:active { transform: scale(0.98); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.install-btn { background: #16a34a; color: #fff; border-color: #16a34a; display: none; }
+  .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .profile-bar {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .age-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .age-tab { padding: 9px 15px; border-radius: 12px; font-weight: 700; border: 1.5px solid var(--border); background: #fff; }
+  .age-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .grid-main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+  .session-list {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; max-height: 76vh; overflow-y: auto;
+  }
+  .s-item {
+    width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px;
+    border-radius: 10px; border: 1.5px solid transparent; background: #f8fafc;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .s-item.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .s-meta { font-size: 0.76rem; color: var(--muted); display: block; margin-top: 2px; }
+  .obs-tag { font-size: 0.72rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: #e2e8f0; color: #334155; }
+  .obs-tag.MM { background: #fef3c7; color: #92400e; }
+  .obs-tag.BB { background: #e0f2fe; color: #075985; }
+  .obs-tag.M  { background: #dcfce7; color: #166534; }
+  .workspace {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+  }
+  .ws-head { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+  .ws-title { font-size: 1.3rem; font-weight: 800; margin: 6px 0 4px; }
+  .ins-box { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 0.94rem; margin-bottom: 14px; }
+  .warmup-box {
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 14px;
+    margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .canvas-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  canvas {
+    width: 100%; height: auto; border: 2px solid var(--border); border-radius: 14px;
+    background: #ffffff; touch-action: none; cursor: crosshair; display: block;
+  }
+  .quiz-wrap { display: grid; gap: 10px; }
+  .quiz-row {
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .big-emoji { font-size: 2rem; letter-spacing: 6px; }
+  .opt-btn { font-size: 1.5rem; padding: 8px 16px; border-radius: 12px; background: #fff; }
+  .opt-btn.correct { background: #dcfce7; border-color: #16a34a; }
+  .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; }
+  .obs-panel {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .obs-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .obs-btn.selected { outline: 3px solid var(--accent); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 60;
+  }
+  .modal { background: #fff; border-radius: 16px; max-width: 720px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+  th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  @media (max-width: 860px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .session-list { max-height: 220px; }
+  }
+  @media print {
+    header, .profile-bar, .session-list, .no-print { display: none !important; }
+    .modal-bg { position: static; background: none; display: block !important; padding: 0; }
+    .modal { box-shadow: none; max-height: none; max-width: none; padding: 0; }
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+<header>
+  <div class="brand">
+    <span>🧠 Brain Gym Kids (3–5 Tahun)</span>
+    <span id="netBadge" class="pill online">Online</span>
+  </div>
+  <div class="top-actions">
+    <button id="btnInstall" class="install-btn">📲 Pasang Aplikasi</button>
+    <button onclick="openReport()">📋 Laporan MM/BB/M</button>
+  </div>
+</header>
 
-  <!-- HEADER / TOPBAR -->
-  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-teal-400 to-sky-500 flex items-center justify-center text-2xl shadow-sm">
-          🧠
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-800 leading-tight">Brain Gym Kids</h1>
-          <p class="text-xs font-bold text-slate-500">Program Stimulasi Kognitif • Usia 3–5 Tahun</p>
-        </div>
-      </div>
-
-      <!-- Input Nama Anak & Navigasi -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <div class="flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
-          <span class="text-sm mr-1.5">👶</span>
-          <input id="childNameInput" type="text" placeholder="Nama Anak..."
-            class="bg-transparent text-sm font-bold text-slate-700 focus:outline-none w-28 sm:w-36" />
-        </div>
-        <button onclick="openWarmupModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
-          🤸 Pemanasan
-        </button>
-        <button id="navSyllabusBtn" onclick="switchView('syllabus')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 text-white transition">
-          📚 Silabus
-        </button>
-        <button id="navReportBtn" onclick="switchView('report')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          📋 Laporan & Panduan
-        </button>
-      </div>
+<div class="container">
+  <div class="profile-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <strong>Nama Anak:</strong>
+      <input type="text" id="childName" placeholder="Tulis nama anak..." oninput="saveProfile()">
     </div>
-  </header>
-
-  <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
-
-    <!-- VIEW 1: SILABUS 5 MINGGU -->
-    <section id="viewSyllabus" class="space-y-6">
-      <!-- 3 Tab Kelompok Usia -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button id="tabAge3" onclick="selectAge('3')" class="age-tab p-4 rounded-2xl border-2 text-left transition flex items-center gap-3">
-          <span class="text-3xl">🐣</span>
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider opacity-80">Usia 3 Tahun</div>
-            <div class="text-base font-black">Brain Gym Explorer</div>
-          </div>
-        </button>
-        <button id="tabAge4" onclick="selectAge('4')" class="age-tab p-4 rounded-2xl border-2 text-left transition flex items-center gap-3">
-          <span class="text-3xl">🐬</span>
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider opacity-80">Usia 4 Tahun</div>
-            <div class="text-base font-black">Brain Gym Discovery</div>
-          </div>
-        </button>
-        <button id="tabAge5" onclick="selectAge('5')" class="age-tab p-4 rounded-2xl border-2 text-left transition flex items-center gap-3">
-          <span class="text-3xl">🚀</span>
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider opacity-80">Usia 5 Tahun</div>
-            <div class="text-base font-black">Brain Gym Adventure</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- Banner Ringkasan Usia -->
-      <div id="ageBanner" class="rounded-3xl p-5 border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 id="ageBannerTitle" class="text-xl font-black"></h2>
-          <p id="ageBannerDesc" class="text-sm font-semibold opacity-90 mt-1"></p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="bg-white/80 rounded-2xl px-4 py-2 text-center border border-black/5">
-            <div class="text-xs font-bold text-slate-500">Sesi Selesai</div>
-            <div id="ageProgressText" class="text-lg font-black text-slate-800">0 / 10</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grid 10 Kartu Sesi -->
-      <div id="sessionGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- VIEW 2: ARENA LATIHAN INTERAKTIF -->
-    <section id="viewArena" class="hidden space-y-4">
-      <div class="no-print flex flex-wrap items-center justify-between gap-2">
-        <button onclick="switchView('syllabus')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 font-extrabold text-sm text-slate-700 hover:bg-slate-50">
-          ← Kembali ke Silabus
-        </button>
-        <div class="flex items-center gap-2">
-          <button onclick="openWarmupModal()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-xs sm:text-sm hover:bg-amber-200">
-            🤸 Pemanasan 2 Menit
-          </button>
-          <button onclick="restartCurrentSession()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm hover:bg-slate-200">
-            🔄 Ulangi Sesi
-          </button>
-        </div>
-      </div>
-
-      <!-- Kartu Arena Utama -->
-      <div id="arenaCard" class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm overflow-hidden">
-        <!-- Header Sesi -->
-        <div id="arenaHeader" class="p-5 border-b border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="arenaCode" class="px-3 py-1 rounded-full text-xs font-black bg-white/90 text-slate-800"></span>
-              <span id="arenaLevel" class="px-3 py-1 rounded-full text-xs font-extrabold bg-black/10 text-slate-800"></span>
-            </div>
-            <span id="arenaWeek" class="text-xs font-extrabold uppercase tracking-wide opacity-80"></span>
-          </div>
-          <h2 id="arenaTitle" class="text-xl sm:text-2xl font-black text-slate-900"></h2>
-          <p id="arenaInstruction" class="mt-2 text-sm sm:text-base font-bold text-slate-700 bg-white/80 rounded-xl p-3 border border-black/5"></p>
-        </div>
-
-        <!-- Area Permainan -->
-        <div id="arenaStage" class="p-4 sm:p-6 min-h-[380px] flex flex-col items-center justify-center"></div>
-
-        <!-- Umpan Balik Positif & Observasi Cepat -->
-        <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div class="text-xs font-bold text-slate-500">
-            <strong>Kemampuan Dilatih:</strong> <span id="arenaSkills"></span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-extrabold text-slate-600">Observasi Pendamping:</span>
-            <div id="arenaObsButtons" class="flex gap-1.5"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: LAPORAN OBSERVASI & PANDUAN -->
-    <section id="viewReport" class="hidden space-y-6">
-      <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
-        <h2 class="text-lg font-black text-slate-800">📋 Laporan Observasi & Panduan Pendamping</h2>
-        <div class="flex flex-wrap gap-2">
-          <button id="inkToggleBtn" onclick="toggleInkSaving()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs sm:text-sm hover:bg-slate-200">
-            🖨️ Mode Hemat Tinta: OFF
-          </button>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm hover:bg-sky-700">
-            📄 Cetak Laporan / Silabus
-          </button>
-        </div>
-      </div>
-
-      <!-- Ringkasan Profil & Rekap -->
-      <div class="print-card bg-white rounded-3xl p-6 border border-slate-200 space-y-5">
-        <div class="flex flex-wrap justify-between items-end border-b border-slate-200 pb-4 gap-2">
-          <div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Laporan Perkembangan Kualitatif</div>
-            <h3 class="text-2xl font-black text-slate-800">Brain Gym Kids (Usia 3–5 Tahun)</h3>
-          </div>
-          <div class="text-right">
-            <div class="text-sm font-bold text-slate-600">Nama Anak: <span id="reportChildName" class="text-slate-900 font-black">-</span></div>
-            <div class="text-xs font-semibold text-slate-400" id="reportDate"></div>
-          </div>
-        </div>
-
-        <!-- Rekap MM / BB / M per Usia -->
-        <div id="reportStatsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-
-        <!-- Catatan Pendamping -->
-        <div>
-          <label for="companionNotes" class="block text-sm font-black text-slate-700 mb-2">📝 Catatan Observasi Orang Tua / Guru:</label>
-          <textarea id="companionNotes" rows="4" placeholder="Tuliskan minat anak, bagian yang paling disukai, atau hal yang perlu diulang dengan santai..."
-            class="w-full rounded-2xl border border-slate-300 p-3 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400"></textarea>
-        </div>
-
-        <!-- Tabel Rekap 30 Sesi -->
-        <div>
-          <h4 class="text-sm font-black text-slate-700 mb-2">📊 Rincian Status Observasi (30 Sesi)</h4>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700">
-                  <th class="p-2 border border-slate-200">Kode</th>
-                  <th class="p-2 border border-slate-200">Usia</th>
-                  <th class="p-2 border border-slate-200">Aktivitas</th>
-                  <th class="p-2 border border-slate-200">Level</th>
-                  <th class="p-2 border border-slate-200 text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody id="reportTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Panduan & Catatan Etika -->
-      <div class="print-card bg-white rounded-3xl p-6 border border-slate-200 space-y-4">
-        <h3 class="text-lg font-black text-slate-800">📘 Panduan Pendampingan 3 Tahap & Keterangan Observasi</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
-          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200">
-            <h4 class="font-black text-amber-900 mb-1">Alur Sesi Ideal (5–15 Menit)</h4>
-            <ol class="list-decimal pl-5 space-y-1 font-semibold">
-              <li><strong>Pemanasan Gerak (2 menit):</strong> Peregangan jari, tepuk silang, dan gerak mata.</li>
-              <li><strong>Aktivitas Inti (5–10 menit):</strong> Mainkan 1 sesi sesuai usia tanpa tekanan waktu.</li>
-              <li><strong>Refleksi & Apresiasi (1–2 menit):</strong> Puji usaha dan proses berpikir anak.</li>
-            </ol>
-          </div>
-          <div class="bg-teal-50 rounded-2xl p-4 border border-teal-200">
-            <h4 class="font-black text-teal-900 mb-1">Skala Observasi Kualitatif</h4>
-            <ul class="space-y-1 font-semibold">
-              <li><span class="font-black text-amber-700">MM (Mulai Mengenal):</span> Masih butuh contoh dan bantuan penuh.</li>
-              <li><span class="font-black text-sky-700">BB (Berkembang dgn Bantuan):</span> Paham aturan dasar, sesekali butuh pancingan.</li>
-              <li><span class="font-black text-emerald-700">M (Mandiri):</span> Mampu menyelesaikan aktivitas secara mandiri & antusias.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs font-semibold text-slate-600 leading-relaxed">
-          <strong>Catatan Etika & Batasan Edukatif:</strong> Aplikasi <em>Brain Gym Kids (Usia 3–5 Tahun)</em> ini dirancang semata-mata sebagai media stimulasi kognitif, latihan motorik halus, dan bermain terstruktur yang menyenangkan bagi anak usia dini. Aplikasi ini <strong>bukan alat diagnosis medis</strong> dan tidak membuat klaim medis untuk meningkatkan skor IQ maupun menyembuhkan gangguan perkembangan.
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL PEMANASAN GERAK (2 MENIT) -->
-  <div id="warmupModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-xl border border-slate-200 animate-pop space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-xl font-black text-amber-800">🤸 Pemanasan Gerak (2 Menit)</h3>
-        <button onclick="closeWarmupModal()" class="w-9 h-9 rounded-full bg-slate-100 font-black text-slate-600 hover:bg-slate-200">✕</button>
-      </div>
-      <p class="text-sm font-semibold text-slate-600">Lakukan 3 gerakan ringan ini bersama anak sebelum mulai bermain agar tubuh rileks dan siap fokus:</p>
-      <div class="space-y-2.5 text-sm font-bold text-slate-700">
-        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
-          <span class="text-2xl">🖐️</span>
-          <div><strong>1. Peregangan Jari (30 dtk):</strong> Buka-tutup kedua telapak tangan seperti bintang berkedip.</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-teal-50 border border-teal-200 flex items-center gap-3">
-          <span class="text-2xl">🙅</span>
-          <div><strong>2. Tepuk Silang / Cross Crawl (45 dtk):</strong> Sentuh lutut kiri dengan tangan kanan, lalu bergantian dengan santai.</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3">
-          <span class="text-2xl">👀</span>
-          <div><strong>3. Ikuti Arah Pandang (45 dtk):</strong> Gerakkan jari telunjuk pelan ke kiri, kanan, atas, bawah; minta mata anak mengikuti tanpa memutar kepala.</div>
-        </div>
-      </div>
-      <div class="flex items-center justify-between bg-slate-100 rounded-2xl p-3">
-        <div class="text-lg font-black text-slate-800" id="warmupTimerDisplay">02:00</div>
-        <div class="flex gap-2">
-          <button onclick="toggleWarmupTimer()" id="warmupTimerBtn" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-extrabold text-sm hover:bg-amber-600">Mulai Timer</button>
-          <button onclick="resetWarmupTimer()" class="px-3 py-2 rounded-xl bg-white border border-slate-300 font-extrabold text-sm text-slate-600">Reset</button>
-        </div>
-      </div>
-      <button onclick="closeWarmupModal()" class="w-full py-3 rounded-2xl bg-slate-800 text-white font-black text-sm hover:bg-slate-900">
-        Siap Bermain! 🚀
-      </button>
+    <div class="age-tabs">
+      <button class="age-tab active" data-age="3" onclick="selectAge(3)">🌱 Usia 3 Tahun</button>
+      <button class="age-tab" data-age="4" onclick="selectAge(4)">🔍 Usia 4 Tahun</button>
+      <button class="age-tab" data-age="5" onclick="selectAge(5)">🚀 Usia 5 Tahun</button>
     </div>
   </div>
 
-  <!-- TOAST / PESAN POSITIF -->
-  <div id="toastBox" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow-lg animate-pop"></div>
+  <div class="grid-main">
+    <aside class="session-list" id="sessionList"></aside>
+    <section class="workspace" id="workspace"></section>
+  </div>
+</div>
 
-  <script>
-    // =========================================================================
-    // 1. DATA SILABUS 30 SESI (USIA 3, 4, DAN 5 TAHUN)
-    // =========================================================================
-    const AGE_THEMES = {
-      '3': {
-        name: 'Usia 3 Tahun — Brain Gym Explorer',
-        desc: 'Fokus pada kontrol motorik halus dasar, koordinasi mata-tangan, persepsi visual warna/bentuk/ukuran, dan instruksi satu langkah (durasi ideal 5–10 menit).',
-        tabActive: 'bg-orange-100 border-orange-400 text-orange-900 shadow-sm',
-        tabIdle: 'bg-white border-slate-200 text-slate-600 hover:bg-orange-50',
-        banner: 'bg-orange-50 border-orange-200 text-orange-950',
-        headerBg: 'bg-orange-100/80',
-        btn: 'bg-orange-500 hover:bg-orange-600 text-white'
-      },
-      '4': {
-        name: 'Usia 4 Tahun — Brain Gym Discovery',
-        desc: 'Fokus pada pola berulang (AB/AAB/ABC), diskriminasi bayangan & perbedaan, koordinasi dua tangan simetris, dan memori visual awal (durasi ideal 8–10 menit).',
-        tabActive: 'bg-teal-100 border-teal-400 text-teal-900 shadow-sm',
-        tabIdle: 'bg-white border-slate-200 text-slate-600 hover:bg-teal-50',
-        banner: 'bg-teal-50 border-teal-200 text-teal-950',
-        headerBg: 'bg-teal-100/80',
-        btn: 'bg-teal-600 hover:bg-teal-700 text-white'
-      },
-      '5': {
-        name: 'Usia 5 Tahun — Brain Gym Adventure',
-        desc: 'Fokus pada penalaran logis awal, kesadaran spasial (simetri, grid, rotasi), fleksibilitas kognitif 2 ciri, dan koordinasi bilateral dinamis (durasi ideal 10–15 menit).',
-        tabActive: 'bg-sky-100 border-sky-400 text-sky-900 shadow-sm',
-        tabIdle: 'bg-white border-slate-200 text-slate-600 hover:bg-sky-50',
-        banner: 'bg-sky-50 border-sky-200 text-sky-950',
-        headerBg: 'bg-sky-100/80',
-        btn: 'bg-sky-600 hover:bg-sky-700 text-white'
-      }
-    };
+<div class="modal-bg" id="reportModal" onclick="if(event.target===this) closeReport()">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <h2 style="margin:0;">📋 Laporan Observasi Perkembangan</h2>
+      <div class="no-print" style="display:flex;gap:8px;">
+        <button class="primary" onclick="window.print()">🖨️ Cetak</button>
+        <button onclick="closeReport()">Tutup</button>
+      </div>
+    </div>
+    <p id="repInfo" style="color:var(--muted);margin:8px 0;"></p>
+    <div id="repBody"></div>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:14px;">
+      <strong>Keterangan:</strong> MM = Mulai Mengenal • BB = Berkembang dengan Bantuan • M = Mandiri. Catatan ini bersifat observasi edukatif untuk stimulasi bermain, bukan asesmen diagnosis klinis.
+    </p>
+  </div>
+</div>
 
-    const SESSIONS = [
-      // --- USIA 3 TAHUN ---
-      { code:'BG3-01', age:'3', week:'Minggu 1 • Sesi 1', level:'L1: Introduction', title:'Tebalkan Garis Menuju Rumah Hewan', skills:'Fine motor skills, Hand-eye coordination', instruction:'Ayo bantu teman hewan pulang! Tebalkan garis putus-putus dari kiri ke kanan dengan warna favoritmu.' },
-      { code:'BG3-02', age:'3', week:'Minggu 1 • Sesi 2', level:'L1: Introduction', title:'Cocokkan Warna & Bentuk Buah', skills:'Visual discrimination, Visual perception', instruction:'Ketuk satu buah di sebelah kiri, lalu ketuk buah yang SAMA di sebelah kanan!' },
-      { code:'BG3-03', age:'3', week:'Minggu 2 • Sesi 3', level:'L2: Exploration', title:'Hubungkan Pasangan Kendaraan', skills:'Visual perception, Hand-eye coordination', instruction:'Ayo pasangkan kendaraan yang sama! Ketuk gambar di kiri, lalu ketuk pasangannya di kanan.' },
-      { code:'BG3-04', age:'3', week:'Minggu 2 • Sesi 4', level:'L2: Exploration', title:'Temukan Hewan Laut yang Sama', skills:'Visual discrimination, Attention & concentration', instruction:'Lihat hewan laut di kotak contoh sebelah kiri, lalu ketuk gambar yang SAMA di sebelah kanan!' },
-      { code:'BG3-05', age:'3', week:'Minggu 3 • Sesi 5', level:'L3: Development', title:'Cari Gambar yang Berbeda', skills:'Visual discrimination, Logical thinking', instruction:'Pada setiap baris ada satu gambar yang berbeda. Ayo temukan dan ketuk gambar yang beda!' },
-      { code:'BG3-06', age:'3', week:'Minggu 3 • Sesi 6', level:'L3: Development', title:'Besar atau Kecil? Ayo Pasangkan!', skills:'Visual-spatial awareness, Visual discrimination', instruction:'Pasangkan benda berukuran BESAR di kiri dengan benda yang sama berukuran KECIL di kanan!' },
-      { code:'BG3-07', age:'3', week:'Minggu 4 • Sesi 7', level:'L4: Challenge', title:'Labirin Roket Menuju Planet (4×4)', skills:'Hand-eye coordination, Visual-spatial awareness', instruction:'Bantu roket 🚀 terbang ke planet 🪐! Gambar jalur lebar ini tanpa menabrak dinding.' },
-      { code:'BG3-08', age:'3', week:'Minggu 4 • Sesi 8', level:'L4: Challenge', title:'Kelompokkan Buah dan Hewan', skills:'Logical thinking, Attention & concentration', instruction:'Ketuk setiap gambar di atas, lalu masukkan ke keranjang BUAH atau rumah HEWAN!' },
-      { code:'BG3-09', age:'3', week:'Minggu 5 • Sesi 9', level:'L5: Mastery', title:'Tiru Gerakan Tangan Ceria', skills:'Bilateral coordination, Executive function', instruction:'Ayo tirukan 4 gerakan tangan bersama pendamping! Ketuk tombol centang setelah berhasil.' },
-      { code:'BG3-10', age:'3', week:'Minggu 5 • Sesi 10', level:'L5: Mastery', title:'Labirin Kelinci ke Rumah (5×5)', skills:'Problem solving, Hand-eye coordination', instruction:'Kelinci 🐰 ingin pulang ke rumah 🏠! Gambar jalur menuju rumah dengan hati-hati.' },
+<script>
+const SESSIONS = [
+  // USIA 3 TAHUN (10 Sesi)
+  {id:"BG3-01", age:3, wk:"M1 • Sesi 1", lvl:"L1: Introduction", title:"Tebalkan Garis ke Rumah Hewan", skills:"Fine motor, Hand-eye coordination", ins:"Ayo bantu hewan pulang! Tebalkan garis putus-putus dari kiri ke kanan dengan jari atau stylus.", type:"trace3"},
+  {id:"BG3-02", age:3, wk:"M1 • Sesi 2", lvl:"L1: Introduction", title:"Cocokkan Warna & Bentuk Buah", skills:"Visual discrimination, Perception", ins:"Lihat buah di kiri, lalu sentuh buah yang SAMA di sebelah kanan!", type:"quiz", items:[{q:"🍎", opts:["🍌","🍎","🍇"], a:1},{q:"🍌", opts:["🍌","🍊","🍎"], a:0},{q:"🍇", opts:["🍊","🍎","🍇"], a:2},{q:"🍊", opts:["🍊","🍌","🍇"], a:0}]},
+  {id:"BG3-03", age:3, wk:"M2 • Sesi 3", lvl:"L2: Exploration", title:"Hubungkan Pasangan Kendaraan", skills:"Visual perception, Hand-eye", ins:"Pilih kendaraan yang sama persis dengan contoh di kiri!", type:"quiz", items:[{q:"🚗", opts:["⛵","🚗","🚀"], a:1},{q:"🚀", opts:["🚀","🚗","✈️"], a:0},{q:"⛵", opts:["✈️","🚗","⛵"], a:2},{q:"✈️", opts:["⛵","✈️","🚀"], a:1}]},
+  {id:"BG3-04", age:3, wk:"M2 • Sesi 4", lvl:"L2: Exploration", title:"Temukan Hewan Laut yang Sama", skills:"Visual discrimination, Attention", ins:"Cari hewan laut yang sama dengan gambar di sebelah kiri.", type:"quiz", items:[{q:"🐟", opts:["🐳","🐟","🦀"], a:1},{q:"🐳", opts:["🐟","🐙","🐳"], a:2},{q:"🐙", opts:["🐙","🦀","🐟"], a:0},{q:"🦀", opts:["🐳","🦀","🐙"], a:1}]},
+  {id:"BG3-05", age:3, wk:"M3 • Sesi 5", lvl:"L3: Development", title:"Cari Gambar yang Berbeda", skills:"Visual discrimination, Logic", ins:"Satu gambar di setiap baris BERBEDA. Sentuh gambar yang berbeda!", type:"quiz", items:[{q:"Baris 1", opts:["🌸","🌸","🌳","🌸"], a:2},{q:"Baris 2", opts:["☀️","☁️","☀️","☀️"], a:1},{q:"Baris 3", opts:["🍎","🍎","🍎","🚗"], a:3},{q:"Baris 4", opts:["⭐","⭐","🌙","⭐"], a:2}]},
+  {id:"BG3-06", age:3, wk:"M3 • Sesi 6", lvl:"L3: Development", title:"Besar atau Kecil?", skills:"Visual-spatial awareness", ins:"Sentuh benda yang ukurannya PALING BESAR pada setiap baris!", type:"size", mode:"big"},
+  {id:"BG3-07", age:3, wk:"M4 • Sesi 7", lvl:"L4: Challenge", title:"Jalur Roket ke Planet (Labirin 4×4)", skills:"Hand-eye, Spatial awareness", ins:"Bantu roket terbang ke planet! Gambar jalur lebar tanpa menabrak garis.", type:"maze", n:4, s:"🚀", e:"🪐"},
+  {id:"BG3-08", age:3, wk:"M4 • Sesi 8", lvl:"L4: Challenge", title:"Kelompokkan Buah & Hewan", skills:"Logical thinking, Attention", ins:"Sentuh semua gambar yang termasuk BUAH!", type:"quiz", items:[{q:"Mana BUAH?", opts:["🐱","🍎","🐻"], a:1},{q:"Mana BUAH?", opts:["🍌","🐰","🚗"], a:0},{q:"Mana HEWAN?", opts:["🍇","🍊","🐶"], a:2},{q:"Mana HEWAN?", opts:["🐘","🍎","🍌"], a:0}]},
+  {id:"BG3-09", age:3, wk:"M5 • Sesi 9", lvl:"L5: Mastery", title:"Tiru Gerakan Tangan Ceria", skills:"Bilateral coordination, Executive", ins:"Lakukan 4 gerakan tangan ini bersama pendamping, lalu ketuk kartu jika sudah berhasil!", type:"cards", cards:["🖐️ Buka kedua telapak tangan lebar-lebar 3 kali","✊ Kepalkan lalu buka kedua tangan bersamaan","☝️ Angkat kedua jari telunjuk menunjuk ke atas","👏 Tepuk kedua lutut bersamaan sambil berhitung 1–5"]},
+  {id:"BG3-10", age:3, wk:"M5 • Sesi 10", lvl:"L5: Mastery", title:"Labirin Kelinci ke Rumah (5×5)", skills:"Problem solving, Hand-eye", ins:"Bantu kelinci mencari jalan pulang ke rumahnya!", type:"maze", n:5, s:"🐰", e:"🏠"},
 
-      // --- USIA 4 TAHUN ---
-      { code:'BG4-01', age:'4', week:'Minggu 1 • Sesi 1', level:'L1: Introduction', title:'Lanjutkan Pola AB, AAB, dan ABC', skills:'Pattern recognition, Sequential thinking', instruction:'Amati urutan gambar di setiap baris, lalu ketuk gambar yang tepat untuk mengisi kotak tanda tanya!' },
-      { code:'BG4-02', age:'4', week:'Minggu 1 • Sesi 2', level:'L1: Introduction', title:'Cocokkan Gambar dengan Bayangannya', skills:'Visual perception, Visual discrimination', instruction:'Ketuk gambar berwarna di sebelah kiri, lalu ketuk bayangan gelapnya yang cocok di kanan!' },
-      { code:'BG4-03', age:'4', week:'Minggu 2 • Sesi 3', level:'L2: Exploration', title:'Objek Tersembunyi di Laut', skills:'Visual perception, Attention & concentration', instruction:'Cari dan ketuk semua bintang laut (⭐) dan kepiting (🦀) yang bersembunyi di dasar laut!' },
-      { code:'BG4-04', age:'4', week:'Minggu 2 • Sesi 4', level:'L2: Exploration', title:'Ikuti Arah Panah Menuju Garasi', skills:'Visual-spatial awareness, Executive function', instruction:'Perhatikan arah panah contoh di sebelah kiri, lalu ketuk semua panah yang arahnya SAMA!' },
-      { code:'BG4-05', age:'4', week:'Minggu 3 • Sesi 5', level:'L3: Development', title:'Tebalkan Pola dengan Dua Tangan', skills:'Bilateral coordination, Fine motor skills', instruction:'Gunakan kedua jari atau tanganmu! Tebalkan pola cermin dari titik tengah ke arah luar.' },
-      { code:'BG4-06', age:'4', week:'Minggu 3 • Sesi 6', level:'L3: Development', title:'Urutkan Ukuran dari Kecil ke Besar (1–4)', skills:'Sequential thinking, Visual discrimination', instruction:'Ketuk gambar secara berurutan dari yang PALING KECIL (1) sampai yang PALING BESAR (4)!' },
-      { code:'BG4-07', age:'4', week:'Minggu 4 • Sesi 7', level:'L4: Challenge', title:'Temukan 5 Perbedaan di Luar Angkasa', skills:'Visual discrimination, Attention & concentration', instruction:'Bandingkan kotak ATAS dan BAWAH. Ketuk 5 benda yang berbeda pada kotak BAWAH!' },
-      { code:'BG4-08', age:'4', week:'Minggu 4 • Sesi 8', level:'L4: Challenge', title:'Hubungkan Titik 1–10 Membentuk Gambar', skills:'Fine motor skills, Sequential thinking', instruction:'Ketuk angka secara berurutan dari 1 sampai 10 untuk melihat gambar rahasia yang terbentuk!' },
-      { code:'BG4-09', age:'4', week:'Minggu 5 • Sesi 9', level:'L5: Mastery', title:'Labirin Taman Bunga (7×7)', skills:'Problem solving, Visual-spatial awareness', instruction:'Bantu beruang 🐻 menemukan bunga 🌸! Gambar jalur di kanvas dan hindari jalan buntu.' },
-      { code:'BG4-10', age:'4', week:'Minggu 5 • Sesi 10', level:'L5: Mastery', title:'Ingat & Cocokkan Gambar Buah', skills:'Visual memory, Working memory', instruction:'Hafalkan 4 buah di kotak atas selama 20 detik, lalu pilih 4 buah yang sama setelah kotak tertutup!' },
+  // USIA 4 TAHUN (10 Sesi)
+  {id:"BG4-01", age:4, wk:"M1 • Sesi 1", lvl:"L1: Introduction", title:"Lanjutkan Pola AB, AAB, ABC", skills:"Pattern recognition, Sequential", ins:"Lihat urutan gambar, lalu pilih gambar yang tepat untuk melanjutkannya!", type:"quiz", items:[{q:"🍎 🍌 🍎 🍌 🍎 ?", opts:["🍌","🍊","🍇"], a:0},{q:"⭐ ⭐ ☀️ ⭐ ⭐ ?", opts:["⭐","☀️","☁️"], a:1},{q:"🐟 🐳 🦀 🐟 🐳 ?", opts:["🐟","🐳","🦀"], a:2},{q:"🔵 🔺 🔵 🔺 🔵 ?", opts:["🔵","🔺","🟩"], a:1}]},
+  {id:"BG4-02", age:4, wk:"M1 • Sesi 2", lvl:"L1: Introduction", title:"Cocokkan Gambar & Bayangan", skills:"Visual perception, Discrimination", ins:"Pilih pasangan bentuk yang cocok dengan bayangan gelapnya!", type:"shadow"},
+  {id:"BG4-03", age:4, wk:"M2 • Sesi 3", lvl:"L2: Exploration", title:"Hitung Objek Tersembunyi di Laut", skills:"Visual perception, Attention", ins:"Hitung berapa jumlah ikan (🐟) dan bintang (⭐) di kotak berikut!", type:"count"},
+  {id:"BG4-04", age:4, wk:"M2 • Sesi 4", lvl:"L2: Exploration", title:"Ikuti Arah Panah", skills:"Visual-spatial, Executive function", ins:"Pilih panah yang arahnya SAMA dengan panah contoh di kiri!", type:"quiz", items:[{q:"➡️", opts:["⬆️","➡️","⬅️","⬇️"], a:1},{q:"⬆️", opts:["⬇️","⬅️","⬆️","➡️"], a:2},{q:"⬅️", opts:["⬅️","➡️","⬆️","⬇️"], a:0},{q:"⬇️", opts:["⬆️","➡️","⬅️","⬇️"], a:3}]},
+  {id:"BG4-05", age:4, wk:"M3 • Sesi 5", lvl:"L3: Development", title:"Tebalkan Pola Dua Tangan (Cermin)", skills:"Bilateral coordination, Fine motor", ins:"Gunakan jari tangan kiri dan kanan bersamaan! Ikuti jalur cermin dari titik tengah ke luar.", type:"bilateral"},
+  {id:"BG4-06", age:4, wk:"M3 • Sesi 6", lvl:"L3: Development", title:"Urutkan Ukuran Kecil ke Besar", skills:"Sequential thinking, Discrimination", ins:"Sentuh benda dari yang PALING KECIL terlebih dahulu!", type:"size", mode:"small"},
+  {id:"BG4-07", age:4, wk:"M4 • Sesi 7", lvl:"L4: Challenge", title:"Temukan Perbedaan Luar Angkasa", skills:"Visual discrimination, Attention", ins:"Bandingkan dua baris simbol luar angkasa, lalu pilih simbol yang BERUBAH di baris bawah!", type:"quiz", items:[{q:"Atas: 🚀 🪐 ⭐ ☀️  |  Bawah: 🚀 🪐 🌙 ☀️", opts:["🚀","🪐","🌙","☀️"], a:2},{q:"Atas: 🛸 ⭐ ☄️ 🪐  |  Bawah: 🛸 ☀️ ☄️ 🪐", opts:["🛸","☀️","☄️","🪐"], a:1},{q:"Atas: 🌍 🌙 🚀 ⭐  |  Bawah: 🌍 🌙 ✈️ ⭐", opts:["🌍","🌙","✈️","⭐"], a:2}]},
+  {id:"BG4-08", age:4, wk:"M4 • Sesi 8", lvl:"L4: Challenge", title:"Hubungkan Titik 1–10 (Rumah)", skills:"Fine motor, Sequential thinking", ins:"Tarik garis berurutan dari angka 1 sampai 10 di kanvas untuk membentuk gambar rumah!", type:"dots"},
+  {id:"BG4-09", age:4, wk:"M5 • Sesi 9", lvl:"L5: Mastery", title:"Labirin Taman Bunga (7×7)", skills:"Problem solving, Spatial awareness", ins:"Pilih jalur yang tepat agar beruang sampai ke bunga tanpa masuk jalan buntu!", type:"maze", n:7, s:"🐻", e:"🌸"},
+  {id:"BG4-10", age:4, wk:"M5 • Sesi 10", lvl:"L5: Mastery", title:"Ingat & Cocokkan 4 Buah", skills:"Visual memory, Working memory", ins:"Hafalkan 4 buah selama beberapa detik, tekan 'Sembunyikan', lalu pilih 4 buah yang tadi dilihat!", type:"memory"},
 
-      // --- USIA 5 TAHUN ---
-      { code:'BG5-01', age:'5', week:'Minggu 1 • Sesi 1', level:'L1: Introduction', title:'Pola Dua Tangan: Lazy 8 & Cermin', skills:'Bilateral coordination, Hand-eye coordination', instruction:'Ikuti jalur angka 8 tidur (Lazy 8) dari titik tengah berulang kali dengan lancar!' },
-      { code:'BG5-02', age:'5', week:'Minggu 1 • Sesi 2', level:'L1: Introduction', title:'Lengkapi Gambar Simetris pada Grid', skills:'Visual-spatial awareness, Fine motor skills', instruction:'Ketuk kotak-kotak di sebelah kanan garis merah agar membentuk bayangan cermin yang simetris!' },
-      { code:'BG5-03', age:'5', week:'Minggu 2 • Sesi 3', level:'L2: Exploration', title:'Salin Pola pada Kotak Grid 4×4', skills:'Visual-spatial awareness, Attention & concentration', instruction:'Amati letak kotak berwarna di kiri, lalu ketuk kotak di grid kanan agar polanya sama persis!' },
-      { code:'BG5-04', age:'5', week:'Minggu 2 • Sesi 4', level:'L2: Exploration', title:'Susun Urutan Gambar Cerita (1–4)', skills:'Sequential thinking, Logical thinking', instruction:'Ketuk 4 kartu cerita secara berurutan dari kejadian pertama (1) hingga terakhir (4)!' },
-      { code:'BG5-05', age:'5', week:'Minggu 3 • Sesi 5', level:'L3: Development', title:'Sudoku Gambar 4×4 Lautan', skills:'Logical thinking, Problem solving', instruction:'Isi kotak kosong dengan 🐟, ⭐, ⛵, atau 🐳. Tidak boleh ada gambar sama dalam satu baris, kolom, atau kotak 2×2!' },
-      { code:'BG5-06', age:'5', week:'Minggu 3 • Sesi 6', level:'L3: Development', title:'Ikuti Kombinasi Arah Menuju Tujuan', skills:'Working memory, Visual-spatial awareness', instruction:'Mulai dari bintang (★), ikuti langkah panah di atas satu per satu, lalu ketuk kotak tujuan akhirnya!' },
-      { code:'BG5-07', age:'5', week:'Minggu 4 • Sesi 7', level:'L4: Challenge', title:'Hubungkan Angka dan Simbol Rahasia', skills:'Processing speed, Attention & concentration', instruction:'Lihat tabel kunci simbol, lalu ketik angka yang sesuai di bawah setiap simbol rahasia!' },
-      { code:'BG5-08', age:'5', week:'Minggu 4 • Sesi 8', level:'L4: Challenge', title:'Kelompokkan Berdasarkan Dua Ciri', skills:'Cognitive flexibility, Logical thinking', instruction:'Ketuk benda di atas, lalu masukkan ke kotak tabel sesuai DUA cirinya (Bentuk & Ukuran)!' },
-      { code:'BG5-09', age:'5', week:'Minggu 5 • Sesi 9', level:'L5: Mastery', title:'Cari Pasangan Bentuk yang Diputar', skills:'Visual-spatial awareness, Problem solving', instruction:'Amati bentuk di kiri. Ketuk pilihan yang menunjukkan bentuk SAMA setelah diputar!' },
-      { code:'BG5-10', age:'5', week:'Minggu 5 • Sesi 10', level:'L5: Mastery', title:'Labirin 10×10 & Teka-Teki Logika', skills:'Problem solving, Executive function', instruction:'1) Selesaikan labirin kucing 🐱 menuju bintang ⭐. 2) Jawab 3 teka-teki logika singkat di bawah!' }
-    ];
+  // USIA 5 TAHUN (10 Sesi)
+  {id:"BG5-01", age:5, wk:"M1 • Sesi 1", lvl:"L1: Introduction", title:"Pola Angka 8 Tidur (Lazy 8)", skills:"Bilateral coordination, Hand-eye", ins:"Ikuti jalur angka 8 tidur dari titik tengah menggunakan jari kiri dan kanan bergantian atau bersamaan!", type:"lazy8"},
+  {id:"BG5-02", age:5, wk:"M1 • Sesi 2", lvl:"L1: Introduction", title:"Lengkapi Gambar Simetris", skills:"Visual-spatial, Fine motor", ins:"Sentuh kotak di sisi KANAN agar menjadi cerminan simetris dari pola biru di sisi KIRI!", type:"symmetry"},
+  {id:"BG5-03", age:5, wk:"M2 • Sesi 3", lvl:"L2: Exploration", title:"Salin Pola Grid 4×4", skills:"Visual-spatial, Attention", ins:"Salin posisi kotak biru dari grid contoh di kiri ke grid kosong di sebelah kanan!", type:"copygrid"},
+  {id:"BG5-04", age:5, wk:"M2 • Sesi 4", lvl:"L2: Exploration", title:"Susun Urutan Cerita", skills:"Sequential & Logical thinking", ins:"Pilih kejadian mana yang terjadi PERTAMA, KEDUA, dan TERAKHIR!", type:"quiz", items:[{q:"Menanam bunga — Mana langkah PERTAMA?", opts:["🌸 Bunga mekar","🌱 Menanam biji","🌳 Tumbuh tinggi"], a:1},{q:"Roket luar angkasa — Mana langkah TERAKHIR?", opts:["🚀 Siap meluncur","☁️ Menembus awan","🪐 Tiba di planet"], a:2},{q:"Mencuci tangan — Mana langkah PERTAMA?", opts:["🧼 Pakai sabun","💧 Basahi tangan","🧻 Keringkan handuk"], a:1}]},
+  {id:"BG5-05", age:5, wk:"M3 • Sesi 5", lvl:"L3: Development", title:"Sudoku Gambar 4×4 Lautan", skills:"Logical thinking, Problem solving", ins:"Ketuk kotak kosong untuk mengganti simbol (🐟 ⭐ ⛵ 🐳). Tidak boleh ada simbol sama di 1 baris, kolom, atau kotak 2×2!", type:"sudoku4"},
+  {id:"BG5-06", age:5, wk:"M3 • Sesi 6", lvl:"L3: Development", title:"Ikuti Kombinasi Arah", skills:"Working memory, Spatial awareness", ins:"Bayangkan mulai dari tengah, ikuti urutan panah, lalu pilih hasil arah akhir yang benar!", type:"quiz", items:[{q:"Jika menghadap ⬆️ lalu belok KANAN 1 kali:", opts:["➡️","⬅️","⬇️"], a:0},{q:"Jika menghadap ➡️ lalu putar BALIK (180°):", opts:["⬆️","⬅️","⬇️"], a:1},{q:"Langkah: 2 langkah ke kanan, lalu 1 langkah ke atas. Arah terakhir:", opts:["⬅️","⬇️","⬆️"], a:2}]},
+  {id:"BG5-07", age:5, wk:"M4 • Sesi 7", lvl:"L4: Challenge", title:"Angka & Simbol Rahasia", skills:"Processing speed, Attention", ins:"Kunci: ⭐=1, 🍎=2, 🐟=3, 🚀=4. Terjemahkan kode simbol berikut!", type:"quiz", items:[{q:"⭐ 🍎 🚀 =", opts:["1-2-4","1-3-4","2-1-4"], a:0},{q:"🐟 ⭐ 🍎 =", opts:["3-2-1","3-1-2","4-1-2"], a:1},{q:"🚀 🐟 ⭐ =", opts:["4-3-1","4-2-1","3-4-1"], a:0}]},
+  {id:"BG5-08", age:5, wk:"M4 • Sesi 8", lvl:"L4: Challenge", title:"Kelompokkan Dua Ciri", skills:"Cognitive flexibility, Logic", ins:"Perhatikan DUA ciri sekaligus (Warna & Bentuk) untuk menjawab!", type:"quiz", items:[{q:"Cari yang BULAT dan MERAH:", opts:["🟦","🔴","🔺","🟢"], a:1},{q:"Cari yang KOTAK dan BIRU:", opts:["🔴","🟨","🟦","🟢"], a:2},{q:"Cari yang BERSUDUT dan KUNING:", opts:["🟡","⭐","🔵","🔴"], a:1}]},
+  {id:"BG5-09", age:5, wk:"M5 • Sesi 9", lvl:"L5: Mastery", title:"Pasangan Bentuk yang Diputar", skills:"Visual-spatial, Problem solving", ins:"Bayangkan panah diputar searah jarum jam 90°. Arah mana yang benar?", type:"quiz", items:[{q:"⬆️ diputar 90° searah jarum jam →", opts:["➡️","⬅️","⬇️"], a:0},{q:"➡️ diputar 90° searah jarum jam →", opts:["⬆️","⬇️","⬅️"], a:1},{q:"⬇️ diputar 90° searah jarum jam →", opts:["➡️","⬆️","⬅️"], a:2}]},
+  {id:"BG5-10", age:5, wk:"M5 • Sesi 10", lvl:"L5: Mastery", title:"Labirin Bertingkat (9×9)", skills:"Problem solving, Executive function", ins:"Tantangan terakhir Usia 5 Tahun! Bantu kucing mencapai bintang di pojok kanan bawah.", type:"maze", n:9, s:"🐱", e:"⭐"},
+];
 
-    // =========================================================================
-    // 2. DATA LABIRIN VALID (TERVERIFIKASI MEMILIKI JALUR)
-    // =========================================================================
-    const MAZES = {
-      'BG3-07': { rows:4, cols:4, start:'🚀', end:'🪐', walls:[[[1,0,1,1],[1,1,0,0],[1,0,0,1],[1,1,1,0]],[[1,1,0,1],[0,1,0,1],[0,0,1,1],[1,1,0,0]],[[0,1,0,1],[0,0,1,1],[1,1,0,0],[0,1,0,1]],[[0,0,1,1],[1,0,1,0],[0,0,1,0],[0,1,1,0]]] },
-      'BG3-10': { rows:5, cols:5, start:'🐰', end:'🏠', walls:[[[1,0,1,1],[1,1,0,0],[1,0,1,1],[1,0,0,0],[1,1,0,0]],[[1,1,0,1],[0,0,1,1],[1,1,0,0],[0,1,0,1],[0,1,0,1]],[[0,1,0,1],[1,0,0,1],[0,1,1,0],[0,1,0,1],[0,1,0,1]],[[0,1,0,1],[0,1,0,1],[1,0,1,1],[0,1,0,0],[0,1,0,1]],[[0,0,1,1],[0,0,1,0],[1,0,1,0],[0,1,1,0],[0,1,1,1]]] },
-      'BG4-09': { rows:7, cols:7, start:'🐻', end:'🌸', walls:[[[1,0,1,1],[1,1,0,0],[1,0,0,1],[1,0,1,0],[1,0,1,0],[1,0,1,0],[1,1,0,0]],[[1,1,0,1],[0,1,0,1],[0,0,1,1],[1,0,1,0],[1,0,1,0],[1,1,0,0],[0,1,0,1]],[[0,1,0,1],[0,0,1,1],[1,0,1,0],[1,0,1,0],[1,1,0,0],[0,1,0,1],[0,1,1,1]],[[0,0,0,1],[1,0,1,0],[1,0,1,0],[1,0,1,0],[0,1,1,0],[0,0,1,1],[1,1,0,0]],[[0,1,0,1],[1,0,1,1],[1,0,0,0],[1,0,1,0],[1,1,0,0],[1,0,0,1],[0,1,0,0]],[[0,0,1,1],[1,1,0,0],[0,1,0,1],[1,1,0,1],[0,0,1,1],[0,1,1,0],[0,1,0,1]],[[1,0,1,1],[0,0,1,0],[0,1,1,0],[0,0,1,1],[1,0,1,0],[1,0,1,0],[0,1,1,0]]] },
-      'BG5-10': { rows:10, cols:10, start:'🐱', end:'⭐', walls:[[[1,1,0,1],[1,0,0,1],[1,0,1,0],[1,1,1,0],[1,0,0,1],[1,0,1,0],[1,0,1,0],[1,0,0,0],[1,1,0,0],[1,1,0,1]],[[0,1,0,1],[0,1,0,1],[1,0,0,1],[1,0,1,0],[0,1,1,0],[1,0,0,1],[1,0,1,0],[0,1,1,0],[0,0,1,1],[0,1,0,0]],[[0,1,0,1],[0,0,1,1],[0,1,0,0],[1,0,1,1],[1,1,0,0],[0,0,1,1],[1,1,0,0],[1,0,1,1],[1,0,1,0],[0,1,1,0]],[[0,0,1,1],[1,1,0,0],[0,0,1,1],[1,0,1,0],[0,0,1,0],[1,1,0,0],[0,0,1,1],[1,0,1,0],[1,0,1,0],[1,1,0,0]],[[1,0,0,1],[0,1,1,0],[1,0,1,1],[1,0,1,0],[1,0,1,0],[0,1,0,0],[1,0,1,1],[1,1,0,0],[1,0,0,1],[0,1,0,0]],[[0,0,1,1],[1,0,1,0],[1,1,0,0],[1,0,0,1],[1,1,0,0],[0,1,0,1],[1,0,0,1],[0,1,1,0],[0,1,0,1],[0,1,0,1]],[[1,0,0,1],[1,1,0,0],[0,0,1,1],[0,1,1,0],[0,1,0,1],[0,0,1,1],[0,1,1,0],[1,0,0,1],[0,1,1,0],[0,1,0,1]],[[0,1,0,1],[0,0,1,1],[1,0,1,0],[1,1,0,0],[0,0,1,1],[1,1,0,0],[1,0,0,1],[0,1,1,0],[1,1,0,1],[0,1,0,1]],[[0,0,0,1],[1,1,0,0],[1,0,1,1],[0,1,1,0],[1,0,0,1],[0,1,1,0],[0,1,0,1],[1,0,0,1],[0,1,1,0],[0,1,0,1]],[[0,1,1,1],[0,0,1,1],[1,0,1,0],[1,0,1,0],[0,0,1,0],[1,0,1,0],[0,1,1,0],[0,0,1,1],[1,0,1,0],[0,1,1,0]]] }
-    };
+let state = JSON.parse(localStorage.getItem('bg_kids_pwa_v1') || '{"name":"","age":3,"currentId":"BG3-01","obs":{}}');
+let warmupTimer = null, warmupSec = 120;
 
-    // =========================================================================
-    // 3. STATE & LOCALSTORAGE
-    // =========================================================================
-    const STORAGE_KEY = 'brain_gym_kids_3_5_v1';
-    let state = {
-      childName: '',
-      activeAge: '3',
-      observations: {}, // { 'BG3-01': 'MM' | 'BB' | 'M' }
-      completed: {},    // { 'BG3-01': true }
-      notes: '',
-      inkSaving: false
-    };
-    let currentSessionCode = null;
-    let activeTimers = [];
+function saveState() { localStorage.setItem('bg_kids_pwa_v1', JSON.stringify(state)); }
+function saveProfile() { state.name = document.getElementById('childName').value; saveState(); }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
-      } catch (e) {}
-      document.getElementById('childNameInput').value = state.childName || '';
-      document.getElementById('companionNotes').value = state.notes || '';
-      if (state.inkSaving) applyInkSaving(true);
-    }
+function selectAge(age) {
+  state.age = age;
+  const first = SESSIONS.find(s => s.age === age);
+  if (first) state.currentId = first.id;
+  saveState();
+  renderAll();
+}
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
+function selectSession(id) {
+  state.currentId = id;
+  saveState();
+  renderAll();
+}
 
-    function clearActiveTimers() {
-      activeTimers.forEach(id => clearInterval(id));
-      activeTimers = [];
-    }
+function setObs(id, val) {
+  state.obs[id] = val;
+  saveState();
+  renderAll();
+}
 
-    // =========================================================================
-    // 4. UMPAN BALIK POSITIF & SELEBRASI BINTANG
-    // =========================================================================
-    function showToast(msg, isGentle = false) {
-      const box = document.getElementById('toastBox');
-      box.textContent = msg;
-      box.className = `no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl font-extrabold text-sm shadow-lg animate-pop ${isGentle ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'}`;
-      box.classList.remove('hidden');
-      clearTimeout(box._t);
-      box._t = setTimeout(() => box.classList.add('hidden'), 2600);
-    }
+function renderAll() {
+  document.getElementById('childName').value = state.name || '';
+  document.querySelectorAll('.age-tab').forEach(b => b.classList.toggle('active', +b.dataset.age === state.age));
 
-    function celebrate(msg = 'Hebat sekali! Kamu berhasil menyelesaikannya! 🌟') {
-      if (currentSessionCode) {
-        state.completed[currentSessionCode] = true;
-        saveState();
-      }
-      showToast(msg);
-      const emojis = ['⭐', '🌟', '🎉', '✨', '🎈'];
-      for (let i = 0; i < 14; i++) {
-        const el = document.createElement('div');
-        el.className = 'star-burst';
-        el.textContent = emojis[i % emojis.length];
-        el.style.left = (15 + Math.random() * 70) + 'vw';
-        el.style.top = (45 + Math.random() * 30) + 'vh';
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 1100);
-      }
-    }
+  const list = document.getElementById('sessionList');
+  const filtered = SESSIONS.filter(s => s.age === state.age);
+  list.innerHTML = filtered.map(s => {
+    const o = state.obs[s.id] || '';
+    return `<button class="s-item ${s.id===state.currentId?'active':''}" onclick="selectSession('${s.id}')">
+      <div><strong>${s.id} • ${s.title}</strong><span class="s-meta">${s.wk} • ${s.lvl}</span></div>
+      <span class="obs-tag ${o}">${o || '—'}</span>
+    </button>`;
+  }).join('');
 
-    // =========================================================================
-    // 5. NAVIGASI & SILABUS
-    // =========================================================================
-    function switchView(view) {
-      clearActiveTimers();
-      ['viewSyllabus', 'viewArena', 'viewReport'].forEach(id => document.getElementById(id).classList.add('hidden'));
-      document.getElementById('navSyllabusBtn').className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ' + (view === 'syllabus' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
-      document.getElementById('navReportBtn').className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ' + (view === 'report' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
+  const cur = SESSIONS.find(s => s.id === state.currentId) || filtered[0];
+  renderWorkspace(cur);
+}
 
-      if (view === 'syllabus') {
-        document.getElementById('viewSyllabus').classList.remove('hidden');
-        renderSyllabus();
-      } else if (view === 'arena') {
-        document.getElementById('viewArena').classList.remove('hidden');
-      } else if (view === 'report') {
-        document.getElementById('viewReport').classList.remove('hidden');
-        renderReport();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+function startWarmup() {
+  clearInterval(warmupTimer);
+  warmupSec = 120;
+  const el = document.getElementById('wuClock');
+  warmupTimer = setInterval(() => {
+    warmupSec--;
+    if (el) el.textContent = `${Math.floor(warmupSec/60)}:${String(warmupSec%60).padStart(2,'0')}`;
+    if (warmupSec <= 0) { clearInterval(warmupTimer); if (el) el.textContent = 'Selesai! 🎉'; }
+  }, 1000);
+}
 
-    function selectAge(age) {
-      state.activeAge = age;
-      saveState();
-      renderSyllabus();
-    }
+function renderWorkspace(s) {
+  clearInterval(warmupTimer);
+  const o = state.obs[s.id] || '';
+  const ws = document.getElementById('workspace');
+  ws.innerHTML = `
+    <div class="ws-head">
+      <span class="pill online">${s.wk} • ${s.lvl}</span>
+      <div class="ws-title">${s.id} — ${s.title}</div>
+      <div style="font-size:0.84rem;color:var(--muted);"><strong>Kemampuan:</strong> ${s.skills}</div>
+    </div>
+    <div class="warmup-box no-print">
+      <span>🤸 <strong>Pemanasan Gerak (2 Menit):</strong> Regangkan jari, tepuk silang lutut, lalu tarik napas pelan.</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong id="wuClock">2:00</strong>
+        <button onclick="startWarmup()">▶ Mulai</button>
+      </div>
+    </div>
+    <div class="ins-box"><strong>Instruksi:</strong> ${s.ins}</div>
+    <div id="arena"></div>
+    <div class="obs-panel no-print">
+      <div><strong>Catatan Observasi Pendamping:</strong></div>
+      <div class="obs-btns">
+        <button class="obs-btn ${o==='MM'?'selected':''}" style="background:#fef3c7;color:#92400e;" onclick="setObs('${s.id}','MM')">MM (Mulai Mengenal)</button>
+        <button class="obs-btn ${o==='BB'?'selected':''}" style="background:#e0f2fe;color:#075985;" onclick="setObs('${s.id}','BB')">BB (Dengan Bantuan)</button>
+        <button class="obs-btn ${o==='M'?'selected':''}"  style="background:#dcfce7;color:#166534;" onclick="setObs('${s.id}','M')">M (Mandiri)</button>
+      </div>
+    </div>
+  `;
+  buildArena(s);
+}
 
-    function setObservation(code, val) {
-      state.observations[code] = state.observations[code] === val ? '' : val;
-      saveState();
-      if (!document.getElementById('viewSyllabus').classList.contains('hidden')) renderSyllabus();
-      if (!document.getElementById('viewArena').classList.contains('hidden')) renderArenaObsButtons(code);
-      showToast(`Status observasi ${code} disimpan: ${state.observations[code] || 'Belum diisi'}`);
-    }
+function initCanvas(drawBg) {
+  const arena = document.getElementById('arena');
+  arena.innerHTML = `
+    <div class="canvas-tools no-print">
+      <button onclick="cvColor='#2563eb'">🔵 Biru</button>
+      <button onclick="cvColor='#dc2626'">🔴 Merah</button>
+      <button onclick="cvColor='#16a34a'">🟢 Hijau</button>
+      <button onclick="cvColor='#d97706'">🟠 Oranye</button>
+      <button onclick="cvReset()">🧹 Bersihkan</button>
+    </div>
+    <canvas id="cv" width="760" height="460"></canvas>
+  `;
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let down = false;
+  window.cvColor = '#2563eb';
+  window.cvReset = () => {
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+    drawBg(ctx, cv.width, cv.height);
+  };
+  cvReset();
+  const getPos = e => {
+    const r = cv.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return [x*(cv.width/r.width), y*(cv.height/r.height)];
+  };
+  cv.onpointerdown = e => { down=true; const [x,y]=getPos(e); ctx.beginPath(); ctx.moveTo(x,y); };
+  cv.onpointermove = e => {
+    if (!down) return;
+    const [x,y]=getPos(e);
+    ctx.strokeStyle=window.cvColor; ctx.lineWidth=7; ctx.lineCap='round';
+    ctx.lineTo(x,y); ctx.stroke();
+  };
+  window.onpointerup = () => down=false;
+}
 
-    function renderSyllabus() {
-      const age = state.activeAge;
-      const theme = AGE_THEMES[age];
-      ['3', '4', '5'].forEach(k => {
-        const btn = document.getElementById('tabAge' + k);
-        btn.className = 'age-tab p-4 rounded-2xl border-2 text-left transition flex items-center gap-3 ' + (k === age ? AGE_THEMES[k].tabActive : AGE_THEMES[k].tabIdle);
-      });
-
-      const banner = document.getElementById('ageBanner');
-      banner.className = 'rounded-3xl p-5 border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ' + theme.banner;
-      document.getElementById('ageBannerTitle').textContent = theme.name;
-      document.getElementById('ageBannerDesc').textContent = theme.desc;
-
-      const list = SESSIONS.filter(s => s.age === age);
-      const doneCount = list.filter(s => state.completed[s.code] || state.observations[s.code]).length;
-      document.getElementById('ageProgressText').textContent = `${doneCount} / 10`;
-
-      const grid = document.getElementById('sessionGrid');
-      grid.innerHTML = list.map(s => {
-        const obs = state.observations[s.code] || '';
-        const isDone = state.completed[s.code];
-        return `
-          <div class="bg-white rounded-3xl p-5 border-2 border-slate-200 hover:border-slate-300 shadow-sm flex flex-col justify-between gap-4 transition">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="text-xs font-extrabold text-slate-500">${s.week}</span>
-                <div class="flex items-center gap-1.5">
-                  ${isDone ? '<span class="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">✓ Selesai</span>' : ''}
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-slate-100 text-slate-700">${s.code}</span>
-                </div>
-              </div>
-              <div class="text-xs font-extrabold text-slate-400 mb-0.5">${s.level}</div>
-              <h3 class="text-lg font-black text-slate-800 leading-snug">${s.title}</h3>
-              <p class="text-xs font-bold text-slate-500 mt-2">🎯 ${s.skills}</p>
-            </div>
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-1" title="Observasi: MM (Mulai Mengenal), BB (Berkembang dgn Bantuan), M (Mandiri)">
-                ${['MM', 'BB', 'M'].map(v => `
-                  <button onclick="setObservation('${s.code}','${v}')"
-                    class="px-2.5 py-1 rounded-lg text-xs font-black border transition ${obs === v ? (v==='M'?'bg-emerald-500 text-white border-emerald-600':v==='BB'?'bg-sky-500 text-white border-sky-600':'bg-amber-500 text-white border-amber-600') : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'}">
-                    ${v}
-                  </button>`).join('')}
-              </div>
-              <button onclick="openSession('${s.code}')" class="px-4 py-2 rounded-xl text-sm font-black shadow-sm transition ${theme.btn}">
-                Mulai Main ▶
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // 6. ARENA LATIHAN INTERAKTIF (30 SESI PLAYABLE)
-    // =========================================================================
-    function openSession(code) {
-      const s = SESSIONS.find(x => x.code === code);
-      if (!s) return;
-      currentSessionCode = code;
-      const theme = AGE_THEMES[s.age];
-      document.getElementById('arenaHeader').className = 'p-5 border-b border-slate-200 ' + theme.headerBg;
-      document.getElementById('arenaCode').textContent = s.code;
-      document.getElementById('arenaLevel').textContent = s.level;
-      document.getElementById('arenaWeek').textContent = s.week;
-      document.getElementById('arenaTitle').textContent = s.title;
-      document.getElementById('arenaInstruction').textContent = s.instruction;
-      document.getElementById('arenaSkills').textContent = s.skills;
-      renderArenaObsButtons(code);
-      switchView('arena');
-      renderActivity(s);
-    }
-
-    function restartCurrentSession() {
-      if (currentSessionCode) openSession(currentSessionCode);
-    }
-
-    function renderArenaObsButtons(code) {
-      const obs = state.observations[code] || '';
-      document.getElementById('arenaObsButtons').innerHTML = ['MM', 'BB', 'M'].map(v => `
-        <button onclick="setObservation('${code}','${v}')"
-          class="px-3 py-1.5 rounded-xl text-xs font-black border transition ${obs === v ? (v==='M'?'bg-emerald-500 text-white border-emerald-600':v==='BB'?'bg-sky-500 text-white border-sky-600':'bg-amber-500 text-white border-amber-600') : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}">
-          ${v}
-        </button>`).join('');
-    }
-
-    function renderActivity(s) {
-      clearActiveTimers();
-      const stage = document.getElementById('arenaStage');
-      stage.innerHTML = '';
-
-      // 1. TRACING & BILATERAL CANVAS
-      if (['BG3-01', 'BG4-05', 'BG5-01'].includes(s.code)) {
-        renderTracingCanvas(stage, s.code);
-      }
-      // 2. MAZES
-      else if (MAZES[s.code]) {
-        renderMazeActivity(stage, s.code);
-      }
-      // 3. PAIR MATCHING (Buah, Kendaraan, Besar-Kecil, Bayangan)
-      else if (['BG3-02', 'BG3-03', 'BG3-06', 'BG4-02'].includes(s.code)) {
-        renderPairMatch(stage, s.code);
-      }
-      // 4. ROW PICKER (Same, Odd One Out, Patterns, Arrows, Rotation)
-      else if (['BG3-04', 'BG3-05', 'BG4-01', 'BG4-04', 'BG5-09'].includes(s.code)) {
-        renderRowPicker(stage, s.code);
-      }
-      // 5. SORTING / CATEGORIZATION
-      else if (s.code === 'BG3-08') {
-        renderSortingAge3(stage);
-      }
-      else if (s.code === 'BG5-08') {
-        renderSortingTwoAttributes(stage);
-      }
-      // 6. HAND MOVEMENT CARDS
-      else if (s.code === 'BG3-09') {
-        renderHandMovements(stage);
-      }
-      // 7. HIDDEN OBJECTS
-      else if (s.code === 'BG4-03') {
-        renderHiddenObjects(stage);
-      }
-      // 8. SIZE ORDERING 1-4
-      else if (s.code === 'BG4-06') {
-        renderSizeOrdering(stage);
-      }
-      // 9. SPOT 5 DIFFERENCES
-      else if (s.code === 'BG4-07') {
-        renderSpotDifferences(stage);
-      }
-      // 10. CONNECT DOTS 1-10
-      else if (s.code === 'BG4-08') {
-        renderConnectDots(stage);
-      }
-      // 11. VISUAL MEMORY 20s
-      else if (s.code === 'BG4-10') {
-        renderMemoryGame(stage);
-      }
-      // 12. GRID SYMMETRY & GRID COPY
-      else if (s.code === 'BG5-02' || s.code === 'BG5-03') {
-        renderGridCopyOrSymmetry(stage, s.code);
-      }
-      // 13. STORY SEQUENCING
-      else if (s.code === 'BG5-04') {
-        renderStorySequence(stage);
-      }
-      // 14. 4x4 PICTURE SUDOKU
-      else if (s.code === 'BG5-05') {
-        renderPictureSudoku(stage);
-      }
-      // 15. FOLLOW DIRECTION COMBINATION
-      else if (s.code === 'BG5-06') {
-        renderDirectionGrid(stage);
-      }
-      // 16. SECRET CODE SYMBOLS
-      else if (s.code === 'BG5-07') {
-        renderSecretCode(stage);
-      }
-    }
-
-    // --- ENGINE A: TRACING & BILATERAL CANVAS ---
-    function initCanvasDrawing(canvas, drawBgFn) {
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-      let strokeColor = '#f97316';
-      const reset = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        drawBgFn(ctx, canvas.width, canvas.height);
-      };
-      reset();
-      canvas._reset = reset;
-      canvas._setColor = c => { strokeColor = c; };
-
-      const getPos = e => {
-        const r = canvas.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
-        return [(pt.clientX - r.left) * (canvas.width / r.width), (pt.clientY - r.top) * (canvas.height / r.height)];
-      };
-      canvas.onpointerdown = e => {
-        drawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const [x, y] = getPos(e);
-        ctx.beginPath(); ctx.moveTo(x, y);
-      };
-      canvas.onpointermove = e => {
-        if (!drawing) return;
-        const [x, y] = getPos(e);
-        ctx.strokeStyle = strokeColor; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.lineTo(x, y); ctx.stroke();
-      };
-      canvas.onpointerup = () => { drawing = false; };
-      canvas.onpointercancel = () => { drawing = false; };
-    }
-
-    function renderTracingCanvas(stage, code) {
-      stage.innerHTML = `
-        <div class="w-full max-w-2xl space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-2xl">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-extrabold text-slate-600 pl-1">Warna:</span>
-              <button onclick="document.getElementById('drawCv')._setColor('#f97316')" class="w-8 h-8 rounded-full bg-orange-500 border-2 border-white shadow"></button>
-              <button onclick="document.getElementById('drawCv')._setColor('#0ea5e9')" class="w-8 h-8 rounded-full bg-sky-500 border-2 border-white shadow"></button>
-              <button onclick="document.getElementById('drawCv')._setColor('#10b981')" class="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white shadow"></button>
-              <button onclick="document.getElementById('drawCv')._setColor('#a855f7')" class="w-8 h-8 rounded-full bg-purple-500 border-2 border-white shadow"></button>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="document.getElementById('drawCv')._reset()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-slate-700">🧹 Bersihkan</button>
-              <button onclick="celebrate('Keren! Garismu rapi dan penuh semangat! 🌟')" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-black hover:bg-emerald-600">✅ Selesai!</button>
-            </div>
-          </div>
-          <canvas id="drawCv" width="760" height="460" class="draw-canvas w-full border-2 border-slate-200 shadow-inner"></canvas>
+function buildArena(s) {
+  const arena = document.getElementById('arena');
+  if (s.type === 'quiz') {
+    arena.innerHTML = `<div class="quiz-wrap">` + s.items.map((it, idx) => `
+      <div class="quiz-row">
+        <div class="big-emoji">${it.q}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${it.opts.map((op, j) => `<button class="opt-btn" onclick="this.classList.add('${j===it.a?'correct':'wrong'}')">${op}</button>`).join('')}
         </div>
-      `;
-      const cv = document.getElementById('drawCv');
-      initCanvasDrawing(cv, (ctx, W, H) => {
-        ctx.save();
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]);
-        if (code === 'BG3-01') {
-          const rows = [['🐰','🥕',75], ['🐒','🍌',185], ['🐻','🍯',295], ['🐢','🥬',405]];
-          ctx.font = '42px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          rows.forEach((r, idx) => {
-            ctx.fillText(r[0], 55, r[2]); ctx.fillText(r[1], W - 55, r[2]);
+      </div>`).join('') + `</div>`;
+  } else if (s.type === 'size') {
+    const rows = [["🍎", [22, 42, 30]], ["🏠", [42, 24, 32]], ["⚽", [30, 22, 44]]];
+    arena.innerHTML = `<div class="quiz-wrap">` + rows.map(([em, szs]) => {
+      const target = s.mode==='big' ? Math.max(...szs) : Math.min(...szs);
+      return `<div class="quiz-row"><strong>Pilih:</strong><div style="display:flex;gap:14px;align-items:center;">` +
+        szs.map(sz => `<button class="opt-btn" style="font-size:${sz}px;" onclick="this.classList.add('${sz===target?'correct':'wrong'}')">${em}</button>`).join('') +
+        `</div></div>`;
+    }).join('') + `</div>`;
+  } else if (s.type === 'shadow') {
+    const rows = [["🐱",["🐻","🐱","🚀"],1], ["🚀",["🚀","🐟","🐰"],0], ["🐟",["🐱","🐟","🐻"],1]];
+    arena.innerHTML = `<div class="quiz-wrap">` + rows.map(([em, ops, ans]) => `
+      <div class="quiz-row">
+        <div class="big-emoji" style="filter:brightness(0);">${em}</div>
+        <div style="display:flex;gap:10px;">
+          ${ops.map((op,j) => `<button class="opt-btn" onclick="this.classList.add('${j===ans?'correct':'wrong'}')">${op}</button>`).join('')}
+        </div>
+      </div>`).join('') + `</div>`;
+  } else if (s.type === 'count') {
+    arena.innerHTML = `
+      <div style="background:#e0f2fe;border-radius:14px;padding:18px;font-size:2.1rem;text-align:center;letter-spacing:14px;line-height:1.8;margin-bottom:12px;">
+        🐟 ⭐ 🐳 🐟 ⛵<br>⭐ 🐟 ⛵ ⭐ 🐟<br>🐳 ⭐ 🐟 ⛵ ⭐
+      </div>
+      <div class="quiz-wrap">
+        <div class="quiz-row"><strong>Berapa jumlah 🐟 (Ikan)?</strong><div>${[4,5,6].map(n=>`<button class="opt-btn" onclick="this.classList.add('${n===5?'correct':'wrong'}')">${n}</button>`).join(' ')}</div></div>
+        <div class="quiz-row"><strong>Berapa jumlah ⭐ (Bintang)?</strong><div>${[4,5,6].map(n=>`<button class="opt-btn" onclick="this.classList.add('${n===5?'correct':'wrong'}')">${n}</button>`).join(' ')}</div></div>
+      </div>`;
+  } else if (s.type === 'cards') {
+    arena.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">` +
+      s.cards.map(c => `<button class="quiz-row" style="flex-direction:column;text-align:center;padding:18px;font-size:1rem;" onclick="this.style.background='#dcfce7';this.style.borderColor='#16a34a';">
+        <div style="font-size:1.15rem;margin-bottom:8px;">${c}</div><span style="font-size:0.82rem;color:var(--muted);">Ketuk jika sudah dicoba ✓</span>
+      </button>`).join('') + `</div>`;
+  } else if (s.type === 'memory') {
+    arena.innerHTML = `
+      <div id="memTop" style="background:#eff6ff;border:2px dashed var(--accent);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px;">
+        <div style="font-size:2.4rem;letter-spacing:16px;margin-bottom:10px;">🍎 🍌 🍇 🍊</div>
+        <button class="primary" onclick="document.getElementById('memTop').style.display='none';document.getElementById('memBot').style.display='block';">🙈 Sembunyikan & Mulai Pilih</button>
+      </div>
+      <div id="memBot" style="display:none;text-align:center;">
+        <p><strong>Ketuk 4 buah yang tadi kamu lihat!</strong></p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+          ${["🚗","🍎","🐟","🍊","🍌","⭐","🍇","🏠"].map(em => {
+            const ok = ["🍎","🍌","🍇","🍊"].includes(em);
+            return `<button class="opt-btn" style="font-size:2.2rem;padding:12px 20px;" onclick="this.classList.add('${ok?'correct':'wrong'}')">${em}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else if (s.type === 'trace3') {
+    initCanvas((ctx,W,H) => {
+      const ys = [75, 185, 295, 400];
+      const L = ['🐱','🐰','🐻','🐟'], R = ['🏠','🌸','🌳','🐳'];
+      ctx.font = '38px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.strokeStyle='#94a3b8'; ctx.lineWidth=4; ctx.setLineDash([12,10]);
+      ys.forEach((y,i) => {
+        ctx.fillText(L[i], 55, y); ctx.fillText(R[i], W-55, y);
+        ctx.beginPath();
+        for (let x=110; x<=W-110; x+=6) {
+          const t=(x-110)/(W-220);
+          const dy = i===0?0 : i===1?-Math.sin(t*Math.PI*2)*32 : i===2?((Math.floor(t*8)%2)?-28:28) : Math.sin(t*Math.PI*4)*26;
+          if (x===110) ctx.moveTo(x,y+dy); else ctx.lineTo(x,y+dy);
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    });
+  } else if (s.type === 'bilateral' || s.type === 'lazy8') {
+    initCanvas((ctx,W,H) => {
+      ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(W/2, 20); ctx.lineTo(W/2, H-20); ctx.stroke();
+      ctx.strokeStyle='#60a5fa'; ctx.lineWidth=5; ctx.setLineDash([12,10]);
+      if (s.type==='lazy8') {
+        ctx.beginPath();
+        for (let k=0; k<=120; k++) {
+          const t=k/120*Math.PI*2;
+          const x=W/2+290*Math.sin(t), y=H/2+130*Math.sin(2*t);
+          if (k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      } else {
+        [140, 320].forEach(cy => {
+          [-1,1].forEach(side => {
             ctx.beginPath();
-            for (let x = 110; x <= W - 110; x += 6) {
-              const t = (x - 110) / (W - 220);
-              let dy = 0;
-              if (idx === 1) dy = Math.sin(t * Math.PI * 4) * 28;
-              else if (idx === 2) dy = ((Math.floor(t * 8) % 2) ? -26 : 26);
-              else if (idx === 3) dy = -Math.abs(Math.sin(t * Math.PI * 3)) * 32 + 12;
-              if (x === 110) ctx.moveTo(x, r[2] + dy); else ctx.lineTo(x, r[2] + dy);
+            for (let k=0; k<=40; k++) {
+              const t=k/40;
+              const x=W/2 + side*(25+t*310), y=cy - Math.sin(t*Math.PI*2)*55;
+              if (k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
             }
             ctx.stroke();
           });
-        } else if (code === 'BG4-05') {
-          ctx.setLineDash([]); ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(W/2, 20); ctx.lineTo(W/2, H-20); ctx.stroke();
-          ctx.setLineDash([10, 10]); ctx.strokeStyle = '#0d9488';
-          // Kiri & Kanan cermin (dua jalur gelombang simetris)
-          [130, 320].forEach(cy => {
-            [-1, 1].forEach(dir => {
-              ctx.beginPath();
-              for (let step = 0; step <= 60; step++) {
-                const t = step / 60;
-                const x = W/2 + dir * (t * 310);
-                const y = cy + Math.sin(t * Math.PI * 3) * 45;
-                if (step === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-              }
-              ctx.stroke();
-            });
-            ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(W/2, cy, 10, 0, Math.PI*2); ctx.fill();
-          });
-        } else if (code === 'BG5-01') {
-          ctx.setLineDash([]); ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(W/2, 20); ctx.lineTo(W/2, H-20); ctx.stroke();
-          ctx.setLineDash([12, 8]); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 5;
-          ctx.beginPath();
-          for (let k = 0; k <= 160; k++) {
-            const t = (k / 160) * Math.PI * 2;
-            const x = W/2 + 290 * Math.sin(t);
-            const y = H/2 + 135 * Math.sin(2 * t);
-            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-          ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(W/2, H/2, 12, 0, Math.PI*2); ctx.fill();
-        }
-        ctx.restore();
-      });
-    }
-
-    // --- ENGINE B: LABIRIN VALID (+ LOGIKA UNTUK BG5-10) ---
-    function renderMazeActivity(stage, code) {
-      const m = MAZES[code];
-      let extraHTML = '';
-      if (code === 'BG5-10') {
-        extraHTML = `
-          <div class="w-full max-w-2xl mt-4 bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-3">
-            <h4 class="font-black text-sky-900 text-sm">🧩 Bonus 3 Teka-Teki Logika:</h4>
-            <div class="space-y-2 text-sm font-bold text-slate-700" id="riddleBox">
-              <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl">
-                <span>1. Aku punya 4 kaki dan suka mengeong. Siapa aku?</span>
-                <div class="flex gap-1.5">
-                  <button onclick="checkRiddle(this, true)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100">🐱 Kucing</button>
-                  <button onclick="checkRiddle(this, false)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100">🐟 Ikan</button>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl">
-                <span>2. Setelah hari Senin adalah hari...</span>
-                <div class="flex gap-1.5">
-                  <button onclick="checkRiddle(this, false)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100">Minggu</button>
-                  <button onclick="checkRiddle(this, true)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100">Selasa</button>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-xl">
-                <span>3. Benda mana yang bisa terbang di langit?</span>
-                <div class="flex gap-1.5">
-                  <button onclick="checkRiddle(this, true)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100">✈️ Pesawat</button>
-                  <button onclick="checkRiddle(this, false)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-sky-100">⛵ Perahu</button>
-                </div>
-              </div>
-            </div>
-          </div>`;
+        });
       }
-      stage.innerHTML = `
-        <div class="w-full max-w-2xl space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-2xl">
-            <span class="text-xs font-extrabold text-slate-600 pl-1">Gambar jalur dari ${m.start} menuju ${m.end}</span>
-            <div class="flex gap-2">
-              <button onclick="document.getElementById('mazeCv')._reset()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold">🧹 Bersihkan</button>
-              <button onclick="celebrate('Hore! Kamu berhasil menemukan jalan keluar! 🎉')" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-black">✅ Sampai Tujuan!</button>
-            </div>
-          </div>
-          <canvas id="mazeCv" width="600" height="480" class="draw-canvas w-full border-2 border-slate-200"></canvas>
-        </div>
-        ${extraHTML}
-      `;
-      const cv = document.getElementById('mazeCv');
-      initCanvasDrawing(cv, (ctx, W, H) => {
-        const cell = Math.min((W - 40) / m.cols, (H - 40) / m.rows);
-        const ox = (W - cell * m.cols) / 2, oy = (H - cell * m.rows) / 2;
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(ox, oy, cell * m.cols, cell * m.rows);
-        ctx.strokeStyle = '#334155'; ctx.lineWidth = Math.max(3, cell / 14); ctx.lineCap = 'round';
-        for (let r = 0; r < m.rows; r++) {
-          for (let c = 0; c < m.cols; c++) {
-            const x1 = ox + c * cell, y1 = oy + r * cell, x2 = x1 + cell, y2 = y1 + cell;
-            const [N, E, S, Ww] = m.walls[r][c];
-            ctx.beginPath();
-            if (N && !(r === 0 && c === 0)) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y1); }
-            if (E) { ctx.moveTo(x2, y1); ctx.lineTo(x2, y2); }
-            if (S && !(r === m.rows - 1 && c === m.cols - 1)) { ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); }
-            if (Ww) { ctx.moveTo(x1, y1); ctx.lineTo(x1, y2); }
-            ctx.stroke();
-          }
-        }
-        ctx.font = `${Math.floor(cell * 0.58)}px sans-serif`;
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(m.start, ox + cell / 2, oy + cell / 2);
-        ctx.fillText(m.end, ox + (m.cols - 0.5) * cell, oy + (m.rows - 0.5) * cell);
+      ctx.setLineDash([]); ctx.fillStyle='#ef4444';
+      ctx.beginPath(); ctx.arc(W/2, H/2, 11, 0, Math.PI*2); ctx.fill();
+    });
+  } else if (s.type === 'dots') {
+    initCanvas((ctx,W,H) => {
+      const pts = [[220,390],[220,210],[160,210],[380,65],[600,210],[540,210],[540,390],[440,390],[440,280],[320,280]];
+      ctx.fillStyle='#2563eb'; ctx.font='bold 22px sans-serif';
+      pts.forEach(([x,y],i) => {
+        ctx.beginPath(); ctx.arc(x,y,8,0,Math.PI*2); ctx.fill();
+        ctx.fillText(String(i+1), x+14, y-8);
       });
-    }
-    window.checkRiddle = (btn, ok) => {
-      if (ok) { btn.className = 'px-3 py-1 rounded-lg bg-emerald-500 text-white font-black'; showToast('Benar sekali! Pintar! ⭐'); }
-      else { showToast('Yuk coba pilihan satunya lagi! 😊', true); }
-    };
-
-    // --- ENGINE C: PAIR MATCHING (BG3-02, BG3-03, BG3-06, BG4-02) ---
-    function renderPairMatch(stage, code) {
-      const sets = {
-        'BG3-02': { items: ['🍎','🍌','🍇','🍊'], rightOrder: [2,0,3,1], mode: 'normal' },
-        'BG3-03': { items: ['🚗','🚌','🚂','✈️'], rightOrder: [1,3,0,2], mode: 'normal' },
-        'BG3-06': { items: ['🐘','🌳','⚽','🏠'], rightOrder: [3,1,2,0], mode: 'size' },
-        'BG4-02': { items: ['🦋','🦖','🚀','☂️'], rightOrder: [2,0,3,1], mode: 'shadow' }
-      };
-      const cfg = sets[code];
-      let selectedLeft = null;
-      let matched = new Set();
-
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-xl grid grid-cols-2 gap-6 sm:gap-10">
-            <div class="space-y-3">
-              <div class="text-center text-xs font-extrabold text-slate-400 uppercase">${cfg.mode==='size'?'Ukuran Besar':'Pilih di Kiri'}</div>
-              ${cfg.items.map((em, i) => `
-                <button data-l="${i}" class="w-full py-4 rounded-2xl border-2 text-5xl transition flex items-center justify-center
-                  ${matched.has(i) ? 'bg-emerald-100 border-emerald-400 opacity-60' : selectedLeft === i ? 'bg-amber-100 border-amber-500 scale-105 shadow' : 'bg-white border-slate-200 hover:bg-slate-50'}">
-                  <span class="${cfg.mode==='size'?'text-6xl':''}">${em}</span>
-                </button>`).join('')}
-            </div>
-            <div class="space-y-3">
-              <div class="text-center text-xs font-extrabold text-slate-400 uppercase">${cfg.mode==='size'?'Ukuran Kecil':cfg.mode==='shadow'?'Bayangannya':'Pasangan di Kanan'}</div>
-              ${cfg.rightOrder.map(idx => `
-                <button data-r="${idx}" class="w-full py-4 rounded-2xl border-2 text-5xl transition flex items-center justify-center
-                  ${matched.has(idx) ? 'bg-emerald-100 border-emerald-400 opacity-60' : 'bg-white border-slate-200 hover:bg-slate-50'}">
-                  <span class="${cfg.mode==='size'?'text-2xl':''} ${cfg.mode==='shadow'?'silhouette':''}">${cfg.items[idx]}</span>
-                </button>`).join('')}
-            </div>
-          </div>
-        `;
-        stage.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
-          const i = +b.dataset.l;
-          if (matched.has(i)) return;
-          selectedLeft = i; draw();
-        });
-        stage.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
-          const idx = +b.dataset.r;
-          if (matched.has(idx)) return;
-          if (selectedLeft === null) { showToast('Ketuk gambar di sebelah kiri dulu ya! 😊', true); return; }
-          if (selectedLeft === idx) {
-            matched.add(idx); selectedLeft = null; draw();
-            if (matched.size === cfg.items.length) celebrate();
-            else showToast('Cocok! Hebat! ⭐');
-          } else {
-            showToast('Hampir tepat, coba lihat lagi bentuknya ya! 😊', true);
-          }
-        });
-      };
-      draw();
-    }
-
-    // --- ENGINE D: ROW PICKER (BG3-04, BG3-05, BG4-01, BG4-04, BG5-09) ---
-    function renderRowPicker(stage, code) {
-      const dataMap = {
-        'BG3-04': [
-          { prompt: '🐟', opts: ['🐙','🐟','🦀'], ans: 1 },
-          { prompt: '🐳', opts: ['🐳','🐬','⭐'], ans: 0 },
-          { prompt: '⭐', opts: ['🦀','🐚','⭐'], ans: 2 }
-        ],
-        'BG3-05': [
-          { prompt: 'Cari yg beda:', opts: ['🍎','🍎','🍐','🍎'], ans: 2 },
-          { prompt: 'Cari yg beda:', opts: ['🚗','🚌','🚗','🚗'], ans: 1 },
-          { prompt: 'Cari yg beda:', opts: ['⭐','⭐','⭐','🌙'], ans: 3 },
-          { prompt: 'Cari yg beda:', opts: ['🐟','🐙','🐟','🐟'], ans: 1 }
-        ],
-        'BG4-01': [
-          { prompt: '☀️ 🌙 ☀️ 🌙 ❓', opts: ['☀️','🌙'], ans: 0 },
-          { prompt: '🍃 🍃 🌸 🍃 🍃 ❓', opts: ['🍃','🌸'], ans: 1 },
-          { prompt: '🍓 🍌 🍇 🍓 🍌 ❓', opts: ['🍇','🍓'], ans: 0 },
-          { prompt: '🚀 ⭐ 🚀 ⭐ ❓', opts: ['⭐','🚀'], ans: 1 }
-        ],
-        'BG4-04': [
-          { prompt: 'Contoh: ➡️', opts: ['⬅️','➡️','⬆️','⬇️'], ans: 1 },
-          { prompt: 'Contoh: ⬆️', opts: ['⬇️','⬅️','⬆️','➡️'], ans: 2 },
-          { prompt: 'Contoh: ⬅️', opts: ['⬅️','➡️','⬇️','⬆️'], ans: 0 },
-          { prompt: 'Contoh: ⬇️', opts: ['⬆️','⬇️','⬅️','➡️'], ans: 1 }
-        ],
-        'BG5-09': [
-          { prompt: 'Diputar 90°: 🔺', opts: ['▶','⬛','🔵'], ans: 0 },
-          { prompt: 'Diputar 180°: ⬆️', opts: ['⬅️','⬇️','➡️'], ans: 1 },
-          { prompt: 'Diputar 90°: 🌙', opts: ['☀️','⭐','🌙 (miring)'], ans: 2 }
-        ]
-      };
-      const rows = dataMap[code];
-      const solved = new Set();
-
-      const draw = () => {
-        stage.innerHTML = `<div class="w-full max-w-2xl space-y-3">` + rows.map((r, ri) => `
-          <div class="p-4 rounded-2xl border-2 ${solved.has(ri)?'bg-emerald-50 border-emerald-300':'bg-slate-50 border-slate-200'} flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xl sm:text-2xl font-black text-slate-800">${r.prompt}</div>
-            <div class="flex flex-wrap gap-2">
-              ${r.opts.map((o, oi) => `
-                <button data-ri="${ri}" data-oi="${oi}"
-                  class="px-4 py-2.5 rounded-xl border-2 text-2xl sm:text-3xl font-bold transition
-                  ${solved.has(ri) && oi === r.ans ? 'bg-emerald-500 text-white border-emerald-600 scale-105' : 'bg-white border-slate-200 hover:bg-amber-50'}">
-                  ${o}
-                </button>`).join('')}
-            </div>
-          </div>`).join('') + `</div>`;
-        stage.querySelectorAll('button[data-ri]').forEach(b => b.onclick = () => {
-          const ri = +b.dataset.ri, oi = +b.dataset.oi;
-          if (solved.has(ri)) return;
-          if (oi === rows[ri].ans) {
-            solved.add(ri); draw();
-            if (solved.size === rows.length) celebrate();
-            else showToast('Tepat sekali! Lanjut ke baris berikutnya! ⭐');
-          } else {
-            showToast('Yuk amati pelan-pelan dan coba lagi! 😊', true);
-          }
-        });
-      };
-      draw();
-    }
-
-    // --- ENGINE E: SORTING BUAH & HEWAN (BG3-08) ---
-    function renderSortingAge3(stage) {
-      const items = [
-        { em:'🍎', cat:'buah' }, { em:'🐶', cat:'hewan' }, { em:'🍌', cat:'buah' },
-        { em:'🐱', cat:'hewan' }, { em:'🍇', cat:'buah' }, { em:'🐰', cat:'hewan' }
-      ];
-      let idx = 0;
-      const draw = () => {
-        if (idx >= items.length) {
-          stage.innerHTML = `<div class="text-center space-y-3"><div class="text-6xl">🎉</div><div class="text-xl font-black text-emerald-700">Semua buah dan hewan sudah rapi!</div></div>`;
-          celebrate(); return;
-        }
-        stage.innerHTML = `
-          <div class="w-full max-w-lg text-center space-y-6">
-            <div class="text-xs font-extrabold text-slate-400">Gambar ${idx + 1} dari ${items.length}</div>
-            <div class="text-8xl animate-pop">${items[idx].em}</div>
-            <div class="grid grid-cols-2 gap-4">
-              <button onclick="pickSort3('buah')" class="p-5 rounded-3xl bg-orange-100 border-2 border-orange-300 hover:bg-orange-200 font-black text-orange-900 text-lg">🧺 Keranjang BUAH</button>
-              <button onclick="pickSort3('hewan')" class="p-5 rounded-3xl bg-emerald-100 border-2 border-emerald-300 hover:bg-emerald-200 font-black text-emerald-900 text-lg">🏡 Rumah HEWAN</button>
-            </div>
-          </div>`;
-      };
-      window.pickSort3 = cat => {
-        if (items[idx].cat === cat) { idx++; showToast('Betul! Masuk tempat yang tepat! ⭐'); draw(); }
-        else showToast('Coba lihat lagi, ini buah atau hewan ya? 😊', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE F: HAND MOVEMENT CARDS (BG3-09) ---
-    function renderHandMovements(stage) {
-      const moves = [
-        { em:'🙌', title:'Angkat Kedua Tangan', desc:'Angkat kedua tangan tinggi-tinggi seperti menyentuh awan!' },
-        { em:'👏', title:'Tepuk Tangan 3 Kali', desc:'Tepuk tangan pelan: satu, dua, tiga!' },
-        { em:'👐', title:'Buka & Tutup Jari', desc:'Buka jari lebar-lebar lalu kepalkan lembut seperti bunga mekar.' },
-        { em:'🤞', title:'Sentuh Hidung & Telinga', desc:'Tangan kanan sentuh hidung, tangan kiri sentuh telinga!' }
-      ];
-      const done = new Set();
-      const draw = () => {
-        stage.innerHTML = `<div class="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-2 gap-4">` + moves.map((m, i) => `
-          <button onclick="toggleMove(${i})" class="p-5 rounded-3xl border-2 text-left transition flex items-start gap-4 ${done.has(i)?'bg-emerald-50 border-emerald-400':'bg-white border-slate-200 hover:bg-orange-50'}">
-            <span class="text-5xl">${m.em}</span>
-            <div>
-              <div class="font-black text-slate-800">${m.title}</div>
-              <div class="text-xs font-bold text-slate-500 mt-1">${m.desc}</div>
-              <div class="mt-2 text-xs font-black ${done.has(i)?'text-emerald-600':'text-orange-500'}">${done.has(i)?'✅ Sudah Berhasil!':'Ketuk jika sudah ditiru'}</div>
-            </div>
-          </button>`).join('') + `</div>`;
-      };
-      window.toggleMove = i => {
-        done.add(i); draw();
-        if (done.size === moves.length) celebrate('Hebat! Semua gerakan tangan berhasil ditiru! 🙌');
-      };
-      draw();
-    }
-
-    // --- ENGINE G: HIDDEN OBJECTS (BG4-03) ---
-    function renderHiddenObjects(stage) {
-      const cells = ['🌊','⭐','🐟','🦀','🌊','🐠','⭐','🌊','🦀','🐚','🌊','⭐','🐠','🦀','🌊','🐟'];
-      const found = new Set();
-      const targets = cells.map((c, i) => (c === '⭐' || c === '🦀') ? i : -1).filter(i => i >= 0);
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-lg space-y-4 text-center">
-            <div class="text-sm font-black text-teal-800 bg-teal-50 py-2 px-4 rounded-xl inline-block">
-              Ditemukan: ${found.size} / ${targets.length} (Cari semua ⭐ dan 🦀)
-            </div>
-            <div class="grid grid-cols-4 gap-3 bg-sky-100 p-4 rounded-3xl border-2 border-sky-200">
-              ${cells.map((c, i) => `
-                <button onclick="tapHidden(${i})" class="h-16 rounded-2xl text-3xl flex items-center justify-center transition
-                  ${found.has(i) ? 'bg-amber-200 border-2 border-amber-500 scale-105' : 'bg-white/70 hover:bg-white'}">
-                  ${c}
-                </button>`).join('')}
-            </div>
-          </div>`;
-      };
-      window.tapHidden = i => {
-        if (targets.includes(i)) {
-          if (!found.has(i)) { found.add(i); draw(); if (found.size === targets.length) celebrate(); else showToast('Ketemu satu! ⭐'); }
-        } else showToast('Itu teman laut lainnya, ayo cari ⭐ atau 🦀!', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE H: SIZE ORDERING 1-4 (BG4-06) ---
-    function renderSizeOrdering(stage) {
-      const items = [
-        { em:'🐋', sizeClass:'text-5xl', rank:3 },
-        { em:'🐋', sizeClass:'text-2xl', rank:1 },
-        { em:'🐋', sizeClass:'text-7xl', rank:4 },
-        { em:'🐋', sizeClass:'text-4xl', rank:2 }
-      ];
-      let nextRank = 1;
-      const picked = {};
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-xl text-center space-y-5">
-            <div class="text-sm font-black text-teal-800">Ketuk paus dari urutan ke-${nextRank <= 4 ? nextRank : 4} (Kecil → Besar)</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              ${items.map((it, i) => `
-                <button onclick="pickSize(${i})" class="h-32 rounded-3xl border-2 flex flex-col items-center justify-center gap-2 transition
-                  ${picked[i] ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-slate-200 hover:bg-teal-50'}">
-                  <span class="${it.sizeClass}">${it.em}</span>
-                  <span class="text-sm font-black ${picked[i]?'text-emerald-700':'text-slate-300'}">${picked[i] ? 'Urutan ' + picked[i] : '?'}</span>
-                </button>`).join('')}
-            </div>
-          </div>`;
-      };
-      window.pickSize = i => {
-        if (picked[i]) return;
-        if (items[i].rank === nextRank) {
-          picked[i] = nextRank; nextRank++; draw();
-          if (nextRank > 4) celebrate(); else showToast('Tepat! Lanjut ke ukuran berikutnya! ⭐');
-        } else showToast('Cari yang paling kecil di antara yang tersisa ya! 😊', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE I: SPOT 5 DIFFERENCES (BG4-07) ---
-    function renderSpotDifferences(stage) {
-      const topScene = ['🚀','⭐','🪐','🌙','🛸','☄️','🌟','🌍'];
-      const botScene = ['🚀','☀️','🪐','🌙','🚁','☄️','🎈','🍎']; // diff at 1, 4, 6, 7 -> let's make 5 diffs: 1,2,4,6,7
-      const botScene5 = ['🚀','☀️','⚽','🌙','🚁','☄️','🎈','🍎'];
-      const diffIdx = [1, 2, 4, 6, 7];
-      const found = new Set();
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-xl space-y-4">
-            <div class="text-center text-sm font-black text-teal-800">Perbedaan ditemukan: ${found.size} / 5</div>
-            <div class="p-3 rounded-2xl bg-indigo-950 text-white">
-              <div class="text-xs font-bold text-indigo-200 mb-2">Gambar Atas (Asli)</div>
-              <div class="grid grid-cols-4 gap-2 text-center text-3xl">${topScene.map(e => `<div class="py-2 bg-indigo-900/60 rounded-xl">${e}</div>`).join('')}</div>
-            </div>
-            <div class="p-3 rounded-2xl bg-indigo-900 text-white">
-              <div class="text-xs font-bold text-amber-300 mb-2">Gambar Bawah (Ketuk 5 yang Berbeda!)</div>
-              <div class="grid grid-cols-4 gap-2 text-center text-3xl">
-                ${botScene5.map((e, i) => `
-                  <button onclick="tapDiff(${i})" class="py-2 rounded-xl transition ${found.has(i)?'bg-emerald-500 ring-2 ring-white':'bg-indigo-800/70 hover:bg-indigo-700'}">${e}</button>`).join('')}
-              </div>
-            </div>
-          </div>`;
-      };
-      window.tapDiff = i => {
-        if (diffIdx.includes(i)) {
-          if (!found.has(i)) { found.add(i); draw(); if (found.size === 5) celebrate(); else showToast('Hebat! Perbedaan ditemukan! ⭐'); }
-        } else showToast('Gambar ini sama dengan yang di atas, yuk cari yang beda! 😊', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE J: CONNECT DOTS 1-10 (BG4-08) ---
-    function renderConnectDots(stage) {
-      const pts = [
-        [200,30],[235,115],[325,115],[255,170],[280,255],
-        [200,205],[120,255],[145,170],[75,115],[165,115]
-      ]; // Membentuk Bintang!
-      let next = 1;
-      const draw = () => {
-        let lines = '';
-        for (let i = 0; i < next - 2; i++) {
-          lines += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="#0d9488" stroke-width="5" stroke-linecap="round"/>`;
-        }
-        if (next > 10) {
-          lines += `<line x1="${pts[9][0]}" y1="${pts[9][1]}" x2="${pts[0][0]}" y2="${pts[0][1]}" stroke="#0d9488" stroke-width="5" stroke-linecap="round"/>`;
-        }
-        stage.innerHTML = `
-          <div class="w-full max-w-md text-center space-y-2">
-            <div class="text-sm font-black text-teal-800">${next <= 10 ? `Ketuk angka: ${next}` : '🌟 Hore! Terbentuk gambar BINTANG!'}</div>
-            <svg viewBox="0 0 400 290" class="w-full bg-teal-50/50 rounded-3xl border-2 border-teal-200">
-              ${lines}
-              ${pts.map((p, i) => `
-                <g onclick="tapDot(${i+1})" style="cursor:pointer;">
-                  <circle cx="${p[0]}" cy="${p[1]}" r="18" fill="${i+1 < next ? '#10b981' : i+1 === next ? '#f59e0b' : '#ffffff'}" stroke="#0f766e" stroke-width="3"/>
-                  <text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="16" font-weight="900" fill="${i+1 <= next ? '#ffffff' : '#0f766e'}">${i+1}</text>
-                </g>`).join('')}
-            </svg>
-          </div>`;
-      };
-      window.tapDot = num => {
-        if (num === next) {
-          next++; draw();
-          if (next > 10) celebrate('Wah, kamu berhasil menggambar BINTANG! 🌟');
-        } else if (num > next) showToast(`Cari angka ${next} dulu ya! 😊`, true);
-      };
-      draw();
-    }
-
-    // --- ENGINE K: VISUAL MEMORY 20s (BG4-10) ---
-    function renderMemoryGame(stage) {
-      const targets = ['🍓','🍌','🍇','🍍'];
-      const choices = ['🍎','🍓','🍊','🍌','🍉','🍇','🍐','🍍'];
-      let phase = 'memorize';
-      let sec = 20;
-      const picked = new Set();
-
-      const startRecall = () => {
-        clearActiveTimers();
-        phase = 'recall';
-        draw();
-      };
-
-      const draw = () => {
-        if (phase === 'memorize') {
-          stage.innerHTML = `
-            <div class="w-full max-w-lg text-center space-y-5">
-              <div class="inline-flex items-center gap-3 bg-amber-100 text-amber-900 px-4 py-2 rounded-2xl font-black">
-                <span>⏱️ Waktu Hafal: <span id="memSec">${sec}</span> detik</span>
-              </div>
-              <div class="grid grid-cols-4 gap-3 bg-teal-50 p-5 rounded-3xl border-2 border-teal-200 text-5xl">
-                ${targets.map(t => `<div class="bg-white py-4 rounded-2xl shadow-sm">${t}</div>`).join('')}
-              </div>
-              <button onclick="finishMemNow()" class="px-6 py-3 rounded-2xl bg-teal-600 text-white font-black hover:bg-teal-700">Saya Sudah Hafal! 👀</button>
-            </div>`;
-        } else {
-          stage.innerHTML = `
-            <div class="w-full max-w-lg text-center space-y-4">
-              <div class="p-3 rounded-2xl bg-slate-200 text-slate-600 font-extrabold text-sm">🙈 Kotak atas tertutup! Ketuk 4 buah yang kamu ingat: (${picked.size}/4)</div>
-              <div class="grid grid-cols-4 gap-3">
-                ${choices.map((c, i) => `
-                  <button onclick="pickMem('${c}')" class="py-4 rounded-2xl border-2 text-4xl transition ${picked.has(c)?'bg-emerald-100 border-emerald-500 scale-105':'bg-white border-slate-200 hover:bg-teal-50'}">${c}</button>`).join('')}
-              </div>
-            </div>`;
-        }
-      };
-
-      window.finishMemNow = startRecall;
-      window.pickMem = c => {
-        if (picked.has(c)) return;
-        if (targets.includes(c)) {
-          picked.add(c); draw();
-          if (picked.size === targets.length) celebrate('Ingatanmu tajam sekali! Semua 4 buah benar! 🧠✨');
-          else showToast('Benar! Ada di daftar tadi! ⭐');
-        } else showToast('Buah ini tidak ada di kotak atas tadi, coba ingat lagi ya! 😊', true);
-      };
-
-      draw();
-      const tid = setInterval(() => {
-        sec--;
-        const el = document.getElementById('memSec');
-        if (el) el.textContent = sec;
-        if (sec <= 0) startRecall();
-      }, 1000);
-      activeTimers.push(tid);
-    }
-
-    // --- ENGINE L: GRID SYMMETRY & COPY (BG5-02, BG5-03) ---
-    function renderGridCopyOrSymmetry(stage, code) {
-      const isSym = code === 'BG5-02';
-      const targetLeft = [
-        [0,1,1,0],
-        [1,0,0,1],
-        [1,1,1,1],
-        [0,1,0,0]
-      ];
-      const expected = targetLeft.map(row => isSym ? [...row].reverse() : [...row]);
-      const user = Array.from({ length: 4 }, () => [0,0,0,0]);
-
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-xl space-y-4 text-center">
-            <div class="flex flex-wrap items-center justify-center gap-6">
-              <div>
-                <div class="text-xs font-extrabold text-slate-500 mb-2">Contoh (Kiri)</div>
-                <div class="grid grid-cols-4 gap-1.5 bg-slate-200 p-2 rounded-2xl">
-                  ${targetLeft.flat().map(v => `<div class="w-11 h-11 rounded-lg ${v?'bg-sky-500':'bg-white'}"></div>`).join('')}
-                </div>
-              </div>
-              ${isSym ? '<div class="hidden sm:block w-1 h-48 bg-rose-400 rounded-full"></div>' : ''}
-              <div>
-                <div class="text-xs font-extrabold text-sky-700 mb-2">${isSym ? 'Cerminkan di Sini (Kanan)' : 'Salin di Sini (Kanan)'}</div>
-                <div class="grid grid-cols-4 gap-1.5 bg-sky-100 p-2 rounded-2xl border-2 border-sky-300">
-                  ${user.map((row, r) => row.map((v, c) => `
-                    <button onclick="toggleGridCell(${r},${c})" class="w-11 h-11 rounded-lg transition ${v?'bg-sky-500':'bg-white hover:bg-sky-50'}"></button>`).join('')).join('')}
-                </div>
-              </div>
-            </div>
-            <button onclick="checkGridAns()" class="px-6 py-2.5 rounded-2xl bg-emerald-500 text-white font-black hover:bg-emerald-600">✅ Periksa Pola</button>
-          </div>`;
-      };
-      window.toggleGridCell = (r, c) => { user[r][c] = user[r][c] ? 0 : 1; draw(); };
-      window.checkGridAns = () => {
-        const ok = expected.every((row, r) => row.every((v, c) => v === user[r][c]));
-        if (ok) celebrate();
-        else showToast('Hampir sama! Coba cek lagi posisi kotak baris demi baris ya! 😊', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE M: STORY SEQUENCING (BG5-04) ---
-    function renderStorySequence(stage) {
-      const cards = [
-        { em:'🌱', text:'Menanam biji di pot', order:1 },
-        { em:'🚿', text:'Menyiram tanaman', order:2 },
-        { em:'🌿', text:'Tumbuh daun hijau', order:3 },
-        { em:'🌻', text:'Bunga mekar indah', order:4 }
-      ];
-      const shuffled = [cards[2], cards[0], cards[3], cards[1]];
-      let next = 1;
-      const picked = {};
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-2xl text-center space-y-4">
-            <div class="text-sm font-black text-sky-800">Ketuk kejadian urutan ke-${next <= 4 ? next : 4}:</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              ${shuffled.map((c, i) => `
-                <button onclick="pickStory(${i})" class="p-4 rounded-3xl border-2 flex flex-col items-center gap-2 transition ${picked[i]?'bg-emerald-50 border-emerald-400':'bg-white border-slate-200 hover:bg-sky-50'}">
-                  <span class="text-5xl">${c.em}</span>
-                  <span class="text-xs font-extrabold text-slate-700">${c.text}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${picked[i]?'bg-emerald-500 text-white':'bg-slate-100 text-slate-400'}">${picked[i] ? '#' + picked[i] : '?'}</span>
-                </button>`).join('')}
-            </div>
-          </div>`;
-      };
-      window.pickStory = i => {
-        if (picked[i]) return;
-        if (shuffled[i].order === next) {
-          picked[i] = next; next++; draw();
-          if (next > 4) celebrate('Urutan ceritanya sempurna! 🌻');
-        } else showToast('Coba pikirkan, apa yang terjadi lebih dulu ya? 😊', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE N: 4x4 PICTURE SUDOKU (BG5-05) ---
-    function renderPictureSudoku(stage) {
-      const icons = ['', '🐟', '⭐', '⛵', '🐳'];
-      const puzzle = [[0,4,2,3],[0,0,4,0],[3,0,1,0],[0,1,3,2]];
-      const solution = [[1,4,2,3],[2,3,4,1],[3,2,1,4],[4,1,3,2]];
-      const board = puzzle.map(r => [...r]);
-      let activeIcon = 1;
-
-      const draw = () => {
-        stage.innerHTML = `
-          <div class="w-full max-w-md text-center space-y-4">
-            <div class="flex items-center justify-center gap-2 bg-sky-50 p-2.5 rounded-2xl border border-sky-200">
-              <span class="text-xs font-extrabold text-sky-800">Pilih Gambar:</span>
-              ${[1,2,3,4].map(n => `
-                <button onclick="setSudIcon(${n})" class="w-11 h-11 rounded-xl text-2xl border-2 transition ${activeIcon===n?'bg-sky-500 border-sky-700 scale-110':'bg-white border-slate-200'}">${icons[n]}</button>`).join('')}
-            </div>
-            <div class="inline-grid grid-cols-4 border-4 border-slate-700 rounded-xl overflow-hidden bg-slate-700 gap-0.5">
-              ${board.map((row, r) => row.map((v, c) => {
-                const fixed = puzzle[r][c] !== 0;
-                const extraBorder = (c === 1 ? 'mr-1 ' : '') + (r === 1 ? 'mb-1 ' : '');
-                return `<button onclick="tapSudCell(${r},${c})" class="w-16 h-16 text-3xl flex items-center justify-center ${extraBorder} ${fixed?'bg-sky-100 cursor-default':'bg-white hover:bg-amber-50'}">${icons[v]}</button>`;
-              }).join('')).join('')}
-            </div>
-            <div><button onclick="checkSudoku()" class="px-6 py-2.5 rounded-2xl bg-emerald-500 text-white font-black hover:bg-emerald-600">✅ Periksa Sudoku</button></div>
-          </div>`;
-      };
-      window.setSudIcon = n => { activeIcon = n; draw(); };
-      window.tapSudCell = (r, c) => { if (puzzle[r][c] !== 0) return; board[r][c] = activeIcon; draw(); };
-      window.checkSudoku = () => {
-        const ok = solution.every((row, r) => row.every((v, c) => v === board[r][c]));
-        if (ok) celebrate('Luar biasa! Papan Sudoku 4×4 selesai sempurna! 🎉');
-        else showToast('Masih ada kotak yang perlu dicek lagi agar tidak ada gambar kembar di baris/kolom! 😊', true);
-      };
-      draw();
-    }
-
-    // --- ENGINE O: FOLLOW DIRECTION COMBINATION (BG5-06) ---
-    function renderDirectionGrid(stage) {
-      // Start at (2,0) -> ➡️ ➡️ ⬆️ ➡️ -> lands at (1,3) which has 🎁
-      const icons = { '2,0':'★', '0,2':'🍎', '1,3':'🎁', '3,3':'🎈', '2,3':'🚗' };
-      stage.innerHTML = `
-        <div class="w-full max-w-md text-center space-y-4">
-          <div class="p-3 rounded-2xl bg-sky-100 border border-sky-300 font-black text-sky-900 text-lg">
-            Mulai dari ★ lalu ikuti: ➡️   ➡️   ⬆️   ➡️
-          </div>
-          <div class="inline-grid grid-cols-4 gap-2 bg-slate-200 p-3 rounded-2xl">
-            ${Array.from({length:4}, (_, r) => Array.from({length:4}, (_, c) => `
-              <button onclick="tapDir(${r},${c})" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-white hover:bg-amber-50 text-3xl flex items-center justify-center shadow-sm">
-                ${icons[`${r},${c}`] || ''}
-              </button>`).join('')).join('')}
-          </div>
-        </div>`;
-      window.tapDir = (r, c) => {
-        if (r === 1 && c === 3) celebrate('Tepat sekali! Kamu menemukan kado 🎁! 🎉');
-        else showToast('Ayo hitung langkahnya pelan-pelan dari ★: kanan 2 kali, atas 1 kali, kanan 1 kali! 😊', true);
-      };
-    }
-
-    // --- ENGINE P: SECRET CODE SYMBOLS (BG5-07) ---
-    function renderSecretCode(stage) {
-      const key = [['★','1'], ['▲','2'], ['●','3'], ['■','4'], ['♥','5']];
-      const qs = [
-        { syms:'★ ▲', ans:'12' },
-        { syms:'● ■', ans:'34' },
-        { syms:'♥ ★ ●', ans:'513' },
-        { syms:'▲ ■ ♥', ans:'245' }
-      ];
-      stage.innerHTML = `
-        <div class="w-full max-w-lg space-y-4 text-center">
-          <div class="flex justify-center gap-3 bg-sky-50 p-3 rounded-2xl border border-sky-200">
-            ${key.map(k => `<div class="bg-white px-3 py-1.5 rounded-xl font-black text-sky-900 shadow-sm">${k[0]} = ${k[1]}</div>`).join('')}
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            ${qs.map((q, i) => `
-              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <span class="text-xl font-black tracking-widest">${q.syms}</span>
-                <input id="codeInp${i}" type="text" inputmode="numeric" placeholder="Angka..." class="w-24 px-3 py-1.5 rounded-xl border-2 border-slate-300 font-black text-center">
-              </div>`).join('')}
-          </div>
-          <button onclick="checkSecretCode()" class="px-6 py-2.5 rounded-2xl bg-emerald-500 text-white font-black hover:bg-emerald-600">✅ Periksa Kode</button>
-        </div>`;
-      window.checkSecretCode = () => {
-        const ok = qs.every((q, i) => document.getElementById('codeInp' + i).value.trim() === q.ans);
-        if (ok) celebrate('Detektif hebat! Semua kode rahasia terpecahkan! 🕵️⭐');
-        else showToast('Ada angka yang belum pas dengan tabel kunci, yuk cek lagi! 😊', true);
-      };
-    }
-
-    // --- ENGINE Q: SORTING 2 ATTRIBUTES (BG5-08) ---
-    function renderSortingTwoAttributes(stage) {
-      const items = [
-        { em:'🔵', cls:'text-5xl', target:'bulat-besar', label:'Lingkaran Besar' },
-        { em:'🔵', cls:'text-2xl', target:'bulat-kecil', label:'Lingkaran Kecil' },
-        { em:'🟦', cls:'text-5xl', target:'kotak-besar', label:'Kotak Besar' },
-        { em:'🟦', cls:'text-2xl', target:'kotak-kecil', label:'Kotak Kecil' }
-      ];
-      let idx = 0;
-      const draw = () => {
-        if (idx >= items.length) {
-          stage.innerHTML = `<div class="text-center space-y-2"><div class="text-6xl">🏆</div><div class="text-xl font-black text-emerald-700">Semua benda masuk kotak yang tepat!</div></div>`;
-          celebrate(); return;
-        }
-        stage.innerHTML = `
-          <div class="w-full max-w-lg text-center space-y-5">
-            <div class="h-24 flex items-center justify-center"><span class="${items[idx].cls} animate-pop">${items[idx].em}</span></div>
-            <div class="grid grid-cols-2 gap-3">
-              <button onclick="pick2Attr('bulat-besar')" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 hover:bg-sky-100 font-black text-sky-900">Bulat & Besar</button>
-              <button onclick="pick2Attr('bulat-kecil')" class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 hover:bg-sky-100 font-black text-sky-900">Bulat & Kecil</button>
-              <button onclick="pick2Attr('kotak-besar')" class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 hover:bg-indigo-100 font-black text-indigo-900">Kotak & Besar</button>
-              <button onclick="pick2Attr('kotak-kecil')" class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 hover:bg-indigo-100 font-black text-indigo-900">Kotak & Kecil</button>
-            </div>
-          </div>`;
-      };
-      window.pick2Attr = t => {
-        if (items[idx].target === t) { idx++; showToast('Tepat sekali! ⭐'); draw(); }
-        else showToast('Perhatikan bentuk dan ukurannya ya! 😊', true);
-      };
-      draw();
-    }
-
-    // =========================================================================
-    // 7. LAPORAN OBSERVASI & MODE HEMAT TINTA
-    // =========================================================================
-    function renderReport() {
-      document.getElementById('reportChildName').textContent = state.childName || 'Belum diisi';
-      document.getElementById('reportDate').textContent = 'Tanggal: ' + new Date().toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
-
-      const statsEl = document.getElementById('reportStatsGrid');
-      statsEl.innerHTML = ['3', '4', '5'].map(age => {
-        const list = SESSIONS.filter(s => s.age === age);
-        const cMM = list.filter(s => state.observations[s.code] === 'MM').length;
-        const cBB = list.filter(s => state.observations[s.code] === 'BB').length;
-        const cM  = list.filter(s => state.observations[s.code] === 'M').length;
-        return `
-          <div class="p-4 rounded-2xl border-2 ${AGE_THEMES[age].banner}">
-            <div class="text-sm font-black mb-2">Usia ${age} Tahun</div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-              <div class="bg-white/80 rounded-xl p-2"><div class="text-amber-600 font-black text-base">${cMM}</div>MM</div>
-              <div class="bg-white/80 rounded-xl p-2"><div class="text-sky-600 font-black text-base">${cBB}</div>BB</div>
-              <div class="bg-white/80 rounded-xl p-2"><div class="text-emerald-600 font-black text-base">${cM}</div>M</div>
-            </div>
-          </div>`;
-      }).join('');
-
-      document.getElementById('reportTableBody').innerHTML = SESSIONS.map(s => `
-        <tr>
-          <td class="p-2 border border-slate-200 font-black">${s.code}</td>
-          <td class="p-2 border border-slate-200">Usia ${s.age} Thn</td>
-          <td class="p-2 border border-slate-200 font-bold">${s.title}</td>
-          <td class="p-2 border border-slate-200">${s.level}</td>
-          <td class="p-2 border border-slate-200 text-center font-black">${state.observations[s.code] || (state.completed[s.code] ? 'Selesai' : '-')}</td>
-        </tr>`).join('');
-    }
-
-    function applyInkSaving(on) {
-      document.body.classList.toggle('ink-saving', on);
-      document.getElementById('inkToggleBtn').textContent = on ? '🖨️ Mode Hemat Tinta: ON' : '🖨️ Mode Hemat Tinta: OFF';
-    }
-    function toggleInkSaving() {
-      state.inkSaving = !state.inkSaving;
-      saveState();
-      applyInkSaving(state.inkSaving);
-    }
-
-    // =========================================================================
-    // 8. MODAL PEMANASAN GERAK (TIMER 2 MENIT)
-    // =========================================================================
-    let warmupSec = 120, warmupInt = null;
-    function updateWarmupDisplay() {
-      const m = String(Math.floor(warmupSec / 60)).padStart(2, '0');
-      const s = String(warmupSec % 60).padStart(2, '0');
-      document.getElementById('warmupTimerDisplay').textContent = `${m}:${s}`;
-    }
-    function openWarmupModal() { document.getElementById('warmupModal').classList.remove('hidden'); }
-    function closeWarmupModal() {
-      document.getElementById('warmupModal').classList.add('hidden');
-      if (warmupInt) { clearInterval(warmupInt); warmupInt = null; document.getElementById('warmupTimerBtn').textContent = 'Mulai Timer'; }
-    }
-    function toggleWarmupTimer() {
-      if (warmupInt) {
-        clearInterval(warmupInt); warmupInt = null;
-        document.getElementById('warmupTimerBtn').textContent = 'Lanjut Timer';
-      } else {
-        document.getElementById('warmupTimerBtn').textContent = 'Jeda';
-        warmupInt = setInterval(() => {
-          warmupSec--; updateWarmupDisplay();
-          if (warmupSec <= 0) {
-            clearInterval(warmupInt); warmupInt = null;
-            document.getElementById('warmupTimerBtn').textContent = 'Selesai!';
-            showToast('Pemanasan selesai! Tubuh dan otak siap bermain! 🤸✨');
-          }
-        }, 1000);
+    });
+  } else if (s.type === 'maze') {
+    initCanvas((ctx,W,H) => {
+      const n = s.n;
+      // Deterministic solvable maze via DFS
+      let seed = n*97 + 13;
+      const rand = () => { seed = (seed*16807)%2147483647; return (seed-1)/2147483646; };
+      const walls = Array.from({length:n},()=>Array.from({length:n},()=>[1,1,1,1]));
+      const vis = Array.from({length:n},()=>Array(n).fill(false));
+      const st = [[0,0]]; vis[0][0]=true;
+      const dirs = [[-1,0,0,2],[0,1,1,3],[1,0,2,0],[0,-1,3,1]];
+      while(st.length){
+        const [r,c] = st[st.length-1];
+        const nb = dirs.map(([dr,dc,d1,d2])=>[r+dr,c+dc,d1,d2]).filter(([nr,nc])=>nr>=0&&nr<n&&nc>=0&&nc<n&&!vis[nr][nc]);
+        if(nb.length){
+          const [nr,nc,d1,d2] = nb[Math.floor(rand()*nb.length)];
+          walls[r][c][d1]=0; walls[nr][nc][d2]=0; vis[nr][nc]=true; st.push([nr,nc]);
+        } else st.pop();
       }
-    }
-    function resetWarmupTimer() {
-      if (warmupInt) { clearInterval(warmupInt); warmupInt = null; }
-      warmupSec = 120; updateWarmupDisplay();
-      document.getElementById('warmupTimerBtn').textContent = 'Mulai Timer';
-    }
-
-    // =========================================================================
-    // 9. INISIALISASI EVENT
-    // =========================================================================
-    document.getElementById('childNameInput').addEventListener('input', e => {
-      state.childName = e.target.value; saveState();
+      const cell = Math.min((W-60)/n, (H-40)/n);
+      const ox = (W-cell*n)/2, oy = (H-cell*n)/2;
+      ctx.fillStyle='#f8fafc'; ctx.fillRect(ox,oy,cell*n,cell*n);
+      ctx.strokeStyle='#1e293b'; ctx.lineWidth=Math.max(3, cell/14);
+      for(let r=0;r<n;r++) for(let c=0;c<n;c++){
+        const x1=ox+c*cell, y1=oy+r*cell, x2=x1+cell, y2=y1+cell;
+        const [wN,wE,wS,wW]=walls[r][c];
+        ctx.beginPath();
+        if(wN && !(r===0&&c===0)){ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);}
+        if(wE){ctx.moveTo(x2,y1);ctx.lineTo(x2,y2);}
+        if(wS && !(r===n-1&&c===n-1)){ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);}
+        if(wW){ctx.moveTo(x1,y1);ctx.lineTo(x1,y2);}
+        ctx.stroke();
+      }
+      ctx.font=`${Math.floor(cell*0.58)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(s.s, ox+cell/2, oy+cell/2);
+      ctx.fillText(s.e, ox+(n-0.5)*cell, oy+(n-0.5)*cell);
     });
-    document.getElementById('companionNotes').addEventListener('input', e => {
-      state.notes = e.target.value; saveState();
-    });
+  } else if (s.type === 'symmetry' || s.type === 'copygrid') {
+    const isSym = s.type === 'symmetry';
+    const leftPat = isSym ? ['0-2','1-1','1-2','2-0','2-1','2-2','3-1','3-2'] : ['0-0','0-3','1-1','1-2','2-1','2-2','3-0','3-3'];
+    const target = isSym ? leftPat.map(k=>{const[r,c]=k.split('-').map(Number); return `${r}-${2-c}`;}) : leftPat;
+    let userSet = new Set();
+    function renderGrid() {
+      const cols = isSym ? 3 : 4;
+      let leftHTML = `<div style="display:grid;grid-template-columns:repeat(${cols},48px);gap:4px;">`;
+      let rightHTML = `<div style="display:grid;grid-template-columns:repeat(${cols},48px);gap:4px;">`;
+      for(let r=0;r<4;r++) for(let c=0;c<cols;c++){
+        const k=`${r}-${c}`;
+        leftHTML += `<div style="width:48px;height:48px;border-radius:8px;border:2px solid var(--border);background:${leftPat.includes(k)?'var(--accent)':'#fff'}"></div>`;
+        rightHTML += `<button style="width:48px;height:48px;padding:0;border-radius:8px;border:2px solid var(--border);background:${userSet.has(k)?'#16a34a':'#fff'}" onclick="toggleCell('${k}')"></button>`;
+      }
+      leftHTML+='</div>'; rightHTML+='</div>';
+      const ok = userSet.size === target.length && target.every(k=>userSet.has(k));
+      arena.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;">
+        <div><div style="text-align:center;font-weight:700;margin-bottom:6px;">Contoh</div>${leftHTML}</div>
+        <div style="font-size:1.8rem;">${isSym?'🪞':'➡️'}</div>
+        <div><div style="text-align:center;font-weight:700;margin-bottom:6px;">Jawabanmu</div>${rightHTML}</div>
+      </div><p style="text-align:center;font-weight:800;color:#16a34a;margin-top:12px;">${ok?'🎉 Hebat! Pola sudah tepat sekali!':''}</p>`;
+    }
+    window.toggleCell = k => { userSet.has(k)?userSet.delete(k):userSet.add(k); renderGrid(); };
+    renderGrid();
+  } else if (s.type === 'sudoku4') {
+    const syms = ['','🐟','⭐','⛵','🐳'];
+    const puz = [[0,4,2,3],[0,0,4,0],[3,0,1,0],[0,1,3,2]];
+    const sol = [[1,4,2,3],[2,3,4,1],[3,2,1,4],[4,1,3,2]];
+    const cur = puz.map(r=>r.slice());
+    function drawS() {
+      let html = `<div style="display:grid;grid-template-columns:repeat(4,66px);gap:4px;justify-content:center;">`;
+      let done = true;
+      for(let r=0;r<4;r++) for(let c=0;c<4;c++){
+        const fixed = puz[r][c]!==0;
+        if (cur[r][c]!==sol[r][c]) done=false;
+        html += `<button style="width:66px;height:66px;font-size:1.8rem;padding:0;background:${fixed?'#eff6ff':'#fff'};border:2px solid ${fixed?'var(--accent)':'var(--border)'};" ${fixed?'disabled':`onclick="cycleS(${r},${c})"`}>${syms[cur[r][c]]}</button>`;
+      }
+      html += `</div><p style="text-align:center;font-weight:800;color:#16a34a;margin-top:12px;">${done?'🎉 Sempurna! Sudoku 4×4 selesai!':'Ketuk kotak putih untuk mengganti gambar.'}</p>`;
+      arena.innerHTML = html;
+    }
+    window.cycleS = (r,c) => { cur[r][c] = (cur[r][c]%4)+1; drawS(); };
+    drawS();
+  }
+}
 
-    window.onload = () => {
-      loadState();
-      renderSyllabus();
-    };
-  </script>
+function openReport() {
+  document.getElementById('repInfo').textContent = `Nama Anak: ${state.name || '(Belum diisi)'} • Kelompok Usia Aktif: ${state.age} Tahun`;
+  const rows = SESSIONS.filter(s => s.age === state.age).map(s => {
+    const o = state.obs[s.id] || 'Belum dinilai';
+    return `<tr><td><strong>${s.id}</strong></td><td>${s.title}</td><td>${s.skills}</td><td><strong>${o}</strong></td></tr>`;
+  }).join('');
+  document.getElementById('repBody').innerHTML = `<table><thead><tr><th>Kode</th><th>Aktivitas</th><th>Kemampuan</th><th>Observasi</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.getElementById('reportModal').style.display = 'flex';
+}
+function closeReport() { document.getElementById('reportModal').style.display = 'none'; }
+
+// === PWA: Online/Offline Status, Service Worker & Install Prompt ===
+function updateNet() {
+  const b = document.getElementById('netBadge');
+  b.textContent = navigator.onLine ? 'Online • Siap Offline' : 'Mode Offline Aktif';
+  b.className = 'pill ' + (navigator.onLine ? 'online' : 'offline');
+}
+window.addEventListener('online', updateNet);
+window.addEventListener('offline', updateNet);
+updateNet();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+let deferredPrompt = null;
+const btnInstall = document.getElementById('btnInstall');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  btnInstall.style.display = 'inline-block';
+});
+btnInstall.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  btnInstall.style.display = 'none';
+});
+
+renderAll();
+</script>
 </body>
 </html>

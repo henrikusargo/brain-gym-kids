@@ -1,0 +1,26 @@
+{
+  "name": "Brain Gym Kids (Usia 3–5 Tahun)",
+  "short_name": "Brain Gym Kids",
+  "description": "Aplikasi stimulasi kognitif, motorik halus, dan koordinasi bilateral untuk anak usia 3–5 tahun.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#2563eb",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
