@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrainFit Studio v4.0.2 — Peta Petualangan (4 Pulau, 10 Level & Literasi)</title>
-  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 4 pulau, 18 pos permainan, 10 level, dan multi-profil." />
+  <title>BrainFit Studio v4.1 — Peta Petualangan (6 Pulau, 30 Permainan, 10 Level)</title>
+  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 6 pulau, 30 pos permainan, 10 level, dan multi-profil." />
   <meta name="theme-color" content="#246b59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -106,6 +106,41 @@
       50% { transform: translateY(-4px); }
     }
     .island-active-float { animation: islandFloat 3.4s ease-in-out infinite; }
+    .ex-arena{background:#fff;border:2px solid #d9eee4;border-radius:24px;padding:clamp(12px,3vw,28px);display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 10px 22px #224b3610;width:100%;min-width:0}
+    .ex-heading{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+    .ex-heading p{font-size:clamp(16px,2.4vw,21px);font-weight:800;color:#194f41;margin:0}
+    .ex-status{font-size:14px;font-weight:700;color:#62796e;text-align:center}
+    .ex-grid,.ex-object-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;width:100%;max-width:480px;margin:0 auto;min-width:0}
+    .ex-object-grid{max-width:620px;gap:8px;padding:8px;background:#eef8f1;border-radius:16px}
+    .ex-scene{background:linear-gradient(#dcf2ff 0 28%,#d5efca 28% 70%,#bddfb0 70%);border:2px solid #c5e4d0;gap:7px}
+    .ex-scene .ex-cell:not(.ex-good){background:#ffffff35;border:1px dashed #9cb7a366}
+    .ex-cell{aspect-ratio:1;display:grid;place-items:center;min-width:0;min-height:0;border:2px solid #cde2d5;background:#fff;border-radius:9px;padding:3px;font-size:clamp(16px,3vw,32px);font-weight:800;color:#245e4b;line-height:1}
+    button.ex-cell:focus-visible,.ex-choice:focus-visible,.ex-palette:focus-visible,.ex-piece:focus-visible{outline:3px solid #4b9be7;outline-offset:2px}
+    .ex-cell svg,.ex-choice svg{max-width:100%;height:auto}
+    .ex-cell:disabled{cursor:default}.ex-fixed{background:#dbece2;border-color:#668a75}.ex-sudoku{border-radius:3px}.ex-sudoku:nth-child(4n+2){border-right:4px solid #557269}.ex-sudoku:nth-child(n+5):nth-child(-n+8){border-bottom:4px solid #557269}
+    .ex-color{display:grid;place-items:center;width:92%;height:92%;min-height:20px;border:1px solid #314d3745;border-radius:5px;font-size:clamp(13px,2.5vw,25px);text-shadow:0 1px #374c4c55}
+    .ex-good{background:#d9f5e4!important;border-color:#2d9963!important;color:#175d36!important}
+    .ex-wrong{background:#fff1d9!important;border-color:#e1a340!important;color:#8b5609!important}
+    .ex-current{background:#246b59!important;color:white!important;border-color:#246b59!important}
+    .ex-dot{border:1px solid #bcd5c6;background:white;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;margin:2px;font-size:12px;font-weight:800}
+    .ex-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:830px;text-align:center;align-items:start}
+    .ex-pair b{display:block;margin-bottom:8px;color:#235c49}
+    .ex-reference{width:min(100%,330px)}.ex-ref{padding:6px 15px;background:#f0f8f2;border-radius:18px}
+    .ex-matrix-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:680px}
+    .ex-choices,.ex-palette-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;width:100%}
+    .ex-choice,.ex-palette,.ex-piece{background:#fff;border:2px solid #c8e1d2;border-radius:12px;padding:10px 15px;min-height:48px;color:#234b3e;font-weight:800;cursor:pointer}
+    .ex-matrix-options .ex-choice{padding:7px;min-width:0}.ex-choice:disabled,.ex-piece:disabled{opacity:.6;cursor:default}
+    .ex-active{border-color:#246b59!important;box-shadow:0 0 0 3px #b2e3cc}.ex-palette{width:46px;height:46px;padding:3px}.ex-swatch{display:inline-block;width:24px;height:24px;border:1px solid #82988d;border-radius:5px;vertical-align:middle;margin-right:7px}
+    .ex-piece{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:grab;font-size:12px}
+    .ex-piece-art{display:grid;gap:2px;justify-content:center}.ex-piece-art span{display:block;width:18px;height:18px;border-radius:3px}
+    .ex-signal{min-width:150px;min-height:110px;display:grid;place-items:center;border-radius:24px;color:white;font-size:24px;font-weight:900;border:3px solid #ffffff;box-shadow:0 0 0 2px #aac3b4}
+    .ex-word{font-size:clamp(34px,8vw,72px);font-weight:900;line-height:1.3}
+    .ex-arrows{font-size:clamp(23px,5vw,36px);font-weight:900;max-width:100%;word-break:break-word;text-align:center;color:#235c49}
+    .ex-primary,.ex-secondary{border:1px solid #bed8c8;border-radius:12px;padding:10px 17px;font-size:15px;font-weight:800;background:#246b59;color:white;cursor:pointer}
+    .ex-secondary{background:#f2f8f4;color:#245e4b}.ex-primary:disabled,.ex-secondary:disabled{opacity:.5;cursor:default}
+    .ex-feedback{padding:10px 16px;border:1px solid;border-radius:12px;font-weight:800;text-align:center}
+    @media(max-width:480px){.ex-pair{gap:6px}.ex-object-grid{gap:3px;padding:5px}.ex-cell{padding:1px;border-width:1px;border-radius:5px}.ex-grid{gap:3px}.ex-choice{padding:6px 9px}.ex-palette{width:40px;height:40px}}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -155,8 +190,8 @@
         <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border border-emerald-100 shadow-sm">
           <div class="w-9 h-9 rounded-xl bg-[#246b59] text-white flex items-center justify-center font-black text-xl">✳</div>
           <div>
-            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.0.2</div>
-            <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">4 Pulau • 10 Level • Literasi</div>
+            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.1</div>
+            <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">6 Pulau • 10 Level • Kognitif</div>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -183,7 +218,7 @@
       </div>
 
       <div class="text-center text-xs font-extrabold text-emerald-900/70">
-        18 Pos Permainan • 10 Tingkat Kesulitan • Progres tersimpan otomatis di perangkat ini
+        30 Pos Permainan • 10 Tingkat Kesulitan • Progres tersimpan otomatis di perangkat ini
       </div>
     </div>
   </section>
@@ -203,7 +238,7 @@
             </div>
             <div class="flex items-center gap-1 text-xs font-extrabold text-amber-600 mt-0.5">
               <span id="routeStarIcon"></span>
-              <span><span id="routeTotalStars">0</span> / 54 Bintang (level aktif)</span>
+              <span><span id="routeTotalStars">0</span> / 90 Bintang (level aktif)</span>
             </div>
           </div>
         </div>
@@ -228,10 +263,11 @@
           <span id="routeLevelLabel" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Level 1 — Pengenalan</span>
         </div>
         <div id="routeLevelStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <p id="ageRecommendation" class="text-xs font-bold text-slate-600"></p>
       </div>
 
-      <!-- 4 Tab Pulau Bergambar -->
-      <div id="islandTabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <!-- 6 Tab Pulau Bergambar -->
+      <div id="islandTabs" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
 
       <!-- Peta baru tampil sesudah pemain memilih pulau. -->
       <p id="islandChoiceHint" class="text-center text-sm font-bold text-emerald-900/75 py-3">Pilih salah satu pulau untuk memulai petualangan.</p>
@@ -311,7 +347,7 @@
             <option value="4">Usia 4 Tahun (Discovery)</option>
             <option value="5">Usia 5 Tahun (Adventure)</option>
             <option value="6">Usia 6 Tahun (Challenge)</option>
-            <option value="adult">Dewasa (Brain Fitness)</option>
+            <option value="adult">Dewasa (Brain Fitness)</option><option value="senior">Lansia (Latihan Kognitif)</option>
           </select>
         </div>
         <div>
@@ -560,6 +596,8 @@
         <path d="M28 110 Q42 104 56 110 M130 112 Q146 106 162 112" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`
     };
 
+    ISLAND_SVG.focus = '<rect width="200" height="125" rx="18" fill="#ffe8ee"/><circle cx="166" cy="24" r="13" fill="#ffcc73"/><path d="M0 91Q50 76 100 91T200 91V125H0Z" fill="#88d5e6"/><ellipse cx="100" cy="87" rx="78" ry="24" fill="#f1d69d" stroke="#c8914b" stroke-width="2"/><ellipse cx="100" cy="81" rx="65" ry="15" fill="#a9dfaa"/><circle cx="91" cy="54" r="32" fill="#fffcf6" stroke="#ef7a84" stroke-width="8"/><circle cx="91" cy="54" r="19" fill="#fff" stroke="#ef7a84" stroke-width="6"/><circle cx="91" cy="54" r="6" fill="#ef7a84"/><path d="M115 77L140 96" stroke="#345c60" stroke-width="9" stroke-linecap="round"/><path d="M132 26L140 17M144 42L157 39" stroke="#d79b37" stroke-width="4" stroke-linecap="round"/>';
+    ISLAND_SVG.geometry = '<rect width="200" height="125" rx="18" fill="#d8f7f3"/><circle cx="167" cy="23" r="13" fill="#f5d66e"/><path d="M0 91Q50 76 100 91T200 91V125H0Z" fill="#74d2df"/><ellipse cx="100" cy="87" rx="78" ry="24" fill="#f4d49b" stroke="#c8914b" stroke-width="2"/><ellipse cx="100" cy="81" rx="65" ry="15" fill="#8fdaaf"/><path d="M51 76L83 23L115 76Z" fill="#ee987c" stroke="#ad6553" stroke-width="3"/><rect x="105" y="44" width="40" height="40" rx="5" fill="#78b4ed" stroke="#3f83bd" stroke-width="3"/><path d="M105 44L145 84" stroke="#edf9ff" stroke-width="3"/><circle cx="64" cy="91" r="10" fill="#f8d76d" stroke="#cc9935" stroke-width="2"/>';
     function renderIslandSVG(id) {
       return `<svg viewBox="0 0 200 125" class="w-full h-24 sm:h-28 block" aria-hidden="true">${ISLAND_SVG[id] || ISLAND_SVG.literacy}</svg>`;
     }
@@ -569,19 +607,21 @@
     }
 
     // =========================================================================
-    // 2. KONFIGURASI 4 PULAU, 18 POS PERMAINAN & 10 LEVEL KESULITAN
+    // 2. KONFIGURASI 6 PULAU, 30 POS PERMAINAN & 10 LEVEL KESULITAN
     // =========================================================================
     const LEVEL_NAMES = [
       'Pengenalan', 'Eksplorasi Awal', 'Dasar Ceria', 'Tantangan Ringan', 'Pengembangan',
       'Mahir Awal', 'Penjelajah', 'Tantangan Cerdas', 'Ahli Kognitif', 'Master Petualang'
     ];
-    const AGE_LABELS = { '3':'Usia 3 Tahun', '4':'Usia 4 Tahun', '5':'Usia 5 Tahun', '6':'Usia 6 Tahun', 'adult':'Dewasa' };
+    const AGE_LABELS = { '3':'Usia 3 Tahun', '4':'Usia 4 Tahun', '5':'Usia 5 Tahun', '6':'Usia 6 Tahun', 'adult':'Dewasa', 'senior':'Lansia' };
 
     const ISLANDS = [
       { id:'literacy', label:'🔤 Pulau Huruf & Angka', desc:'Menebalkan huruf & angka, pasangan besar-kecil, huruf awal benda, alfabet, dan berhitung.', color:'#0ea5e9', soft:'#e0f2fe' },
       { id:'visual',   label:'👀 Pulau Visual & Memori', desc:'Melatih ketelitian mata, siluet bayangan, dan memori kerja visual.', color:'#8b5cf6', soft:'#ede9fe' },
       { id:'logic',    label:'🧩 Pulau Pola & Logika', desc:'Pengenalan pola, perbandingan ukuran, aritmetika, dan rotasi arah.', color:'#f59e0b', soft:'#fef3c7' },
-      { id:'canvas',   label:'🎨 Pulau Kanvas & Labirin', desc:'Motorik halus menebalkan garis, Lazy 8, dan labirin acak 4×4 s.d. 13×13.', color:'#10b981', soft:'#dcfce7' }
+      { id:'canvas',   label:'🎨 Pulau Kanvas & Labirin', desc:'Motorik halus menebalkan garis, Lazy 8, dan labirin acak 4×4 s.d. 13×13.', color:'#10b981', soft:'#dcfce7' },
+      {id:'focus',label:'🎯 Pulau Fokus & Konsentrasi',desc:'Pencarian visual, ketelitian, kontrol respons, warna dan pergantian aturan.',color:'#e8798b',soft:'#fce7ee'},
+      {id:'geometry',label:'🧩 Pulau Ruang & Geometri',desc:'Susun potongan, simetri, rotasi bentuk, pola kotak, arah dan Sudoku gambar.',color:'#0d9488',soft:'#ccfbf1'}
     ];
 
     const STATIONS = [
@@ -602,7 +642,19 @@
       { id:'math_seq',     island:'logic',    pos:15,name:'Urutan Angka & Hitung Cepat', tag:'Logika Angka', emblem:'ball',   type:'quiz',          bg:'#e0e7ff', border:'#a5b4fc' },
       { id:'rotation',     island:'logic',    pos:16,name:'Rotasi & Arah Panah',         tag:'Putar 90°–180°',emblem:'rocket',type:'quiz',          bg:'#e0f2fe', border:'#7dd3fc' },
       { id:'trace_lines',  island:'canvas',   pos:17,name:'Tebalkan Garis & Lazy 8',     tag:'Motorik halus',emblem:'flower',type:'canvas_lines',bg:'#d1fae5', border:'#6ee7b7' },
-      { id:'maze',         island:'canvas',   pos:18,name:'Labirin Petualangan',         tag:'4×4 s.d. 13×13',emblem:'bunny', type:'canvas_maze', bg:'#fef3c7', border:'#fbbf24' }
+      { id:'maze',         island:'canvas',   pos:18,name:'Labirin Petualangan',         tag:'4×4 s.d. 13×13',emblem:'bunny', type:'canvas_maze', bg:'#fef3c7', border:'#fbbf24' },
+      {id:'symbol_hunter',island:'focus',pos:19,name:'Pemburu Simbol',tag:'Cari semua sasaran',emblem:'star',type:'expansion',bg:'#fce7f3',border:'#f9a8d4'},
+      {id:'spot_diff',island:'focus',pos:20,name:'Cari Perbedaan',tag:'Dua papan',emblem:'cat',type:'expansion',bg:'#fce7f3',border:'#f9a8d4'},
+      {id:'stop_go',island:'focus',pos:21,name:'Stop & Go',tag:'Kontrol respons',emblem:'car',type:'expansion',bg:'#fce7f3',border:'#f9a8d4'},
+      {id:'hidden_hunter',island:'focus',pos:22,name:'Cari Objek di Taman',tag:'Pengamatan visual',emblem:'flower',type:'expansion',bg:'#fce7f3',border:'#f9a8d4'},
+      {id:'color_conflict',island:'focus',pos:23,name:'Color Conflict',tag:'Warna vs kata',emblem:'sun',type:'expansion',bg:'#fce7f3',border:'#f9a8d4'},
+      {id:'rule_switch',island:'focus',pos:24,name:'Ganti Aturan',tag:'Bentuk & warna',emblem:'ball',type:'expansion',bg:'#fce7f3',border:'#f9a8d4'},
+      {id:'piece_builder',island:'geometry',pos:25,name:'Susun Potongan Geometri',tag:'Puzzle Grid',emblem:'tree',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
+      {id:'mirror_draw',island:'geometry',pos:26,name:'Gambar Cermin',tag:'Simetri',emblem:'bunny',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
+      {id:'shape_rotate',island:'geometry',pos:27,name:'Rotasi Bentuk',tag:'Putar pola',emblem:'rocket',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
+      {id:'pixel_copy',island:'geometry',pos:28,name:'Pixel Copy',tag:'Salin pola',emblem:'apple',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
+      {id:'route_grid',island:'geometry',pos:29,name:'Ikuti Arah di Grid',tag:'Navigasi spasial',emblem:'car',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
+      {id:'shape_sudoku',island:'geometry',pos:30,name:'Sudoku Gambar',tag:'Logika 4×4',emblem:'star',type:'expansion',bg:'#ccfbf1',border:'#5eead4'}
     ];
 
     const CHEER_OK = ['✨ Hebat! Benar sekali!', '🌟 Pintar sekali!', '🎉 Keren! Jawabanmu tepat!', '👏 Luar biasa! Mantap!'];
@@ -929,6 +981,8 @@
         turnBtn.classList.add('hidden');
       }
 
+      const tips={'3':'1–3','4':'2–4','5':'3–6','6':'4–7','adult':'5–10','senior':'1–5'};
+      const hint=document.getElementById('ageRecommendation');if(hint)hint.textContent='Saran awal untuk '+(AGE_LABELS[p.age]||'pemain')+': level '+(tips[p.age]||'1–3')+'. Semua level tetap dapat dipilih.';
       const lvLabel = document.getElementById('routeLevelLabel');
       if (lvLabel) lvLabel.textContent = `Level ${appData.level} — ${LEVEL_NAMES[appData.level - 1] || ''}`;
       const lvStrip = document.getElementById('routeLevelStrip');
@@ -1158,7 +1212,8 @@
       saveData(); syncPromptBtn();
       const st = STATIONS.find(s => s.id === session.stationId);
       if (!st) return;
-      if (st.type === 'quiz') renderArena(false);
+      if (st.type === 'expansion') renderExpansion(false);
+      else if (st.type === 'quiz') renderArena(false);
       else if (st.type === 'memory_flip') renderMemoryFlipArena(false);
       else if (st.type === 'memory_pos') renderMemoryPosArena(false);
       else renderCanvasArena(false);
@@ -1183,7 +1238,11 @@
       document.getElementById('arenaLevelSelect').value = String(appData.level);
       syncPromptBtn();
 
-      if (st.type === 'quiz') {
+      if(st.type==='expansion'){
+        initExpansion(stationId);
+        showScreen('screenArena');
+        renderExpansion(true);
+      } else if (st.type === 'quiz') {
         session.questions = generateQuizSession(stationId, appData.level);
         showScreen('screenArena');
         renderArena(true);
@@ -1200,6 +1259,191 @@
         showScreen('screenArena');
         renderCanvasArena(true);
       }
+    }
+
+    // v4.1 — Cognitive Expansion. Independent mechanics; legacy station IDs and data unchanged.
+    const EXP_COLORS=['#ffffff','#e76873','#3189d9','#e7b92b','#3aa879','#9467cd','#ef9251'];
+    const EXP_NAMES=['Kosong','Merah','Biru','Kuning','Hijau','Ungu','Jingga'];
+    const EXP_SYMBOLS=['','●','▲','■','◆','★','✚'];
+    const EXP_ART_IDS=[];
+    // Original SVG illustrations: six distinct shapes × six named colors.
+    const EXP_SHAPES=[
+      ['lingkaran','<circle cx="50" cy="50" r="31"/>'],
+      ['segitiga','<path d="M50 14 L87 80 H13 Z" stroke-linejoin="round"/>'],
+      ['persegi','<rect x="19" y="19" width="62" height="62" rx="6"/>'],
+      ['belah ketupat','<path d="M50 12 L88 50 L50 88 L12 50 Z" stroke-linejoin="round"/>'],
+      ['bintang','<path d="M50 9 62 35 91 38 70 58 76 88 50 73 24 88 30 58 9 38 38 35Z" stroke-linejoin="round"/>'],
+      ['hati','<path d="M50 83 Q7 57 12 33 Q19 9 50 29 Q81 9 88 33 Q93 57 50 83Z" stroke-linejoin="round"/>']
+    ];
+    EXP_SHAPES.forEach(([name,path],shape)=>EXP_COLORS.slice(1).forEach((color,k)=>{
+      const id='exp_shape_'+shape+'_'+(k+1);
+      EXP_ART_IDS.push(id); SVG_ART[id]='<g fill="'+color+'" stroke="#34465b" stroke-width="3">'+path+'</g>';
+      OBJECT_META[id]={name:name+' '+EXP_NAMES[k+1],initial:name[0].toUpperCase()};
+    }));
+    const EXP_NATURE = {
+      pear:['Pir','<path d="M48 18Q65 22 63 41Q93 80 54 88Q11 92 23 57Q37 40 38 23Z" fill="#a4c94d"/><path d="M50 21Q51 9 62 8" stroke="#795548" stroke-width="4" fill="none"/>'],
+      banana:['Pisang','<path d="M18 20Q22 81 80 67Q87 60 88 53Q44 64 28 15Z" fill="#ffda55" stroke="#be8b20" stroke-width="3"/>'],
+      orange:['Jeruk','<circle cx="50" cy="55" r="33" fill="#f59c32"/><path d="M50 24Q60 4 80 13Q70 28 50 24Z" fill="#4aa85b"/>'],
+      grape:['Anggur','<g fill="#9d6bd0" stroke="#6d459c" stroke-width="2"><circle cx="36" cy="34" r="15"/><circle cx="64" cy="34" r="15"/><circle cx="25" cy="52" r="15"/><circle cx="50" cy="52" r="15"/><circle cx="75" cy="52" r="15"/><circle cx="39" cy="70" r="15"/><circle cx="61" cy="70" r="15"/><circle cx="50" cy="84" r="12"/></g><path d="M51 20L60 7" stroke="#548c40" stroke-width="5"/>'],
+      strawberry:['Stroberi','<path d="M18 36Q50 17 82 36Q89 59 50 89Q11 59 18 36Z" fill="#ed5d69"/><path d="M31 33L24 16 44 24 50 10 56 24 76 16 69 33Z" fill="#4d9d51"/><g fill="#fff4b6"><circle cx="34" cy="48" r="3"/><circle cx="61" cy="45" r="3"/><circle cx="50" cy="65" r="3"/><circle cx="70" cy="58" r="3"/></g>'],
+      watermelon:['Semangka','<path d="M10 44Q50 100 90 44Z" fill="#4dab65" stroke="#34884d" stroke-width="5"/><path d="M17 45Q50 88 83 45Z" fill="#ff7c89"/><g fill="#463549"><ellipse cx="36" cy="55" rx="3" ry="5"/><ellipse cx="52" cy="65" rx="3" ry="5"/><ellipse cx="66" cy="55" rx="3" ry="5"/></g>'],
+      umbrella:['Payung','<path d="M9 49Q50 -5 91 49Q78 42 64 49Q50 42 36 49Q23 42 9 49Z" fill="#78a9f0" stroke="#456eae" stroke-width="3"/><path d="M50 47V77Q50 93 65 83" fill="none" stroke="#714e45" stroke-width="5"/>'],
+      kite:['Layang-layang','<path d="M50 9L86 45 50 80 14 45Z" fill="#f5a33e" stroke="#a96523" stroke-width="3"/><path d="M50 9V80M14 45H86" stroke="#fff1ba" stroke-width="3"/><path d="M50 80Q75 85 64 96" fill="none" stroke="#785a9a" stroke-width="3"/>'],
+      mushroom:['Jamur','<path d="M39 49H61L66 86H34Z" fill="#f3e6cc"/><path d="M10 51Q10 9 50 9Q90 9 90 51Z" fill="#ec777a" stroke="#c65359" stroke-width="3"/><g fill="#fff3d9"><circle cx="28" cy="33" r="7"/><circle cx="53" cy="22" r="8"/><circle cx="72" cy="37" r="7"/></g>'],
+      leaf:['Daun','<path d="M10 83Q5 10 90 10Q94 89 10 83Z" fill="#67b66d" stroke="#388b4b" stroke-width="3"/><path d="M16 80L77 23M36 61L26 34M52 45L74 52" fill="none" stroke="#e1f3b9" stroke-width="4"/>'],
+      butterfly:['Kupu-kupu','<path d="M48 49Q1 5 9 43Q3 80 48 63M52 49Q99 5 91 43Q97 80 52 63" fill="#c48aea" stroke="#8956bb" stroke-width="3"/><ellipse cx="50" cy="53" rx="7" ry="30" fill="#67524d"/><path d="M47 28L35 12M53 28L65 12" stroke="#67524d" stroke-width="3"/>'],
+      boat:['Perahu','<path d="M9 66H91L77 85H24Z" fill="#e49552" stroke="#aa683a" stroke-width="3"/><path d="M48 12V65M48 15L14 58H48Z" fill="#fff0bb" stroke="#6b7880" stroke-width="3"/><path d="M53 23L82 58H53Z" fill="#76bce9"/>']
+    };
+    Object.entries(EXP_NATURE).forEach(([id,[name,art]])=>{const key='exp_'+id;SVG_ART[key]=art;OBJECT_META[key]={name,initial:name[0]};EXP_ART_IDS.push(key);});
+    const EXP_OBJECT_POOL=[...ALL_OBJECTS,...EXP_ART_IDS];
+    const expIndices=n=>Array.from({length:n},(_,i)=>i);
+    const expSame=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+    const expTake=(a,n)=>shuffle(a).slice(0,n);
+    const expRotate=(a,n,t=1)=>{let r=[...a];for(let z=0;z<t;z++)r=expIndices(n*n).map(i=>r[(n-1-i%n)*n+Math.floor(i/n)]);return r;};
+    const expMirror=(a,n)=>expIndices(n*n).map(i=>a[Math.floor(i/n)*n+n-1-i%n]);
+    function expPattern(n,count,colors){
+      const cells=Array(n*n).fill(0);expTake(expIndices(n*n),Math.min(n*n,count)).forEach(i=>cells[i]=1+rand(colors));return cells;
+    }
+    function expSudokuCount(grid,limit=2){
+      const b=[...grid];let found=0;
+      function solve(){if(found>=limit)return;let best=-1,opts=null;
+        for(let i=0;i<16;i++)if(!b[i]){const r=i>>2,c=i%4;const choices=[1,2,3,4].filter(v=>!expIndices(4).some(k=>b[r*4+k]===v||b[k*4+c]===v||b[(Math.floor(r/2)*2+Math.floor(k/2))*4+Math.floor(c/2)*2+k%2]===v));if(!choices.length)return;if(best<0||choices.length<opts.length){best=i;opts=choices;}}
+        if(best<0){found++;return;}for(const v of opts){b[best]=v;solve();b[best]=0;}
+      }solve();return found;
+    }
+    function expSudoku(holes){
+      const perm=shuffle([1,2,3,4]),rows=shuffle([0,1]).concat(shuffle([2,3])),cols=shuffle([0,1]).concat(shuffle([2,3]));
+      const solution=rows.flatMap(r=>cols.map(c=>perm[(r*2+Math.floor(r/2)+c)%4]));
+      const board=[...solution];let removed=0;
+      for(const i of shuffle(expIndices(16))){if(removed>=holes)break;let v=board[i];board[i]=0;if(expSudokuCount(board)===1)removed++;else board[i]=v;}
+      return {board,solution,holes:removed};
+    }
+    function expPieces(n,parts){
+      const path=expIndices(n).flatMap(r=>expIndices(n).map(c=>r*n+(r%2?n-1-c:c)));
+      const sizes=Array(parts).fill(1);for(let k=parts;k<n*n;k++)sizes[k%parts]++;
+      let offset=0;return sizes.map((sz,id)=>{const cells=path.slice(offset,offset+=sz),minR=Math.min(...cells.map(i=>Math.floor(i/n))),minC=Math.min(...cells.map(i=>i%n));return {id,cells:cells.map(i=>[Math.floor(i/n)-minR,i%n-minC]),anchor:minR*n+minC};});
+    }
+    function generateExpansion(id,level,age='5',round=0){
+      const l=cfg(level).level,plus=age==='3'?0:age==='4'?1:age==='5'?2:age==='6'?3:age==='senior'?1:4;
+      const q={id,level:l,age,mode:'choice',prompt:'',options:[],answer:null};
+      const n=Math.min(6,Math.max(2+Math.floor((l+plus)/3),Math.ceil(Math.sqrt(3+l+plus)))), count=Math.min(35,5+l+plus);
+      const symbols=EXP_ART_IDS.slice(0,36),scene=EXP_OBJECT_POOL.filter(x=>!x.startsWith('exp_shape_'));
+      const choose=(answer,options)=>{q.options=shuffle(options);q.answer=q.options.indexOf(answer);};
+      if(id==='symbol_hunter'||id==='hidden_hunter'){
+        q.mode='find';q.target=pick(id==='symbol_hunter'?symbols:scene);
+        const size=id==='symbol_hunter'?count:count+2;
+        const pool=id==='symbol_hunter'?(l>=5?symbols.filter(x=>x.split('_')[2]===q.target.split('_')[2]||x.split('_')[3]===q.target.split('_')[3]):symbols):scene;
+        const targets=Math.min(Math.floor(size/2),1+Math.floor((l+plus)/3));
+        q.board=shuffle([...Array(targets).fill(q.target),...expIndices(size-targets).map(()=>pick(pool.filter(x=>x!==q.target)))]);
+        q.targets=expIndices(size).filter(i=>q.board[i]===q.target);q.cols=Math.min(6,3+Math.floor((l+plus)/4));
+        q.prompt='Temukan semua '+OBJECT_META[q.target].name+' ('+targets+' gambar).';
+      }else if(id==='spot_diff'){
+        q.mode='diff';const dn=Math.max(n,Math.ceil(Math.sqrt(l+plus+2)));q.cols=dn;q.board=expIndices(dn*dn).map(()=>pick(scene));q.other=[...q.board];
+        q.targets=expTake(expIndices(dn*dn),l+Math.floor(plus/2));
+        q.targets.forEach(i=>q.other[i]=pick(scene.filter(x=>x!==q.board[i])));q.prompt='Cari '+q.targets.length+' perbedaan. Ketuk gambar yang berubah pada papan kedua.';
+      }else if(id==='stop_go'){
+        const flip=l>=6&&(round%2===1||l>=9);
+        q.signal=pick([1,4]);q.ruleColor=flip?1:4;
+        q.prompt='Ketuk JALAN hanya jika muncul '+EXP_NAMES[q.ruleColor]+'. Jika tidak, pilih TAHAN.';
+        q.options=['JALAN','TAHAN'];q.answer=q.signal===q.ruleColor?0:1;q.signalText=EXP_NAMES[q.signal];
+      }else if(id==='color_conflict'){
+        q.ink=1+rand(Math.min(6,2+Math.floor((l+plus)/2)));q.word=l>=3?pick(expIndices(6).map(x=>x+1).filter(x=>x!==q.ink)):q.ink;
+        q.askWord=age!=='3'&&age!=='4'&&l>=7&&round%2===1;q.prompt=q.askWord?'Pilih arti kata, abaikan warna tinta.':'Pilih warna tinta, abaikan arti kata.';
+        const ans=q.askWord?q.word:q.ink;choose(ans,[ans,...expTake([1,2,3,4,5,6].filter(x=>x!==ans),Math.min(5,1+Math.floor((l+plus)/2)))]);
+      }else if(id==='rule_switch'){
+        let target=pick(symbols);q.target=target;const [, ,shape,color]=target.split('_');
+        const rule=l>=7&&round%3===2?'both':round%2===0?'shape':'color';q.rule=rule;
+        const valid=symbols.filter(x=>{const a=x.split('_');return rule==='both'?x===target:rule==='shape'?a[2]===shape:a[3]===color;});
+        const ans=pick(valid),invalid=symbols.filter(x=>!valid.includes(x));choose(ans,[ans,...expTake(invalid,l)]);
+        q.prompt='Pilih gambar dengan '+(rule==='both'?'bentuk DAN warna sama':rule==='shape'?'BENTUK yang sama (abaikan warna)':'WARNA yang sama (abaikan bentuk)')+'.';
+      }else if(id==='shape_rotate'){
+        q.mode='matrixChoice';q.n=n;const turns=1+(l>=5?rand(3):0);q.turns=turns;do{q.board=expPattern(n,2+l,Math.min(3,1+Math.floor(l/4)));}while(expSame(q.board,expRotate(q.board,n,turns)));
+        const ans=expRotate(q.board,n,turns);let wrong=[];
+        for(const b of [q.board,expRotate(q.board,n,(turns+1)%4),expRotate(q.board,n,(turns+2)%4),expMirror(ans,n)])if(!expSame(b,ans)&&!wrong.some(x=>expSame(x,b)))wrong.push(b);
+        for(let attempts=0;wrong.length<Math.min(4,1+Math.floor((l+plus)/3))&&attempts<30;attempts++){const b=[...ans],idx=rand(n*n);b[idx]=(b[idx]+1)%4;if(!expSame(b,ans)&&!wrong.some(x=>expSame(x,b)))wrong.push(b);}
+        q.options=shuffle([ans,...wrong.slice(0,Math.min(4,1+Math.floor((l+plus)/3)))]);q.answer=q.options.findIndex(a=>expSame(a,ans));q.prompt='Pilih pola setelah diputar '+turns*90+'° searah jarum jam.';
+      }else if(id==='pixel_copy'||id==='mirror_draw'){
+        q.mode='paint';q.n=n;q.colors=Math.min(6,1+Math.floor((l+plus)/2));q.board=expPattern(n,2+l+plus,q.colors);
+        q.solution=id==='mirror_draw'?expMirror(q.board,n):[...q.board];q.prompt=id==='mirror_draw'?'Buat bayangan cermin kiri–kanan pada papan kosong.':'Salin semua kotak dan warna ke papan kosong.';
+      }else if(id==='route_grid'){
+        q.mode='route';q.n=n;q.start=rand(n*n);let current=q.start;q.moves=[];
+        for(let i=0;i<l+plus;i++){let r=Math.floor(current/n),c=current%n;let moves=[[0,1,'→'],[0,-1,'←'],[1,0,'↓'],[-1,0,'↑']].filter(([dr,dc])=>r+dr>=0&&r+dr<n&&c+dc>=0&&c+dc<n);const [dr,dc,a]=pick(moves);current+=dr*n+dc;q.moves.push(a);}
+        q.answer=current;q.prompt='Mulai dari bendera. Ikuti semua panah, lalu ketuk kotak tujuan.';
+      }else if(id==='shape_sudoku'){
+        q.mode='sudoku';q.n=4;let s=expSudoku(l);for(let attempt=0;s.holes<l&&attempt<40;attempt++)s=expSudoku(l);q.board=s.board;q.solution=s.solution;q.colors=4;q.prompt='Isi kotak kosong. Setiap baris, kolom, dan kotak 2×2 harus memiliki keempat simbol tepat satu kali.';
+      }else if(id==='piece_builder'){
+        q.mode='pieces';q.n=Math.min(5,Math.max(2+Math.floor((l+plus)/3),Math.ceil(Math.sqrt(3+l+Math.floor(plus/2)))));
+        q.parts=shuffle(expPieces(q.n,Math.min(q.n*q.n,2+l+Math.floor(plus/2))));q.prompt='Susun semua potongan hingga papan penuh tanpa tumpang tindih. Pilih atau seret potongan ke kotak sudut kiri atas tempatnya.';
+      }else throw Error('Unknown expansion: '+id);
+      return q;
+    }
+    let exState=null;
+    function initExpansion(id){const lv=Number(appData.level),age=getActiveProfile().age;exState={id,round:0,total:id==='stop_go'?5+lv:3+Math.floor((lv-1)/3),completed:0,age,level:lv};newExpansionRound();}
+    function newExpansionRound(){
+      const q=generateExpansion(exState.id,exState.level,exState.age,exState.round);
+      Object.assign(exState,{q,selected:new Set(),answer:null,done:false,msg:'',paint:q.mode==='sudoku'?[...q.board]:q.mode==='paint'?Array(q.n*q.n).fill(0):[],color:1,piece:null,placed:[],locked:false});
+    }
+    function exFail(msg='Belum tepat. Ayo coba lagi!'){session.mistakes++;exState.msg=msg;playSound('try');renderExpansion(false);}
+    function exDone(){if(exState.done)return;exState.done=true;exState.completed++;exState.msg='✨ Hebat sekali, berhasil!';playSound('ding');launchConfetti(12);renderExpansion(false);}
+    function exSelect(i){
+      const e=exState,q=e.q;if(e.done)return;
+      if(q.mode==='find'||q.mode==='diff'){if(e.selected.has(i))return;if(!q.targets.includes(i)){exFail('Bukan sasaran. Cari lagi!');return;}e.selected.add(i);if(e.selected.size===q.targets.length)exDone();else renderExpansion(false);}
+      else if(q.mode==='choice'||q.mode==='matrixChoice'||q.mode==='route'){e.answer=i;if(i===q.answer)exDone();else exFail();}
+    }
+    function exSetColor(c){if(exState.done)return;exState.color=c;renderExpansion(false);}
+    function exPaint(i){const e=exState,q=e.q;if(e.done||i<0||i>=e.paint.length||(q.mode==='sudoku'&&q.board[i]))return;e.paint[i]=e.color;renderExpansion(false);}
+    function exCheck(){const e=exState;if(e.done)return;if(expSame(e.paint,e.q.solution))exDone();else exFail('Periksa kembali kotak yang belum sesuai.');}
+    function exPiece(id){if(exState.done||exState.placed.some(p=>p.id===id))return;exState.piece=id;renderExpansion(false);}
+    function exPlace(i,id=exState.piece){
+      const e=exState,q=e.q;if(e.done||id===null||e.placed.some(p=>p.id===id))return;
+      const piece=q.parts.find(p=>p.id===id);if(!piece)return;const r=Math.floor(i/q.n),c=i%q.n;
+      const coords=piece.cells.map(([dr,dc])=>[r+dr,c+dc]);
+      if(coords.some(([y,x])=>y<0||x<0||y>=q.n||x>=q.n)){exFail('Potongan melewati batas papan.');return;}
+      const cells=coords.map(([y,x])=>y*q.n+x);
+      if(e.placed.some(p=>p.cells.some(x=>cells.includes(x)))){exFail('Potongan bertumpuk. Coba tempat lain.');return;}
+      e.placed.push({id,cells});e.piece=null;if(e.placed.length===q.parts.length){exDone();return;}renderExpansion(false);
+    }
+    function exUndo(){if(exState.done)return;exState.placed.pop();exState.piece=null;renderExpansion(false);}
+    function exReset(){const e=exState,q=e.q;if(e.done)return;e.paint=q.mode==='sudoku'?[...q.board]:Array(q.n*q.n).fill(0);e.placed=[];e.piece=null;e.msg='';renderExpansion(false);}
+    function exNext(){const e=exState;if(!e.done)return;if(e.completed===e.total){finishStationSession();return;}e.round++;newExpansionRound();renderExpansion(true);}
+    function exSpeak(){if(exState)speak(exState.q.prompt);}
+    function exCell(v,sudoku=false){return '<span class="ex-color" style="background:'+EXP_COLORS[v]+';color:'+(v===3?'#3c3820':'#fff')+'">'+(v?EXP_SYMBOLS[v]:'')+'</span>';}
+    function exMatrix(cells,n,action=null,locked=[]){
+      return '<div class="ex-grid" style="--n:'+n+'">'+cells.map((v,i)=>{
+        const fixed=locked[i]>0,cl='ex-cell '+(fixed?'ex-fixed ':'')+(n===4&&locked.length?'ex-sudoku ':'');
+        return action?'<button class="'+cl+'" '+(fixed||exState.done?'disabled':'onclick="'+action+'('+i+')"')+' aria-label="Kotak '+(i+1)+'">'+exCell(v)+'</button>':'<div class="'+cl+'">'+exCell(v)+'</div>';
+      }).join('')+'</div>';
+    }
+    function exButton(text,i){return '<button class="ex-choice '+(exState.answer===i?(exState.done?'ex-good':'ex-wrong'):'')+'" '+(exState.done?'disabled':'onclick="exSelect('+i+')"')+'>'+text+'</button>';}
+    function renderExpansion(autoSpeak=false){
+      const e=exState;if(!e)return;const q=e.q;
+      document.getElementById('arenaProgressDots').innerHTML=expIndices(e.total).map(i=>'<span class="ex-dot '+(i<e.completed?'ex-good':i===e.round?'ex-current':'')+'">'+(i<e.completed?'✓':i+1)+'</span>').join('');
+      let content='';
+      const object=(id,size=70)=>renderSVG(id,size);
+      if(q.mode==='find'||q.mode==='diff'){
+        const board=(items,click)=>'<div class="ex-object-grid '+(q.id==='hidden_hunter'?'ex-scene':'')+'" style="--n:'+q.cols+'">'+items.map((id,i)=>click?'<button class="ex-cell '+(e.selected.has(i)?'ex-good':'')+'" '+(e.done?'disabled':'onclick="exSelect('+i+')"')+' aria-label="'+OBJECT_META[id].name+'">'+object(id,55)+'</button>':'<div class="ex-cell">'+object(id,55)+'</div>').join('')+'</div>';
+        content=q.mode==='diff'?'<div class="ex-pair"><div><b>Gambar A</b>'+board(q.board,false)+'</div><div><b>Gambar B</b>'+board(q.other,true)+'</div></div>':'<div class="ex-ref">'+object(q.target,85)+'</div>'+board(q.board,true);
+        content+='<p class="ex-status">'+e.selected.size+' / '+q.targets.length+' ditemukan</p>';
+      }else if(q.mode==='choice'){
+        let stimulus='',labels=[];
+        if(q.id==='stop_go'){stimulus='<div class="ex-signal" style="background:'+EXP_COLORS[q.signal]+'">'+q.signalText+'</div><p>Aturan: <span class="ex-swatch" style="background:'+EXP_COLORS[q.ruleColor]+'"></span>'+EXP_NAMES[q.ruleColor]+' = JALAN</p>';labels=q.options;}
+        if(q.id==='color_conflict'){stimulus='<div class="ex-word" style="color:'+EXP_COLORS[q.ink]+'">'+EXP_NAMES[q.word].toUpperCase()+'</div>';labels=q.options.map(v=>'<span class="ex-swatch" style="background:'+EXP_COLORS[v]+'"></span>'+EXP_NAMES[v]);}
+        if(q.id==='rule_switch'){stimulus='<div class="ex-ref">'+object(q.target,96)+'</div>';labels=q.options.map(v=>object(v,75));}
+        content=stimulus+'<div class="ex-choices">'+labels.map((x,i)=>exButton(x,i)).join('')+'</div>';
+      }else if(q.mode==='matrixChoice'){
+        content='<div class="ex-reference">'+exMatrix(q.board,q.n)+'</div><div class="ex-matrix-options">'+q.options.map((v,i)=>exButton(exMatrix(v,q.n),i)).join('')+'</div>';
+      }else if(q.mode==='paint'||q.mode==='sudoku'){
+        const palette=expIndices(q.colors+1).map(c=>'<button class="ex-palette '+(e.color===c?'ex-active':'')+'" onclick="exSetColor('+c+')" '+(e.done?'disabled':'')+' aria-label="'+EXP_NAMES[c]+'">'+exCell(c)+'</button>').join('');
+        const editable=exMatrix(e.paint,q.n,'exPaint',q.mode==='sudoku'?q.board:[]);
+        content=(q.mode==='paint'?'<div class="ex-pair"><div><b>Contoh</b>'+exMatrix(q.board,q.n)+'</div><div><b>Jawabanmu</b>'+editable+'</div></div>':'<div class="ex-reference">'+editable+'</div>')+'<div class="ex-palette-row">'+palette+'</div><div class="ex-choices"><button class="ex-secondary" onclick="exReset()">Ulangi</button><button class="ex-primary" onclick="exCheck()" '+(e.done?'disabled':'')+'>Periksa</button></div>';
+      }else if(q.mode==='route'){
+        content='<div class="ex-arrows">'+q.moves.join(' ')+'</div><div class="ex-grid" style="--n:'+q.n+'">'+expIndices(q.n*q.n).map(i=>'<button class="ex-cell '+(e.answer===i?(e.done?'ex-good':'ex-wrong'):'')+'" onclick="exSelect('+i+')" '+(e.done?'disabled':'')+' aria-label="Kotak '+(i+1)+'">'+(i===q.start?'🚩':'·')+'</button>').join('')+'</div>';
+      }else if(q.mode==='pieces'){
+        const pieceArt=p=>{const h=1+Math.max(...p.cells.map(x=>x[0])),w=1+Math.max(...p.cells.map(x=>x[1]));return '<div class="ex-piece-art" style="grid-template-columns:repeat('+w+',18px)">'+expIndices(h*w).map(i=>'<span style="background:'+(p.cells.some(([r,c])=>r*w+c===i)?EXP_COLORS[1+p.id%6]:'transparent')+'"></span>').join('')+'</div>';};
+        content='<div class="ex-grid" style="--n:'+q.n+'">'+expIndices(q.n*q.n).map(i=>{const p=e.placed.find(p=>p.cells.includes(i));return '<button class="ex-cell" style="background:'+(p?EXP_COLORS[1+p.id%6]:'#fff')+'" onclick="exPlace('+i+')" ondragover="event.preventDefault()" ondrop="event.preventDefault();exPlace('+i+',Number(event.dataTransfer.getData(\'text/plain\')))" '+(e.done?'disabled':'')+' aria-label="Tempat '+(i+1)+'">'+(p?p.id+1:'·')+'</button>';}).join('')+'</div><div class="ex-choices">'+q.parts.map(p=>'<button class="ex-piece '+(e.piece===p.id?'ex-active':'')+'" onclick="exPiece('+p.id+')" draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+p.id+'\')" '+(e.placed.some(x=>x.id===p.id)||e.done?'disabled':'')+'>'+pieceArt(p)+'<span>Potongan '+(p.id+1)+'</span></button>').join('')+'</div><div class="ex-choices"><button class="ex-secondary" onclick="exUndo()">Mundur</button><button class="ex-secondary" onclick="exReset()">Ulangi</button></div>';
+      }
+      document.getElementById('arenaHost').innerHTML='<div class="ex-arena"><div class="ex-heading"><p>'+q.prompt+'</p><button class="ex-secondary" onclick="exSpeak()">🔊 Dengar</button></div><p class="ex-status">Putaran '+(e.round+1)+' / '+e.total+' · Level '+e.level+'</p>'+content+(e.msg?'<p class="ex-feedback '+(e.done?'ex-good':'ex-wrong')+'">'+e.msg+'</p>':'')+(e.done?'<button class="ex-primary" onclick="exNext()">'+(e.completed===e.total?'Selesai & Ambil Bintang':'Lanjut')+'</button>':'')+'</div>';
+      if(autoSpeak&&userInteracted){const run=session.runId;setTimeout(()=>{if(session.runId===run&&document.getElementById('screenArena').classList.contains('active'))exSpeak();},180);}
     }
 
     // --- A. RENDER QUIZ ARENA (1 SOAL PER LAYAR) ---
@@ -2355,6 +2599,7 @@
     function finishStationSession() {
       const p = getActiveProfile();
       const st = STATIONS.find(s => s.id === session.stationId);
+      if(st.type==='expansion' && (!exState || exState.completed!==exState.total || !exState.done)) return;
       if(st.type==='quiz' && !session.questions.every((q,i)=>session.answers[i]===q.answer)) {
         session.qIndex=session.questions.findIndex((q,i)=>session.answers[i]!==q.answer);renderArena(true);return;
       }
