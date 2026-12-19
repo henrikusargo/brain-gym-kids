@@ -1,394 +1,2267 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#244d46">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="BrainFit Studio">
-  <title>BrainFit Studio v3.2 — Full-Screen Multi-Player</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="app">
-  <!-- SLIDE-OVER NAVIGATION DRAWER (TIDAK MEMAKAN RUANG LAYAR SAAT BERMAIN) -->
-  <div id="drawerBackdrop" class="drawer-backdrop"></div>
-  <aside id="sidebar" class="sidebar">
-    <div class="sidebar-head">
-      <div class="brand">
-        <span class="brandmark">✳</span>
-        <div>BrainFit<span> Studio</span><small>FULL-SCREEN · PWA</small></div>
-      </div>
-      <button id="closeDrawer" class="small-button" aria-label="Tutup menu">×</button>
-    </div>
-    <nav>
-      <div class="nav-label">WORKSPACE</div>
-      <button class="nav active" data-view="studio"><span>▤</span> Worksheet Studio</button>
-      <button class="nav" data-view="syllabus"><span>◎</span> Silabus 3–5 Tahun</button>
-      <button class="nav" data-view="canvas"><span>✎</span> Kanvas &amp; Labirin</button>
-      <button class="nav" data-view="library"><span>▦</span> Bank Latihan</button>
-      <button class="nav" data-view="history"><span>◷</span> Riwayat &amp; Laporan</button>
-      <div class="nav-label">PENGATURAN</div>
-      <button class="nav" id="navProfiles"><span>👥</span> Kelola &amp; Edit Profil</button>
-      <button class="nav" data-view="guide"><span>ⓘ</span> Panduan</button>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="tip">
-        <b>Area Bermain Luas</b>
-        <p>Gunakan tombol <b>⛶ Fokus</b> di kanan atas untuk tampilan hampir layar penuh!</p>
-      </div>
-      <div class="version">BrainFit Studio <span>v3.2 PWA</span></div>
-    </div>
-  </aside>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrainFit Studio v4.0 — Peta Petualangan (4 Pulau, 10 Level & Literasi)</title>
+  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 4 pulau, 16 pos permainan, 10 level, dan multi-profil." />
+  <meta name="theme-color" content="#246b59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BrainFit Studio" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --emerald: #246b59;
+      --emerald-dark: #194f41;
+      --emerald-soft: #e6f4ef;
+      --cream: #f5faf6;
+      --ink: #1e293b;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      background-color: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .svg-silhouette {
+      filter: brightness(0) saturate(100%) opacity(0.88);
+    }
+    canvas.draw-board {
+      touch-action: none;
+      cursor: crosshair;
+      background: #ffffff;
+      border-radius: 1.25rem;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
 
-  <main>
-    <header class="topbar">
-      <div class="topbar-left">
-        <button id="menu" class="menu-btn" aria-label="Buka menu">☰ Menu</button>
-        <div class="quick-tabs" role="tablist">
-          <button class="qtab active" data-view="studio">▤ Studio</button>
-          <button class="qtab" data-view="syllabus">◎ Silabus 3–5 Th</button>
-          <button class="qtab" data-view="canvas">✎ Kanvas</button>
-          <button class="qtab" data-view="library">▦ Bank Soal</button>
-          <button class="qtab" data-view="history">◷ Riwayat</button>
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px) translateY(0px); }
+      50% { transform: translateX(20px) translateY(-5px); }
+    }
+    .cloud-1 { animation: floatCloud 13s ease-in-out infinite; }
+    .cloud-2 { animation: floatCloud 17s ease-in-out infinite reverse; }
+
+    @keyframes pulseSpeak {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(36, 107, 89, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(36, 107, 89, 0); }
+    }
+    .speaking-pulse {
+      animation: pulseSpeak 1s infinite;
+      background-color: #246b59 !important;
+      color: #ffffff !important;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      width: 11px;
+      height: 15px;
+      border-radius: 3px;
+      animation: confettiFall linear forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes islandFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .island-active-float { animation: islandFloat 3.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- GLOBAL SVG GRADIENTS FOR STORYBOOK ILLUSTRATIONS -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <linearGradient id="g-orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb347"/><stop offset="100%" stop-color="#f97316"/></linearGradient>
+      <linearGradient id="g-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff8ee"/><stop offset="100%" stop-color="#f3dfc5"/></linearGradient>
+      <linearGradient id="g-brown" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c68642"/><stop offset="100%" stop-color="#8d5524"/></linearGradient>
+      <linearGradient id="g-green" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#22c55e"/></linearGradient>
+      <linearGradient id="g-yellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+      <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#dc2626"/></linearGradient>
+      <linearGradient id="g-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient>
+      <linearGradient id="g-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
+      <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dcf2ff"/><stop offset="65%" stop-color="#effaff"/><stop offset="100%" stop-color="#f5faf6"/></linearGradient>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+      <linearGradient id="g-pink" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#ec4899"/></linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ===================================================================== -->
+  <!-- LAYAR 1: PILIH PROFIL (STORYBOOK WELCOME SCREEN)                      -->
+  <!-- ===================================================================== -->
+  <section id="screenProfile" class="screen active relative flex-1 min-h-screen overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <rect width="1440" height="900" fill="url(#g-sky)"/>
+        <circle cx="1270" cy="125" r="68" fill="#fef08a" opacity="0.65"/>
+        <circle cx="1270" cy="125" r="44" fill="url(#g-yellow)"/>
+        <g class="cloud-1" opacity="0.92">
+          <path d="M130 160 Q130 130 165 130 Q180 100 220 105 Q255 95 275 125 Q310 125 310 155 Q310 180 280 180 L155 180 Q130 180 130 160Z" fill="#ffffff"/>
+        </g>
+        <g class="cloud-2" opacity="0.86">
+          <path d="M890 120 Q890 95 920 95 Q935 70 970 75 Q1000 68 1018 92 Q1048 92 1048 118 Q1048 138 1022 138 L915 138 Q890 138 890 120Z" fill="#ffffff"/>
+        </g>
+        <g class="cloud-1" opacity="0.72">
+          <path d="M510 205 Q510 185 535 185 Q550 168 578 172 Q602 166 616 185 Q640 185 640 203 Q640 220 620 220 L530 220 Q510 220 510 205Z" fill="#ffffff"/>
+        </g>
+        <path d="M0 640 Q340 520 720 620 T1440 590 L1440 900 L0 900 Z" fill="#cdebd8"/>
+        <path d="M0 720 Q420 610 860 710 T1440 690 L1440 900 L0 900 Z" fill="#a8dec0"/>
+      </svg>
+    </div>
+
+    <div class="max-w-4xl w-full mx-auto px-4 py-6 flex-1 flex flex-col justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border border-emerald-100 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-[#246b59] text-white flex items-center justify-center font-black text-xl">✳</div>
+          <div>
+            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.0</div>
+            <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">4 Pulau • 10 Level • Literasi</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="installPwaBtn" onclick="installPWA()" class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#246b59] text-white hover:bg-[#194f41] shadow-sm">📲 Pasang</button>
+          <span id="netStatusBadge" class="hidden sm:inline-flex px-3 py-2 rounded-2xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Online</span>
+          <button id="soundBtn1" onclick="toggleSound()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/90 border border-slate-200 text-slate-700 hover:bg-white shadow-sm"></button>
         </div>
       </div>
-      <div class="topbar-right">
-        <div class="player-bar">
-          <button id="openProfilesBtn" class="player-pill" title="Klik untuk ganti, tambah, atau edit profil pemain">
-            <span id="activeAvatar" class="player-avatar">🧸</span>
-            <span id="activeName">Pemain 1</span>
-            <span id="activeAgeTag" class="player-meta">(5 th)</span>
-            <span style="font-size:10px;opacity:.7">▾</span>
-          </button>
-          <button id="nextTurnBtn" class="turn-btn" hidden title="Ganti cepat ke giliran pemain berikutnya">⇄ Giliran</button>
+
+      <div class="my-auto py-8 text-center space-y-6">
+        <div class="space-y-1.5">
+          <h1 class="text-3xl sm:text-4xl font-black text-[#194f41] tracking-tight">Halo! Siapa yang mau bermain?</h1>
+          <p class="text-sm sm:text-base font-bold text-slate-600">Pilih profil pemain di bawah ini, lalu tekan tombol mulai!</p>
         </div>
-        <button id="soundBtn" class="outline quiet" title="Nyalakan atau matikan efek suara">🔊 ON</button>
-        <button id="focusBtn" class="outline quiet" title="Perluas area bermain ke layar penuh">⛶ Fokus</button>
-        <span id="netStatus" class="status-pill">Online</span>
-        <button id="installBtn" class="quiet install-btn">📲 Pasang</button>
+
+        <div id="profileCardsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto"></div>
+
+        <div class="pt-3">
+          <button onclick="goToRoute()" class="inline-flex items-center justify-center gap-3 px-10 py-4 rounded-2xl bg-[#246b59] hover:bg-[#194f41] active:scale-95 text-white text-xl font-black shadow-xl shadow-emerald-900/20 transition">
+            <span>▶</span>
+            <span>MULAI PETUALANGAN</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-xs font-extrabold text-emerald-900/70">
+        16 Pos Permainan • 10 Tingkat Kesulitan • Progres tersimpan otomatis di perangkat ini
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- LAYAR 2: PETA PETUALANGAN 4 PULAU & SELECTOR 10 LEVEL                 -->
+  <!-- ===================================================================== -->
+  <section id="screenRoute" class="screen relative flex-1 min-h-screen bg-[#eaf6ef]">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm px-4 py-2.5">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div id="routeAvatar" class="w-11 h-11 rounded-2xl bg-[#e6f4ef] border-2 border-emerald-200 flex items-center justify-center overflow-hidden"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="routePlayerName" class="text-base font-black text-slate-800">Adik</span>
+              <span id="routePlayerAge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#e6f4ef] text-[#246b59]">Usia 3 Tahun</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs font-extrabold text-amber-600 mt-0.5">
+              <span id="routeStarIcon"></span>
+              <span><span id="routeTotalStars">0</span> / 48 Bintang</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="turnSwitchBtn" onclick="switchTurnOnMap()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-900 hover:bg-amber-200 transition">
+            ⇄ Giliran
+          </button>
+          <button onclick="goToProfiles()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#e6f4ef] text-[#246b59] hover:bg-emerald-100 transition">
+            👥 Ganti Profil
+          </button>
+          <button id="soundBtn2" onclick="toggleSound()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"></button>
+        </div>
       </div>
     </header>
 
-    <!-- VIEW 1: WORKSHEET STUDIO (100% LEBAR PENUH TANPA KOLOM KIRI) -->
-    <div id="studio" class="view">
-      <div class="studio-bar">
-        <div class="bar-group">
-          <select id="ageSelect" class="bar-select" aria-label="Kelompok usia" title="Kelompok usia">
-            <option value="3">🧸 3 tahun</option>
-            <option value="4">🌱 4 tahun</option>
-            <option value="5">🎨 5 tahun</option>
-            <option value="6">🚀 6 tahun</option>
-            <option value="adult">🧠 Dewasa</option>
-            <option value="senior">🌿 Lansia</option>
-          </select>
-          <select id="activity" class="bar-select" aria-label="Jenis latihan" title="Jenis latihan"></select>
-          <div id="levels" class="levels-inline" aria-label="Tingkat kesulitan"></div>
-          <button id="promptModeBtn" class="outline quiet" title="Ganti tampilan instruksi: Gambar & Suara (untuk anak belum bisa baca) atau Teks">🖼️ Gambar &amp; Suara</button>
+    <div class="max-w-5xl w-full mx-auto px-4 pt-4 pb-12 flex-1 space-y-4">
+      <!-- Selector 10 Level Kesulitan -->
+      <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-[#246b59]">🎯 Pilih Level Kesulitan (1–10)</span>
+          <span id="routeLevelLabel" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Level 1 — Pengenalan</span>
         </div>
-        <div class="bar-group">
-          <button id="toggleMoreBtn" class="outline quiet" title="Atur tema, jumlah halaman, dan mode tinta">⚙ Pengaturan</button>
-          <button id="generate" class="primary quiet" title="Acak soal baru">⟳ Baru</button>
-          <div class="segmented">
-            <button id="modeInteractive" class="selected">▷ Main</button>
-            <button id="modePreview">▤ Cetak</button>
-          </div>
-        </div>
+        <div id="routeLevelStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
-      <!-- PENGATURAN LANJUTAN (TERSEMBUNYI SECARA DEFAULT AGAR AREA BERMAIN LUAS) -->
-      <div id="moreSettings" class="more-settings" hidden>
-        <div class="more-item">
-          <label for="theme">Tema:</label>
-          <select id="theme">
-            <option value="animals">Hewan</option>
-            <option value="fruit">Buah</option>
-            <option value="transport">Kendaraan</option>
-            <option value="sea">Laut</option>
-            <option value="space">Angkasa</option>
-            <option value="nature">Alam</option>
-            <option value="shapes">Bentuk</option>
-            <option value="daily">Harian</option>
-          </select>
-        </div>
-        <div class="more-item">
-          <label for="pages">Halaman:</label>
-          <select id="pages">
-            <option value="1">1 halaman</option>
-            <option value="2">2 halaman</option>
-            <option value="3">3 halaman</option>
-            <option value="5">5 halaman</option>
-          </select>
-        </div>
-        <div class="more-item">
-          <label for="ink">Tampilan:</label>
-          <select id="ink">
-            <option value="color">Berwarna</option>
-            <option value="gray">Hemat tinta</option>
-          </select>
-        </div>
-        <div class="more-item">
-          <label for="playLayout">Tampilan Main:</label>
-          <select id="playLayout">
-            <option value="single">1 Soal / Layar (Fokus)</option>
-            <option value="grid">Semua Soal Sekaligus</option>
-          </select>
-        </div>
-        <div id="activityDesc" style="font-size:12px;color:var(--muted)"></div>
-      </div>
+      <!-- 4 Tab Pulau Bergambar -->
+      <div id="islandTabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-      <section class="panel play-stage">
-        <div class="stage-head">
-          <div><h2 id="previewTitle">Lanjutkan Pola</h2><p id="summary"></p></div>
-          <div class="stage-nav">
-            <button id="prev" class="small-button" aria-label="Halaman sebelumnya">‹</button>
-            <span id="pageNum">1 / 1</span>
-            <button id="next" class="small-button" aria-label="Halaman berikutnya">›</button>
-          </div>
-        </div>
-        <div class="paper-area">
-          <div id="paper" class="paper"></div>
-        </div>
-        <div class="preview-footer">
-          <button id="key" class="outline quiet">✓ Kunci</button>
-          <div class="footer-actions">
-            <button id="resetPage" class="outline quiet" title="Kosongkan jawaban halaman ini">↺ Mulai ulang</button>
-            <button id="newSet" class="outline quiet" title="Acak kombinasi soal baru">⟳ Soal baru</button>
-            <button id="print" class="primary" hidden>⎙ Cetak / PDF</button>
-            <button id="check" class="primary">✓ Periksa Semua</button>
-          </div>
-        </div>
-        <div id="feedback" class="feedback" role="status"></div>
-      </section>
+      <!-- Illustrated Map Container -->
+      <div class="relative rounded-[2rem] bg-gradient-to-b from-[#dcf2ff] via-[#e5f7ec] to-[#ccecd9] border-2 border-white shadow-inner p-4 sm:p-7 overflow-hidden">
+        <svg viewBox="0 0 800 900" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full">
+          <ellipse cx="150" cy="200" rx="260" ry="100" fill="#d3f0df" opacity="0.8"/>
+          <ellipse cx="660" cy="450" rx="280" ry="120" fill="#c7ebd6" opacity="0.75"/>
+          <ellipse cx="180" cy="740" rx="300" ry="120" fill="#bce6ce" opacity="0.75"/>
+          <path d="M 220 70 C 560 110, 620 220, 560 270 C 480 340, 180 370, 230 460 C 280 550, 620 570, 560 660 C 500 750, 220 780, 250 850"
+                fill="none" stroke="#d9c6a3" stroke-width="50" stroke-linecap="round"/>
+          <path d="M 220 70 C 560 110, 620 220, 560 270 C 480 340, 180 370, 230 460 C 280 550, 620 570, 560 660 C 500 750, 220 780, 250 850"
+                fill="none" stroke="#f7ebd2" stroke-width="38" stroke-linecap="round"/>
+          <path d="M 220 70 C 560 110, 620 220, 560 270 C 480 340, 180 370, 230 460 C 280 550, 620 570, 560 660 C 500 750, 220 780, 250 850"
+                fill="none" stroke="#d4b98c" stroke-width="4" stroke-dasharray="14 14" stroke-linecap="round"/>
+        </svg>
+
+        <div id="islandHeader" class="relative z-10 text-center mb-5"></div>
+        <div id="routeStationsGrid" class="relative z-10 flex flex-col gap-5 max-w-2xl mx-auto"></div>
+      </div>
     </div>
+  </section>
 
-    <!-- VIEW 2: SILABUS 3-5 TAHUN -->
-    <div id="syllabus" class="view" hidden>
-      <div class="view-head">
+  <!-- ===================================================================== -->
+  <!-- LAYAR 3: ARENA BERMAIN (1 SOAL PER LAYAR + KANVAS + SUARA)            -->
+  <!-- ===================================================================== -->
+  <section id="screenArena" class="screen flex-1 min-h-screen bg-[#f4faf6]">
+    <header class="bg-white border-b border-emerald-100 shadow-sm px-4 py-2.5">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="exitArenaToRoute()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e6f4ef] hover:bg-emerald-100 text-[#246b59] font-black text-sm transition">
+            <span>🗺️</span><span>Peta</span>
+          </button>
+          <span id="arenaGameTitle" class="text-sm font-black text-slate-800 hidden sm:inline"></span>
+        </div>
+
+        <div id="arenaProgressDots" class="flex items-center gap-2"></div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <select id="arenaLevelSelect" onchange="changeArenaLevel(this.value)" class="px-2.5 py-1.5 rounded-xl border-2 border-emerald-200 bg-emerald-50 text-[#246b59] font-black text-xs focus:outline-none">
+            <option value="1">Lv 1</option><option value="2">Lv 2</option><option value="3">Lv 3</option>
+            <option value="4">Lv 4</option><option value="5">Lv 5</option><option value="6">Lv 6</option>
+            <option value="7">Lv 7</option><option value="8">Lv 8</option><option value="9">Lv 9</option>
+            <option value="10">Lv 10</option>
+          </select>
+          <button id="promptModeBtn" onclick="togglePromptMode()" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            🖼️ Gambar &amp; Suara
+          </button>
+          <button id="soundBtn3" onclick="toggleSound()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-700"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col justify-center max-w-4xl w-full mx-auto px-4 py-4">
+      <div id="arenaHost" class="w-full"></div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL TAMBAH / EDIT PROFIL                                            -->
+  <!-- ===================================================================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-pop space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="profileModalTitle" class="text-xl font-black text-[#246b59]">+ Tambah Profil</h3>
+        <button onclick="closeProfileModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600">✕</button>
+      </div>
+      <div class="space-y-3">
         <div>
-          <h1>Silabus Usia 3–5 Tahun</h1>
-          <p id="sylPlayerNote">Program 5 minggu (10 sesi/usia) · Observasi MM / BB / M tersimpan khusus untuk pemain aktif.</p>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Nama Pemain</label>
+          <input id="modalNameInput" type="text" maxlength="20" placeholder="Misal: Adik, Kakak, Bunda..."
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-slate-800 focus:outline-none focus:border-[#246b59]" />
         </div>
-        <div class="syl-top-actions">
-          <button id="resetObsBtn" class="outline quiet">↺ Reset Observasi</button>
-          <button id="printObsBtn" class="primary quiet">⎙ Cetak Laporan</button>
-        </div>
-      </div>
-      <div class="warmup-bar">
-        <div>🤸 <b>Pemanasan 2 Menit:</b> Regangkan jari, tepuk silang lutut kanan-kiri perlahan, lalu tarik napas dalam.</div>
-        <div class="warmup-controls">
-          <span id="warmupClock" class="warmup-clock">02:00</span>
-          <button id="warmupBtn" class="primary quiet">▶ Mulai</button>
-          <button id="warmupResetBtn" class="outline quiet">↺ Reset</button>
-        </div>
-      </div>
-      <div class="syllabus-top">
-        <div class="syl-tabs" id="sylTabs">
-          <button class="syl-tab active" data-syl="3">🧸 Usia 3 Th (Explorer)</button>
-          <button class="syl-tab" data-syl="4">🌱 Usia 4 Th (Discovery)</button>
-          <button class="syl-tab" data-syl="5">🎨 Usia 5 Th (Adventure)</button>
-        </div>
-      </div>
-      <div id="syllabusList" class="syllabus-grid"></div>
-    </div>
-
-    <!-- VIEW 3: KANVAS MOTORIK & LABIRIN (LEBAR PENUH) -->
-    <div id="canvas" class="view" hidden>
-      <div class="studio-bar">
-        <div class="bar-group">
-          <strong style="font-size:13px;color:#244d46">✎ Kanvas:</strong>
-          <select id="canvasMode" class="bar-select" aria-label="Template kanvas">
-            <option value="trace">Tebalkan Garis (3 Th)</option>
-            <option value="bilateral">2 Tangan Cermin (4 Th)</option>
-            <option value="lazy8">Angka 8 Tidur / Lazy 8 (5–6 Th)</option>
-            <option value="maze4">Labirin Lebar 4×4 (3 Th)</option>
-            <option value="maze5">Labirin 5×5 (3–4 Th)</option>
-            <option value="maze7">Labirin 7×7 (4–5 Th)</option>
-            <option value="maze9">Labirin 9×9 (5–6 Th)</option>
-            <option value="dots">Hubungkan Titik 1–10 (Rumah)</option>
-            <option value="symmetry">Papan Simetri Cermin</option>
-          </select>
-          <span id="canvasDesc" style="font-size:12px;color:var(--muted)"></span>
-        </div>
-        <div class="bar-group">
-          <button id="newCanvasBtn" class="outline quiet">⟳ Acak Baru</button>
-          <button id="printCanvasBtn" class="outline quiet">⎙ Cetak A4</button>
-        </div>
-      </div>
-      <section class="panel canvas-panel">
-        <div class="canvas-toolbar" id="drawToolbar">
-          <div class="color-dots">
-            <button class="color-dot active" data-color="#28775d" style="background:#28775d" title="Hijau"></button>
-            <button class="color-dot" data-color="#2563eb" style="background:#2563eb" title="Biru"></button>
-            <button class="color-dot" data-color="#dc2626" style="background:#dc2626" title="Merah"></button>
-            <button class="color-dot" data-color="#d97706" style="background:#d97706" title="Oranye"></button>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <button id="undoCanvasBtn" class="outline quiet" disabled>↩ Undo</button>
-            <button id="clearCanvasBtn" class="outline quiet">↺ Ulangi</button>
-            <button id="finishCanvasBtn" class="quiet btn-celebrate">⭐ Misi Selesai!</button>
-          </div>
-        </div>
-        <div id="canvasHost">
-          <canvas id="drawCanvas" width="1060" height="580"></canvas>
-        </div>
-        <div id="symHost" hidden></div>
-      </section>
-    </div>
-
-    <!-- VIEW 4: BANK LATIHAN -->
-    <div id="library" class="view" hidden>
-      <div class="view-head">
         <div>
-          <h1>Bank Latihan (18 Jenis)</h1>
-          <p>Klik kartu latihan untuk langsung memainkannya di Worksheet Studio.</p>
-        </div>
-        <div class="filter">
-          <label for="filterAge">Usia:</label>
-          <select id="filterAge"><option value="all">Semua usia</option></select>
-        </div>
-      </div>
-      <div id="activityCards" class="activity-grid"></div>
-    </div>
-
-    <!-- VIEW 5: RIWAYAT & LAPORAN -->
-    <div id="history" class="view" hidden>
-      <div class="view-head">
-        <div>
-          <h1>Riwayat Latihan &amp; Observasi</h1>
-          <p>Pantau perkembangan tiap pemain secara terpisah maupun gabungan.</p>
-        </div>
-        <div class="filter">
-          <label for="historyScope">Tampilkan:</label>
-          <select id="historyScope">
-            <option value="active">Pemain Aktif Saja</option>
-            <option value="all">Semua Pemain</option>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1">Kelompok Usia</label>
+          <select id="modalAgeSelect" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-slate-800 bg-white focus:outline-none focus:border-[#246b59]">
+            <option value="3">Usia 3 Tahun (Explorer)</option>
+            <option value="4">Usia 4 Tahun (Discovery)</option>
+            <option value="5">Usia 5 Tahun (Adventure)</option>
+            <option value="6">Usia 6 Tahun (Challenge)</option>
+            <option value="adult">Dewasa (Brain Fitness)</option>
           </select>
         </div>
-      </div>
-      <div id="historyContent" class="panel history-content"></div>
-    </div>
-
-    <!-- VIEW 6: PANDUAN -->
-    <div id="guide" class="view" hidden>
-      <div class="view-head">
         <div>
-          <h1>Panduan BrainFit Studio v3.2</h1>
-          <p>Area bermain luas, apresiasi langsung tiap soal, serta kelola &amp; edit multi-profil pemain.</p>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1.5">Pilih Avatar</label>
+          <div id="modalAvatarPicker" class="grid grid-cols-6 gap-2"></div>
         </div>
       </div>
-      <div class="guide-grid">
-        <article class="panel">
-          <h2>1. Area Bermain Luas &amp; Mode Fokus</h2>
-          <p>Menu navigasi kini tersembunyi rapi di tombol <b>☰ Menu</b>, dan pengaturan tambahan ada di tombol <b>⚙ Pengaturan</b> sehingga lembar latihan hampir selebar layar. Klik <b>⛶ Fokus</b> di kanan atas untuk masuk ke tampilan layar penuh.</p>
-        </article>
-        <article class="panel">
-          <h2>2. Mode Gambar &amp; Suara + 1 Soal per Layar</h2>
-          <p>Khusus anak usia 3–5 tahun yang belum bisa membaca, mode <b>🖼️ Gambar &amp; Suara</b> aktif otomatis dengan petunjuk visual dan suara Bahasa Indonesia (<b>🔊 Dengar</b>). Setiap soal tampil <b>1 soal per layar</b> agar fokus, dengan pujian hangat saat benar dan ajakan <i>"Ayo coba lagi!"</i> yang menyemangati saat belum pas.</p>
-        </article>
-        <article class="panel">
-          <h2>3. Kelola &amp; Edit Profil (2+ Pemain)</h2>
-          <p>Klik nama pemain di bar atas untuk menambah, memilih, atau menekan tombol <b>✏️ Edit</b> guna mengubah nama, avatar, kelompok usia, level, dan tema bawaan pemain kapan saja tanpa menghapus riwayatnya.</p>
-        </article>
-        <article class="panel">
-          <h2>4. Catatan Edukatif &amp; Batasan</h2>
-          <p>BrainFit Studio adalah media stimulasi kognitif dan bermain terstruktur. Aplikasi ini bukan instrumen asesmen klinis dan tidak memuat klaim medis untuk meningkatkan IQ, menyembuhkan gangguan perkembangan, atau mencegah demensia.</p>
-        </article>
+      <div class="flex gap-2 pt-2">
+        <button id="deleteProfileBtn" onclick="deleteEditingProfile()" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-extrabold text-sm hover:bg-rose-100">Hapus</button>
+        <button onclick="saveProfileModal()" class="flex-1 py-3 rounded-xl bg-[#246b59] hover:bg-[#194f41] text-white font-black text-sm shadow">✓ Simpan Profil</button>
       </div>
-    </div>
-  </main>
-</div>
-
-<button id="exitFocusBtn" class="exit-focus-btn">✕ Keluar Mode Fokus</button>
-
-<!-- DIALOG: KELOLA, TAMBAH & EDIT PROFIL PEMAIN -->
-<dialog id="profileDialog">
-  <div class="dialog-head">
-    <h2>👥 Profil Pemain (Main Bergantian)</h2>
-    <button class="small-button" id="closeProfile" aria-label="Tutup">×</button>
-  </div>
-  <div id="profileList" class="profile-list"></div>
-  <div class="add-profile-box">
-    <h3>
-      <span id="profileFormTitle">+ Tambah Pemain Baru</span>
-      <button id="cancelEditBtn" class="outline quiet" hidden>Batal Edit</button>
-    </h3>
-    <div class="form-grid-2">
-      <div>
-        <label for="profName">Nama pemain</label>
-        <input id="profName" placeholder="Misal: Adik, Kakak, Ayah..." maxlength="28">
-      </div>
-      <div>
-        <label for="profAge">Kelompok usia</label>
-        <select id="profAge">
-          <option value="3">3 tahun (Explorer)</option>
-          <option value="4">4 tahun (Discovery)</option>
-          <option value="5" selected>5 tahun (Adventure)</option>
-          <option value="6">6 tahun (Challenge)</option>
-          <option value="adult">Dewasa (Brain Fitness)</option>
-          <option value="senior">Lansia (Active Mind)</option>
-        </select>
-      </div>
-      <div>
-        <label for="profLevel">Level awal</label>
-        <select id="profLevel">
-          <option value="1">Level 1 (Pengenalan)</option>
-          <option value="2">Level 2 (Eksplorasi)</option>
-          <option value="3">Level 3 (Pengembangan)</option>
-          <option value="4">Level 4 (Tantangan)</option>
-          <option value="5">Level 5 (Mahir)</option>
-        </select>
-      </div>
-      <div>
-        <label for="profTheme">Tema favorit</label>
-        <select id="profTheme">
-          <option value="animals">Hewan</option>
-          <option value="fruit">Buah</option>
-          <option value="transport">Kendaraan</option>
-          <option value="sea">Laut</option>
-          <option value="space">Angkasa</option>
-          <option value="nature">Alam</option>
-          <option value="shapes">Bentuk</option>
-          <option value="daily">Harian</option>
-        </select>
-      </div>
-    </div>
-    <label>Pilih avatar</label>
-    <div id="avatarPicker" class="avatar-picker"></div>
-    <div class="form-actions">
-      <button id="saveProfileBtn" class="primary wide">+ Tambah &amp; Jadikan Pemain Aktif</button>
     </div>
   </div>
-</dialog>
 
-<!-- DIALOG: KUNCI JAWABAN -->
-<dialog id="keyDialog">
-  <div class="dialog-head">
-    <h2>Kunci Jawaban</h2>
-    <button class="small-button" id="closeKey" aria-label="Tutup">×</button>
+  <!-- ===================================================================== -->
+  <!-- MODAL PERAYAAN SELESAI SESI                                           -->
+  <!-- ===================================================================== -->
+  <div id="celebrateModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-2 border-emerald-200 animate-pop space-y-4">
+      <div id="celTrophyHost" class="flex justify-center"></div>
+      <div id="celStarsHost" class="flex justify-center gap-2"></div>
+      <h3 id="celTitle" class="text-2xl font-black text-[#246b59]">Wah, Hebat Sekali!</h3>
+      <p id="celMsg" class="text-sm font-bold text-slate-600 leading-relaxed"></p>
+      <div class="flex flex-col gap-2.5 pt-2">
+        <button id="celNextLevelBtn" onclick="advanceToNextLevel()" class="w-full py-3.5 rounded-2xl bg-[#246b59] hover:bg-[#194f41] text-white font-black text-base shadow">
+          Lanjut ke Level Berikutnya ›
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeCelebrateAndRoute()" class="py-3 rounded-2xl bg-[#e6f4ef] hover:bg-emerald-100 text-[#246b59] font-extrabold text-sm">
+            🗺️ Kembali ke Peta
+          </button>
+          <button id="celNextTurnBtn" onclick="switchTurnFromCelebrate()" class="py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm">
+            ⇄ Giliran Lain
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
-  <div id="answerKey"></div>
-  <label class="checklabel"><input type="checkbox" id="includeKey" checked> Sertakan kunci pada cetakan</label>
-  <div class="dialog-actions">
-    <button id="printKey" class="primary">⎙ Cetak worksheet &amp; kunci</button>
-  </div>
-</dialog>
 
-<!-- DIALOG: PERAYAAN MISI BERHASIL -->
-<dialog id="celebrateDialog" class="celebrate-dialog">
-  <div id="celEmoji" class="cel-emoji">🎉</div>
-  <div id="celStars" class="cel-stars">⭐⭐⭐</div>
-  <h2 id="celTitle" class="cel-title">Kamu Hebat!</h2>
-  <p id="celMsg" class="cel-msg">Misi berhasil diselesaikan dengan sangat baik!</p>
-  <div id="celActions" class="cel-actions"></div>
-</dialog>
+  <script>
+    // =========================================================================
+    // 1. PUSTAKA 12 ILUSTRASI SVG BUKU CERITA + 4 PULAU SVG
+    // =========================================================================
+    const OBJECT_META = {
+      apple:  { name: 'Apel',     initial: 'A' },
+      ball:   { name: 'Bola',     initial: 'B' },
+      cat:    { name: 'Kucing',   initial: 'K' },
+      fish:   { name: 'Ikan',     initial: 'I' },
+      rocket: { name: 'Roket',    initial: 'R' },
+      star:   { name: 'Bintang',  initial: 'B' },
+      car:    { name: 'Mobil',    initial: 'M' },
+      flower: { name: 'Bunga',    initial: 'B' },
+      tree:   { name: 'Pohon',    initial: 'P' },
+      sun:    { name: 'Matahari', initial: 'M' },
+      bunny:  { name: 'Kelinci',  initial: 'K' },
+      bear:   { name: 'Beruang',  initial: 'B' }
+    };
+    const ALL_OBJECTS = Object.keys(OBJECT_META);
 
-<div id="printRoot"></div>
-<script src="engine.js"></script>
-<script src="app.js"></script>
+    const SVG_ART = {
+      apple: `
+        <path d="M50 30 Q52 16 60 12" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M53 23 Q70 12 74 24 Q64 32 53 23 Z" fill="url(#g-green)" stroke="#15803d" stroke-width="2.5"/>
+        <path d="M50 31 C34 23 18 36 20 58 C22 78 36 88 47 85 C49 84 51 84 53 85 C64 88 78 78 80 58 C82 36 66 23 50 31 Z" fill="url(#g-red)" stroke="#991b1b" stroke-width="3"/>
+        <ellipse cx="34" cy="46" rx="5" ry="11" fill="#fff" opacity="0.38" transform="rotate(-18 34 46)"/>
+        <circle cx="40" cy="58" r="3.6" fill="#1e293b"/><circle cx="60" cy="58" r="3.6" fill="#1e293b"/>
+        <path d="M45 65 Q50 70 55 65" fill="none" stroke="#7f1d1d" stroke-width="2.6" stroke-linecap="round"/>`,
+      ball: `
+        <circle cx="50" cy="50" r="36" fill="url(#g-blue)" stroke="#1e3a8a" stroke-width="3"/>
+        <path d="M22 28 Q50 42 78 28" fill="none" stroke="#fef08a" stroke-width="7"/>
+        <path d="M22 72 Q50 58 78 72" fill="none" stroke="#ff6b6b" stroke-width="7"/>
+        <circle cx="50" cy="50" r="11" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5"/>
+        <ellipse cx="35" cy="30" rx="8" ry="4" fill="#fff" opacity="0.4" transform="rotate(-25 35 30)"/>`,
+      cat: `
+        <path d="M22 44 L16 14 L42 28 Z" fill="url(#g-orange)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M24 38 L21 21 L35 29 Z" fill="#fbcfe8"/>
+        <path d="M78 44 L84 14 L58 28 Z" fill="url(#g-orange)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M76 38 L79 21 L65 29 Z" fill="#fbcfe8"/>
+        <ellipse cx="50" cy="56" rx="34" ry="30" fill="url(#g-orange)" stroke="#9a3412" stroke-width="3"/>
+        <circle cx="37" cy="54" r="5" fill="#1e293b"/><circle cx="35.5" cy="52.5" r="1.8" fill="#fff"/>
+        <circle cx="63" cy="54" r="5" fill="#1e293b"/><circle cx="61.5" cy="52.5" r="1.8" fill="#fff"/>
+        <ellipse cx="29" cy="63" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"/>
+        <ellipse cx="71" cy="63" rx="6" ry="3.5" fill="#f472b6" opacity="0.55"/>
+        <polygon points="46,60 54,60 50,65" fill="#f43f5e"/>
+        <path d="M43 68 Q50 74 57 68" fill="none" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>`,
+      fish: `
+        <path d="M68 50 L88 32 L84 50 L88 68 Z" fill="url(#g-orange)" stroke="#9a3412" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="44" cy="50" rx="30" ry="22" fill="url(#g-blue)" stroke="#1e3a8a" stroke-width="3"/>
+        <path d="M40 28 Q52 50 40 72" fill="none" stroke="#fef08a" stroke-width="5"/>
+        <path d="M54 30 Q64 50 54 70" fill="none" stroke="#fef08a" stroke-width="4"/>
+        <circle cx="28" cy="46" r="5" fill="#fff"/><circle cx="27" cy="46" r="2.6" fill="#1e293b"/>
+        <path d="M18 55 Q24 58 28 55" fill="none" stroke="#1e3a8a" stroke-width="2.4" stroke-linecap="round"/>`,
+      rocket: `
+        <path d="M36 66 L22 78 L26 56 Z" fill="url(#g-red)" stroke="#991b1b" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M64 66 L78 78 L74 56 Z" fill="url(#g-red)" stroke="#991b1b" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M42 74 Q50 94 58 74 Z" fill="url(#g-yellow)"/>
+        <path d="M50 12 C66 26 68 54 64 72 L36 72 C32 54 34 26 50 12 Z" fill="url(#g-blue)" stroke="#1e3a8a" stroke-width="3"/>
+        <path d="M50 12 C58 19 61 26 62 32 L38 32 C39 26 42 19 50 12 Z" fill="url(#g-red)"/>
+        <circle cx="50" cy="48" r="10" fill="#e0f2fe" stroke="#1e3a8a" stroke-width="3"/>
+        <circle cx="47" cy="45" r="3" fill="#fff"/>`,
+      star: `
+        <polygon points="50,10 61,35 88,38 68,57 73,84 50,70 27,84 32,57 12,38 39,35" fill="url(#g-yellow)" stroke="#d97706" stroke-width="3.2" stroke-linejoin="round"/>
+        <circle cx="42" cy="48" r="3.6" fill="#1e293b"/><circle cx="58" cy="48" r="3.6" fill="#1e293b"/>
+        <path d="M44 56 Q50 62 56 56" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>`,
+      car: `
+        <path d="M24 48 L34 28 Q38 24 46 24 L62 24 Q70 24 74 30 L82 48 Z" fill="url(#g-red)" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M36 46 L42 31 L56 31 L56 46 Z" fill="#e0f2fe"/><path d="M60 46 L60 31 L70 31 L76 46 Z" fill="#e0f2fe"/>
+        <rect x="12" y="46" width="76" height="24" rx="10" fill="url(#g-red)" stroke="#991b1b" stroke-width="3"/>
+        <circle cx="82" cy="56" r="4.5" fill="#fef08a"/>
+        <circle cx="30" cy="72" r="11" fill="#334155" stroke="#0f172a" stroke-width="3"/><circle cx="30" cy="72" r="4.5" fill="#cbd5e1"/>
+        <circle cx="70" cy="72" r="11" fill="#334155" stroke="#0f172a" stroke-width="3"/><circle cx="70" cy="72" r="4.5" fill="#cbd5e1"/>`,
+      flower: `
+        <line x1="50" y1="54" x2="50" y2="88" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M50 72 Q68 62 72 74 Q60 82 50 72 Z" fill="url(#g-green)" stroke="#15803d" stroke-width="2.2"/>
+        <circle cx="50" cy="24" r="13" fill="url(#g-pink)" stroke="#be185d" stroke-width="2.5"/>
+        <circle cx="70" cy="38" r="13" fill="url(#g-pink)" stroke="#be185d" stroke-width="2.5"/>
+        <circle cx="62" cy="58" r="13" fill="url(#g-pink)" stroke="#be185d" stroke-width="2.5"/>
+        <circle cx="38" cy="58" r="13" fill="url(#g-pink)" stroke="#be185d" stroke-width="2.5"/>
+        <circle cx="30" cy="38" r="13" fill="url(#g-pink)" stroke="#be185d" stroke-width="2.5"/>
+        <circle cx="50" cy="43" r="13" fill="url(#g-yellow)" stroke="#b45309" stroke-width="2.5"/>
+        <circle cx="45" cy="41" r="2.4" fill="#1e293b"/><circle cx="55" cy="41" r="2.4" fill="#1e293b"/>
+        <path d="M46 47 Q50 51 54 47" fill="none" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>`,
+      tree: `
+        <rect x="42" y="54" width="16" height="34" rx="5" fill="url(#g-brown)" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="50" cy="34" r="24" fill="url(#g-green)" stroke="#15803d" stroke-width="3"/>
+        <circle cx="32" cy="44" r="18" fill="url(#g-green)" stroke="#15803d" stroke-width="3"/>
+        <circle cx="68" cy="44" r="18" fill="url(#g-green)" stroke="#15803d" stroke-width="3"/>
+        <circle cx="42" cy="34" r="4" fill="#ff6b6b"/><circle cx="60" cy="42" r="4" fill="#ff6b6b"/><circle cx="50" cy="24" r="4" fill="#ff6b6b"/>`,
+      sun: `
+        <g stroke="#f59e0b" stroke-width="5" stroke-linecap="round">
+          <line x1="50" y1="8" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="92"/>
+          <line x1="8" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="92" y2="50"/>
+          <line x1="20" y1="20" x2="27" y2="27"/><line x1="73" y1="73" x2="80" y2="80"/>
+          <line x1="80" y1="20" x2="73" y2="27"/><line x1="27" y1="73" x2="20" y2="80"/>
+        </g>
+        <circle cx="50" cy="50" r="26" fill="url(#g-yellow)" stroke="#d97706" stroke-width="3"/>
+        <circle cx="41" cy="47" r="3.8" fill="#1e293b"/><circle cx="59" cy="47" r="3.8" fill="#1e293b"/>
+        <path d="M43 56 Q50 63 57 56" fill="none" stroke="#92400e" stroke-width="2.8" stroke-linecap="round"/>`,
+      bunny: `
+        <ellipse cx="35" cy="28" rx="10" ry="24" fill="url(#g-cream)" stroke="#9f7a5c" stroke-width="3" transform="rotate(-8 35 28)"/>
+        <ellipse cx="35" cy="29" rx="5" ry="15" fill="url(#g-pink)" transform="rotate(-8 35 29)"/>
+        <ellipse cx="65" cy="28" rx="10" ry="24" fill="url(#g-cream)" stroke="#9f7a5c" stroke-width="3" transform="rotate(8 65 28)"/>
+        <ellipse cx="65" cy="29" rx="5" ry="15" fill="url(#g-pink)" transform="rotate(8 65 29)"/>
+        <ellipse cx="50" cy="62" rx="31" ry="27" fill="url(#g-cream)" stroke="#9f7a5c" stroke-width="3"/>
+        <circle cx="38" cy="59" r="4.8" fill="#1e293b"/><circle cx="36.5" cy="57.5" r="1.8" fill="#fff"/>
+        <circle cx="62" cy="59" r="4.8" fill="#1e293b"/><circle cx="60.5" cy="57.5" r="1.8" fill="#fff"/>
+        <ellipse cx="50" cy="66" rx="4.5" ry="3.2" fill="#f472b6"/>
+        <path d="M44 73 Q50 78 56 73" fill="none" stroke="#78533a" stroke-width="2.6" stroke-linecap="round"/>`,
+      bear: `
+        <circle cx="25" cy="30" r="13" fill="url(#g-brown)" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="25" cy="30" r="6" fill="#e6be9a"/>
+        <circle cx="75" cy="30" r="13" fill="url(#g-brown)" stroke="#5c3317" stroke-width="3"/>
+        <circle cx="75" cy="30" r="6" fill="#e6be9a"/>
+        <circle cx="50" cy="56" r="32" fill="url(#g-brown)" stroke="#5c3317" stroke-width="3"/>
+        <ellipse cx="50" cy="66" rx="15" ry="11" fill="#f3d5b5"/>
+        <circle cx="37" cy="51" r="4.8" fill="#1e293b"/><circle cx="35.5" cy="49.5" r="1.8" fill="#fff"/>
+        <circle cx="63" cy="51" r="4.8" fill="#1e293b"/><circle cx="61.5" cy="49.5" r="1.8" fill="#fff"/>
+        <ellipse cx="50" cy="62" rx="6" ry="4.2" fill="#3f2310"/>
+        <path d="M44 70 Q50 75 56 70" fill="none" stroke="#3f2310" stroke-width="2.6" stroke-linecap="round"/>`,
+      starFilled: `<polygon points="50,10 62,36 90,39 69,58 75,86 50,72 25,86 31,58 10,39 38,36" fill="url(#g-gold)" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>`,
+      starEmpty:  `<polygon points="50,10 62,36 90,39 69,58 75,86 50,72 25,86 31,58 10,39 38,36" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>`,
+      trophy: `
+        <path d="M26 22 H74 V42 C74 58 63 68 50 68 C37 68 26 58 26 42 Z" fill="url(#g-yellow)" stroke="#b45309" stroke-width="3"/>
+        <path d="M26 28 H14 C14 44 20 50 28 50" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+        <path d="M74 28 H86 C86 44 80 50 72 50" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+        <rect x="44" y="68" width="12" height="14" fill="#d97706"/>
+        <rect x="30" y="80" width="40" height="10" rx="4" fill="#b45309"/>`,
+      speaker: `
+        <path d="M18 38 H34 L54 22 V78 L34 62 H18 Z" fill="currentColor"/>
+        <path d="M66 36 Q76 50 66 64" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        <path d="M77 25 Q92 50 77 75" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>`,
+      speakerOff: `
+        <path d="M18 38 H34 L54 22 V78 L34 62 H18 Z" fill="currentColor" opacity="0.55"/>
+        <line x1="65" y1="36" x2="87" y2="64" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
+        <line x1="87" y1="36" x2="65" y2="64" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>`,
+      questionMark: `
+        <circle cx="50" cy="50" r="38" fill="#e6f4ef" stroke="#246b59" stroke-width="4" stroke-dasharray="10 6"/>
+        <text x="50" y="67" text-anchor="middle" font-size="52" font-weight="900" fill="#246b59">?</text>`
+    };
+
+    const ISLAND_SVG = {
+      literacy: `
+        <rect width="200" height="125" rx="18" fill="url(#g-sky)"/>
+        <circle cx="170" cy="24" r="14" fill="url(#g-yellow)"/>
+        <path d="M0 84 Q50 76 100 84 T200 84 L200 125 L0 125 Z" fill="#7dd3fc"/>
+        <path d="M0 96 Q50 90 100 96 T200 96 L200 125 L0 125 Z" fill="#38bdf8"/>
+        <ellipse cx="100" cy="86" rx="74" ry="22" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+        <ellipse cx="100" cy="81" rx="64" ry="16" fill="#86efac"/>
+        <path d="M46 76 Q42 54 50 40" fill="none" stroke="#92400e" stroke-width="6" stroke-linecap="round"/>
+        <path d="M50 40 Q32 34 26 44 Q40 46 50 40 Z" fill="#16a34a"/>
+        <path d="M50 40 Q66 32 74 42 Q60 46 50 40 Z" fill="#22c55e"/>
+        <path d="M50 40 Q48 24 60 24 Q58 34 50 40 Z" fill="#15803d"/>
+        <rect x="68" y="48" width="28" height="28" rx="6" fill="url(#g-red)" stroke="#991b1b" stroke-width="2.2"/>
+        <text x="82" y="69" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">A</text>
+        <rect x="100" y="42" width="28" height="28" rx="6" fill="url(#g-blue)" stroke="#1e3a8a" stroke-width="2.2"/>
+        <text x="114" y="63" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">1</text>
+        <rect x="130" y="52" width="24" height="24" rx="5" fill="url(#g-yellow)" stroke="#b45309" stroke-width="2.2"/>
+        <text x="142" y="70" text-anchor="middle" font-size="16" font-weight="900" fill="#78350f">b</text>
+        <path d="M26 108 Q38 103 50 108 M136 112 Q150 106 164 112" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`,
+      visual: `
+        <rect width="200" height="125" rx="18" fill="#ede9fe"/>
+        <circle cx="34" cy="24" r="11" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+        <path d="M0 84 Q50 76 100 84 T200 84 L200 125 L0 125 Z" fill="#a5b4fc"/>
+        <path d="M0 96 Q50 90 100 96 T200 96 L200 125 L0 125 Z" fill="#818cf8"/>
+        <ellipse cx="100" cy="86" rx="74" ry="22" fill="#fed7aa" stroke="#c2410c" stroke-width="2.5"/>
+        <ellipse cx="100" cy="80" rx="62" ry="16" fill="#c4b5fd"/>
+        <path d="M88 76 L94 32 L106 32 L112 76 Z" fill="#ffffff" stroke="#4c1d95" stroke-width="2.4"/>
+        <path d="M91 58 H109 M93 44 H107" stroke="#ef4444" stroke-width="5"/>
+        <rect x="92" y="24" width="16" height="10" rx="2" fill="#fef08a" stroke="#4c1d95" stroke-width="2"/>
+        <polygon points="90,24 100,12 110,24" fill="#7c3aed"/>
+        <polygon points="108,28 168,14 168,42" fill="#fef08a" opacity="0.45"/>
+        <circle cx="56" cy="64" r="12" fill="#e0f2fe" stroke="#4c1d95" stroke-width="3"/>
+        <line x1="64" y1="73" x2="74" y2="82" stroke="#4c1d95" stroke-width="4" stroke-linecap="round"/>
+        <polygon points="146,52 150,60 159,61 152,67 154,76 146,71 138,76 140,67 133,61 142,60" fill="url(#g-yellow)" stroke="#b45309" stroke-width="1.8"/>
+        <path d="M30 109 Q44 104 58 109 M132 111 Q148 106 162 111" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`,
+      logic: `
+        <rect width="200" height="125" rx="18" fill="#fef9c3"/>
+        <circle cx="164" cy="24" r="13" fill="url(#g-orange)"/>
+        <path d="M0 84 Q50 76 100 84 T200 84 L200 125 L0 125 Z" fill="#67e8f9"/>
+        <path d="M0 96 Q50 90 100 96 T200 96 L200 125 L0 125 Z" fill="#22d3ee"/>
+        <ellipse cx="100" cy="86" rx="74" ry="22" fill="#fde68a" stroke="#b45309" stroke-width="2.5"/>
+        <ellipse cx="100" cy="80" rx="64" ry="16" fill="#bef264"/>
+        <path d="M56 76 Q100 22 144 76" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="68" cy="54" r="7" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+        <rect x="93" y="34" width="14" height="14" rx="3" fill="#3b82f6" stroke="#fff" stroke-width="2"/>
+        <polygon points="132,46 140,60 124,60" fill="#a855f7" stroke="#fff" stroke-width="2"/>
+        <polygon points="44,74 52,50 60,74" fill="#15803d"/>
+        <polygon points="142,74 150,52 158,74" fill="#16a34a"/>
+        <path d="M24 108 Q38 103 52 108 M136 112 Q152 107 166 112" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`,
+      canvas: `
+        <rect width="200" height="125" rx="18" fill="#d1fae5"/>
+        <path d="M0 84 Q50 76 100 84 T200 84 L200 125 L0 125 Z" fill="#5eead4"/>
+        <path d="M0 96 Q50 90 100 96 T200 96 L200 125 L0 125 Z" fill="#14b8a6"/>
+        <ellipse cx="100" cy="86" rx="74" ry="22" fill="#fde68a" stroke="#0f766e" stroke-width="2.5"/>
+        <ellipse cx="100" cy="80" rx="64" ry="16" fill="#4ade80"/>
+        <rect x="64" y="42" width="44" height="34" rx="5" fill="#fef3c7" stroke="#0f766e" stroke-width="2.4"/>
+        <path d="M72 52 H96 V64 H80 V58" fill="none" stroke="#246b59" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="64" y="34" width="10" height="10" fill="#f59e0b" stroke="#0f766e" stroke-width="2"/>
+        <rect x="98" y="34" width="10" height="10" fill="#f59e0b" stroke="#0f766e" stroke-width="2"/>
+        <g transform="translate(136,52) rotate(22)">
+          <rect x="-7" y="-22" width="14" height="34" rx="2" fill="url(#g-orange)" stroke="#9a3412" stroke-width="2"/>
+          <polygon points="-7,12 7,12 0,24" fill="#fde68a" stroke="#9a3412" stroke-width="2"/>
+          <polygon points="-2.5,20 2.5,20 0,24" fill="#1e293b"/>
+          <rect x="-7" y="-28" width="14" height="7" rx="2" fill="#f472b6" stroke="#9a3412" stroke-width="2"/>
+        </g>
+        <path d="M28 110 Q42 104 56 110 M130 112 Q146 106 162 112" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`
+    };
+
+    function renderIslandSVG(id) {
+      return `<svg viewBox="0 0 200 125" class="w-full h-24 sm:h-28 block" aria-hidden="true">${ISLAND_SVG[id] || ISLAND_SVG.literacy}</svg>`;
+    }
+    function renderSVG(id, size = 64, extraClass = '') {
+      const inner = SVG_ART[id] || SVG_ART.star;
+      return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="inline-block shrink-0 ${extraClass}" aria-hidden="true">${inner}</svg>`;
+    }
+
+    // =========================================================================
+    // 2. KONFIGURASI 4 PULAU, 16 POS PERMAINAN & 10 LEVEL KESULITAN
+    // =========================================================================
+    const LEVEL_NAMES = [
+      'Pengenalan', 'Eksplorasi Awal', 'Dasar Ceria', 'Tantangan Ringan', 'Pengembangan',
+      'Mahir Awal', 'Penjelajah', 'Tantangan Cerdas', 'Ahli Kognitif', 'Master Petualang'
+    ];
+    const AGE_LABELS = { '3':'Usia 3 Tahun', '4':'Usia 4 Tahun', '5':'Usia 5 Tahun', '6':'Usia 6 Tahun', 'adult':'Dewasa' };
+
+    const ISLANDS = [
+      { id:'literacy', label:'🔤 Pulau Huruf & Angka', desc:'Menebalkan huruf & angka, pasangan besar-kecil, huruf awal benda, alfabet, dan berhitung.', color:'#0ea5e9', soft:'#e0f2fe' },
+      { id:'visual',   label:'👀 Pulau Visual & Memori', desc:'Melatih ketelitian mata, siluet bayangan, dan memori kerja visual.', color:'#8b5cf6', soft:'#ede9fe' },
+      { id:'logic',    label:'🧩 Pulau Pola & Logika', desc:'Pengenalan pola, perbandingan ukuran, aritmetika, dan rotasi arah.', color:'#f59e0b', soft:'#fef3c7' },
+      { id:'canvas',   label:'🎨 Pulau Kanvas & Labirin', desc:'Motorik halus menebalkan garis, Lazy 8 dua tangan, dan labirin acak 4×4 s.d. 11×11.', color:'#10b981', soft:'#dcfce7' }
+    ];
+
+    const STATIONS = [
+      { id:'trace_letter', island:'literacy', pos:1, name:'Tebalkan Huruf (A–Z / a–z)', tag:'Kanvas Huruf', emblem:'apple',  type:'canvas_letter', bg:'#e0f2fe', border:'#7dd3fc' },
+      { id:'trace_number', island:'literacy', pos:2, name:'Tebalkan Angka (0–9)',        tag:'Kanvas Angka', emblem:'ball',   type:'canvas_number', bg:'#dbeafe', border:'#93c5fd' },
+      { id:'case_match',   island:'literacy', pos:3, name:'Pasangan Huruf Besar-Kecil',  tag:'B ↔ b',        emblem:'cat',    type:'quiz',          bg:'#e0e7ff', border:'#a5b4fc' },
+      { id:'initial_letter',island:'literacy',pos:4, name:'Huruf Awal Benda',            tag:'Apel → A',     emblem:'rocket', type:'quiz',          bg:'#fce7f3', border:'#f9a8d4' },
+      { id:'alpha_seq',    island:'literacy', pos:5, name:'Urutan Huruf (Alfabet)',      tag:'A B C ?',      emblem:'flower', type:'quiz',          bg:'#fef3c7', border:'#fcd34d' },
+      { id:'count_num',    island:'literacy', pos:6, name:'Angka & Jumlah Benda',        tag:'Hitung 1–15',  emblem:'star',   type:'quiz',          bg:'#dcfce7', border:'#86efac' },
+      { id:'match',        island:'visual',   pos:7, name:'Cari Pasangan',               tag:'Sama Persis',  emblem:'bunny',  type:'quiz',          bg:'#ede9fe', border:'#c4b5fd' },
+      { id:'odd',          island:'visual',   pos:8, name:'Temukan yang Berbeda',        tag:'Beda Sendiri', emblem:'fish',   type:'quiz',          bg:'#ffedd5', border:'#fdba74' },
+      { id:'shadow',       island:'visual',   pos:9, name:'Cocokkan Bayangan',           tag:'Tebak Siluet', emblem:'car',    type:'quiz',          bg:'#e2e8f0', border:'#94a3b8' },
+      { id:'memory',       island:'visual',   pos:10,name:'Memori Visual',               tag:'Ingat & Tutup',emblem:'bear',   type:'quiz',          bg:'#fae8ff', border:'#e879f9' },
+      { id:'pattern',      island:'logic',    pos:11,name:'Lanjutkan Pola',              tag:'AB / AAB / ABC',emblem:'sun',   type:'quiz',          bg:'#dcfce7', border:'#86efac' },
+      { id:'size',         island:'logic',    pos:12,name:'Besar & Kecil',               tag:'Banding Ukuran',emblem:'tree',  type:'quiz',          bg:'#fef3c7', border:'#fcd34d' },
+      { id:'math_seq',     island:'logic',    pos:13,name:'Urutan Angka & Hitung Cepat', tag:'Logika Angka', emblem:'ball',   type:'quiz',          bg:'#e0e7ff', border:'#a5b4fc' },
+      { id:'rotation',     island:'logic',    pos:14,name:'Rotasi & Arah Panah',         tag:'Putar 90°–180°',emblem:'rocket',type:'quiz',          bg:'#e0f2fe', border:'#7dd3fc' },
+      { id:'trace_lines',  island:'canvas',   pos:15,name:'Tebalkan Garis & Lazy 8',     tag:'Motorik 2 Tangan',emblem:'flower',type:'canvas_lines',bg:'#d1fae5', border:'#6ee7b7' },
+      { id:'maze',         island:'canvas',   pos:16,name:'Labirin Petualangan',         tag:'4×4 s.d. 11×11',emblem:'bunny', type:'canvas_maze', bg:'#fef3c7', border:'#fbbf24' }
+    ];
+
+    const CHEER_OK = ['✨ Hebat! Benar sekali!', '🌟 Pintar sekali!', '🎉 Keren! Jawabanmu tepat!', '👏 Luar biasa! Mantap!'];
+    const CHEER_TRY = ['🌱 Hampir tepat! Ayo coba pilihan yang lain ya, kamu pasti bisa!', '💪 Belum pas, ayo coba lagi pelan-pelan ya!'];
+
+    // =========================================================================
+    // 3. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORE_KEY = 'brainfit_v4_deploy_state';
+    let appData = {
+      soundOn: true,
+      activeProfileId: 'p1',
+      activeIsland: 'literacy',
+      level: 1,
+      promptMode: 'visual',
+      promptManual: false,
+      profiles: [
+        { id:'p1', name:'Adik',       avatar:'bunny', age:'3',     stars:{} },
+        { id:'p2', name:'Kakak',      avatar:'cat',   age:'5',     stars:{} },
+        { id:'p3', name:'Bunda/Ayah', avatar:'bear',  age:'adult', stars:{} }
+      ]
+    };
+
+    let session = { stationId:null, questions:[], qIndex:0, answers:{}, memHidden:{}, mistakes:0 };
+    let canvasState = {
+      strokes:[], activeStroke:null, color:'#246b59', itemIndex:0, items:[],
+      tracePts:[], traceZones:[], traceCovered:new Set(), traceProgress:0, tracePrecision:1, traceMsg:'', traceDone:{}, traceAutoLock:false, traceSpoken:'',
+      maze:null, mazePath:[], mazeHint:[], mazeWallHit:null, mazeMsg:'', mazeGoalPulse:false, mazeDragging:false, mazeWon:false
+    };
+    let editingProfileId = null, modalAvatar = 'bunny', userInteracted = false;
+
+    ['pointerdown','touchstart','keydown'].forEach(ev => {
+      window.addEventListener(ev, () => { userInteracted = true; unlockAudio(); }, { once:true, passive:true });
+    });
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length) appData = { ...appData, ...parsed };
+        }
+      } catch {}
+      if (!appData.profiles.some(p => p.id === appData.activeProfileId)) appData.activeProfileId = appData.profiles[0].id;
+    }
+    function saveData() { try { localStorage.setItem(STORE_KEY, JSON.stringify(appData)); } catch {} }
+    function getActiveProfile() { return appData.profiles.find(p => p.id === appData.activeProfileId) || appData.profiles[0]; }
+    function getNextProfile() {
+      if (appData.profiles.length < 2) return null;
+      const idx = appData.profiles.findIndex(p => p.id === appData.activeProfileId);
+      return appData.profiles[(idx + 1) % appData.profiles.length];
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API (COMPRESSOR) & WEB SPEECH API (id-ID)
+    // =========================================================================
+    let sharedAudioCtx = null;
+    function unlockAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!sharedAudioCtx) sharedAudioCtx = new AC();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        return sharedAudioCtx;
+      } catch { return null; }
+    }
+
+    async function playSound(kind = 'ding') {
+      if (!appData.soundOn) return;
+      try {
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') await ctx.resume();
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, ctx.currentTime);
+        comp.ratio.setValueAtTime(6, ctx.currentTime);
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.65, ctx.currentTime);
+        comp.connect(master); master.connect(ctx.destination);
+
+        const notes = kind === 'fanfare'
+          ? [{f:523.25,d:0.14},{f:659.25,d:0.14},{f:783.99,d:0.14},{f:1046.5,d:0.35}]
+          : kind === 'ding'
+          ? [{f:659.25,d:0.11},{f:880.0,d:0.20}]
+          : kind === 'bump'
+          ? [{f:196.0,d:0.09},{f:164.81,d:0.11}]
+          : [{f:440.0,d:0.11},{f:493.88,d:0.15}];
+
+        let cursor = ctx.currentTime + 0.03;
+        notes.forEach(({f, d}) => {
+          const vol = f < 500 ? 0.30 : f < 650 ? 0.34 : f < 850 ? 0.28 : 0.23;
+          const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+          o1.type = 'triangle'; o1.frequency.setValueAtTime(f, cursor);
+          o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2, cursor);
+          const g1 = ctx.createGain(), g2 = ctx.createGain();
+          g1.gain.setValueAtTime(0.0001, cursor); g1.gain.linearRampToValueAtTime(vol, cursor + 0.018); g1.gain.exponentialRampToValueAtTime(0.0001, cursor + d + 0.12);
+          g2.gain.setValueAtTime(0.0001, cursor); g2.gain.linearRampToValueAtTime(vol * 0.22, cursor + 0.018); g2.gain.exponentialRampToValueAtTime(0.0001, cursor + d + 0.09);
+          o1.connect(g1); g1.connect(comp); o2.connect(g2); g2.connect(comp);
+          o1.start(cursor); o1.stop(cursor + d + 0.14); o2.start(cursor); o2.stop(cursor + d + 0.11);
+          cursor += d * 0.78;
+        });
+      } catch {}
+    }
+
+    let indoVoice = null;
+    function loadVoices() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const vs = window.speechSynthesis.getVoices();
+        indoVoice = vs.find(v => /^id/i.test(v.lang)) || vs.find(v => /indones/i.test(v.name)) || null;
+      } catch {}
+    }
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+    function stopSpeech() { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {} }
+    function speak(text, btnEl = null) {
+      if (!appData.soundOn || !text) return;
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'id-ID';
+        if (indoVoice) u.voice = indoVoice;
+        u.rate = 0.93; u.pitch = 1.06;
+        if (btnEl) {
+          btnEl.classList.add('speaking-pulse');
+          u.onend = () => btnEl.classList.remove('speaking-pulse');
+          u.onerror = () => btnEl.classList.remove('speaking-pulse');
+        }
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function syncSoundButtons() {
+      const icon = renderSVG(appData.soundOn ? 'speaker' : 'speakerOff', 17);
+      document.getElementById('soundBtn1').innerHTML = `${icon}<span>Suara: ${appData.soundOn ? 'ON' : 'OFF'}</span>`;
+      document.getElementById('soundBtn2').innerHTML = `${icon}<span>${appData.soundOn ? 'ON' : 'OFF'}</span>`;
+      document.getElementById('soundBtn3').innerHTML = `${icon}<span>${appData.soundOn ? 'ON' : 'OFF'}</span>`;
+    }
+    function toggleSound() {
+      appData.soundOn = !appData.soundOn;
+      saveData(); syncSoundButtons();
+      if (appData.soundOn) playSound('ding'); else stopSpeech();
+    }
+
+    function launchConfetti(count = 42) {
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      const colors = ['#246b59', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#a855f7'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.background = colors[i % colors.length];
+        el.style.animationDuration = (1.5 + Math.random() * 1.1) + 's';
+        el.style.animationDelay = (Math.random() * 0.25) + 's';
+        el.style.transform = `rotate(${Math.random() * 360}deg)`;
+        layer.appendChild(el);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 3000);
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI & PROFIL (LAYAR 1)
+    // =========================================================================
+    function showScreen(id) {
+      stopSpeech();
+      ['screenProfile','screenRoute','screenArena'].forEach(s => document.getElementById(s).classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function goToProfiles() { renderProfileScreen(); showScreen('screenProfile'); }
+    function goToRoute() {
+      const p = getActiveProfile();
+      if (!appData.promptManual) appData.promptMode = ['3','4','5'].includes(p.age) ? 'visual' : 'text';
+      playSound('ding'); renderRouteScreen(); showScreen('screenRoute');
+    }
+    function exitArenaToRoute() { renderRouteScreen(); showScreen('screenRoute'); }
+
+    function renderProfileScreen() {
+      const grid = document.getElementById('profileCardsGrid');
+      const cards = appData.profiles.map(p => {
+        const active = p.id === appData.activeProfileId;
+        const totalStars = Object.values(p.stars || {}).reduce((a, b) => a + b, 0);
+        return `
+          <div onclick="selectProfile('${p.id}')" class="relative cursor-pointer rounded-3xl p-4 sm:p-5 bg-white/95 backdrop-blur transition-all flex flex-col items-center text-center gap-2
+            ${active ? 'border-[3px] border-[#246b59] bg-[#eef9f4] shadow-lg scale-[1.03]' : 'border-2 border-white shadow-md hover:border-emerald-300'}">
+            ${active ? '<span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#246b59] text-white text-xs font-black flex items-center justify-center shadow">✓</span>' : ''}
+            <button onclick="event.stopPropagation(); openProfileModal('${p.id}')" title="Edit profil"
+              class="absolute top-3 left-3 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">✎</button>
+            <div class="w-20 h-20 rounded-2xl bg-[#f6faf7] border border-emerald-100 flex items-center justify-center mt-2">
+              ${renderSVG(p.avatar, 66)}
+            </div>
+            <div class="font-black text-lg text-slate-800 leading-tight mt-0.5">${p.name}</div>
+            <div class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-[#246b59]">${AGE_LABELS[p.age] || p.age}</div>
+            <div class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600">
+              ${renderSVG('starFilled', 16)} <span>${totalStars} Bintang</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      const addCard = `
+        <button onclick="openProfileModal(null)" class="rounded-3xl p-5 bg-white/75 backdrop-blur border-2 border-dashed border-emerald-400/70 hover:border-[#246b59] hover:bg-white transition flex flex-col items-center justify-center gap-2 text-[#246b59] min-h-[195px]">
+          <div class="w-14 h-14 rounded-2xl bg-[#e6f4ef] flex items-center justify-center text-3xl font-black">+</div>
+          <div class="font-black text-base">Tambah Profil</div>
+        </button>`;
+      grid.innerHTML = cards + addCard;
+    }
+
+    function selectProfile(id) {
+      appData.activeProfileId = id;
+      appData.promptManual = false;
+      saveData(); playSound('ding'); renderProfileScreen();
+    }
+
+    function openProfileModal(id) {
+      editingProfileId = id;
+      const delBtn = document.getElementById('deleteProfileBtn');
+      if (id) {
+        const p = appData.profiles.find(x => x.id === id);
+        document.getElementById('profileModalTitle').textContent = 'Edit Profil Pemain';
+        document.getElementById('modalNameInput').value = p.name;
+        document.getElementById('modalAgeSelect').value = p.age;
+        modalAvatar = p.avatar;
+        delBtn.classList.toggle('hidden', appData.profiles.length <= 1);
+      } else {
+        document.getElementById('profileModalTitle').textContent = '+ Tambah Profil Pemain';
+        document.getElementById('modalNameInput').value = '';
+        document.getElementById('modalAgeSelect').value = '3';
+        modalAvatar = 'cat';
+        delBtn.classList.add('hidden');
+      }
+      renderModalAvatars();
+      document.getElementById('profileModal').classList.remove('hidden');
+      document.getElementById('modalNameInput').focus();
+    }
+    function closeProfileModal() { document.getElementById('profileModal').classList.add('hidden'); }
+    function renderModalAvatars() {
+      document.getElementById('modalAvatarPicker').innerHTML = ALL_OBJECTS.map(a => `
+        <button type="button" onclick="modalAvatar='${a}'; renderModalAvatars();"
+          class="p-1.5 rounded-xl flex items-center justify-center border-2 transition
+          ${a === modalAvatar ? 'border-[#246b59] bg-[#e6f4ef] scale-105' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+          ${renderSVG(a, 38)}
+        </button>`).join('');
+    }
+    function saveProfileModal() {
+      const name = document.getElementById('modalNameInput').value.trim();
+      const age = document.getElementById('modalAgeSelect').value;
+      if (!name) { document.getElementById('modalNameInput').focus(); return; }
+      if (editingProfileId) {
+        const p = appData.profiles.find(x => x.id === editingProfileId);
+        if (p) { p.name = name; p.age = age; p.avatar = modalAvatar; }
+      } else {
+        const newId = 'p' + Date.now();
+        appData.profiles.push({ id:newId, name, avatar:modalAvatar, age, stars:{} });
+        appData.activeProfileId = newId;
+      }
+      saveData(); closeProfileModal(); playSound('ding'); renderProfileScreen();
+    }
+    function deleteEditingProfile() {
+      if (!editingProfileId || appData.profiles.length <= 1) return;
+      appData.profiles = appData.profiles.filter(p => p.id !== editingProfileId);
+      if (appData.activeProfileId === editingProfileId) appData.activeProfileId = appData.profiles[0].id;
+      saveData(); closeProfileModal(); renderProfileScreen();
+    }
+
+    // =========================================================================
+    // 6. LAYAR 2: PETA 4 PULAU & SELECTOR 10 LEVEL
+    // =========================================================================
+    function setLevel(lv) {
+      appData.level = Number(lv);
+      saveData(); playSound('ding'); renderRouteScreen();
+    }
+    function selectIsland(islandId) {
+      appData.activeIsland = islandId;
+      saveData(); playSound('ding'); renderRouteScreen();
+    }
+
+    function renderRouteScreen() {
+      const p = getActiveProfile();
+      const totalStars = Object.values(p.stars || {}).reduce((a, b) => a + b, 0);
+      document.getElementById('routeAvatar').innerHTML = renderSVG(p.avatar, 38);
+      document.getElementById('routePlayerName').textContent = p.name;
+      document.getElementById('routePlayerAge').textContent = AGE_LABELS[p.age] || p.age;
+      document.getElementById('routeStarIcon').innerHTML = renderSVG('starFilled', 16);
+      document.getElementById('routeTotalStars').textContent = totalStars;
+
+      const nextP = getNextProfile();
+      const turnBtn = document.getElementById('turnSwitchBtn');
+      if (nextP) {
+        turnBtn.classList.remove('hidden');
+        turnBtn.textContent = `⇄ Giliran ${nextP.name}`;
+      } else {
+        turnBtn.classList.add('hidden');
+      }
+
+      const lvLabel = document.getElementById('routeLevelLabel');
+      if (lvLabel) lvLabel.textContent = `Level ${appData.level} — ${LEVEL_NAMES[appData.level - 1] || ''}`;
+      const lvStrip = document.getElementById('routeLevelStrip');
+      if (lvStrip) {
+        lvStrip.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+          const n = idx + 1;
+          const active = n === appData.level;
+          return `<button onclick="setLevel(${n})" class="shrink-0 w-9 h-9 rounded-xl font-black text-sm border-2 transition
+            ${active ? 'bg-[#246b59] border-[#246b59] text-white shadow' : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-emerald-300'}">${n}</button>`;
+        }).join('');
+      }
+
+      document.getElementById('islandTabs').innerHTML = ISLANDS.map(isl => {
+        const active = isl.id === appData.activeIsland;
+        const islandStations = STATIONS.filter(s => s.island === isl.id);
+        const islandStars = islandStations.reduce((acc, s) => acc + ((p.stars && p.stars[s.id]) ? p.stars[s.id] : 0), 0);
+        const maxStars = islandStations.length * 3;
+        return `
+          <button onclick="selectIsland('${isl.id}')" class="group relative rounded-3xl overflow-hidden border-[3px] text-left transition-all bg-white shadow-sm hover:shadow-lg
+            ${active ? 'border-[#246b59] ring-4 ring-emerald-200/70 scale-[1.02] island-active-float' : 'border-white hover:border-emerald-300 opacity-90 hover:opacity-100'}">
+            <div class="relative overflow-hidden">
+              ${renderIslandSVG(isl.id)}
+              ${active ? '<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#246b59] text-white shadow">🚩 Di Sini</span>' : ''}
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/90 text-amber-700 shadow-sm">⭐ ${islandStars}/${maxStars}</span>
+            </div>
+            <div class="px-3 py-2 flex items-center justify-between gap-1 ${active ? 'bg-[#246b59] text-white' : 'bg-white text-slate-800'}">
+              <span class="font-black text-xs sm:text-sm truncate">${isl.label.replace(/^[^\w\s]+\s*/, '')}</span>
+              <span class="text-[11px] font-extrabold opacity-80 shrink-0">${islandStations.length} Pos</span>
+            </div>
+          </button>`;
+      }).join('');
+
+      const activeIsl = ISLANDS.find(i => i.id === appData.activeIsland) || ISLANDS[0];
+      document.getElementById('islandHeader').innerHTML = `
+        <h2 class="text-xl sm:text-2xl font-black text-[#194f41]">${activeIsl.label}</h2>
+        <p class="text-xs sm:text-sm font-bold text-emerald-900/75 mt-0.5">${activeIsl.desc}</p>`;
+
+      const list = STATIONS.filter(s => s.island === activeIsl.id);
+      document.getElementById('routeStationsGrid').innerHTML = list.map((g, idx) => {
+        const earned = (p.stars && p.stars[g.id]) ? p.stars[g.id] : 0;
+        const alignRight = idx % 2 === 1;
+        const starsHTML = [1,2,3].map(n => renderSVG(n <= earned ? 'starFilled' : 'starEmpty', 20)).join('');
+        return `
+          <div class="flex ${alignRight ? 'justify-end' : 'justify-start'}">
+            <button onclick="startStation('${g.id}')"
+              class="w-full sm:w-[74%] bg-white/95 hover:bg-white rounded-3xl p-4 border-[3px] shadow-md hover:shadow-lg transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-4 text-left"
+              style="border-color:${earned > 0 ? '#246b59' : g.border}">
+              <div class="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shrink-0 p-2" style="background:${g.bg}">
+                ${renderSVG(g.emblem, 58, g.id === 'shadow' ? 'svg-silhouette' : '')}
+                <span class="absolute -top-2.5 -left-2.5 w-7 h-7 rounded-full bg-[#246b59] text-white text-xs font-black flex items-center justify-center border-2 border-white shadow">${g.pos}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600">${g.tag}</span>
+                  ${earned > 0 ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-700">✓ Selesai</span>' : ''}
+                </div>
+                <div class="text-base sm:text-lg font-black text-slate-800 leading-tight mt-1">${g.name}</div>
+                <div class="flex items-center justify-between mt-2">
+                  <div class="flex items-center gap-1">${starsHTML}</div>
+                  <span class="px-3.5 py-1.5 rounded-xl bg-[#e6f4ef] text-[#246b59] text-xs font-black">Main ▶</span>
+                </div>
+              </div>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function switchTurnOnMap() {
+      const nextP = getNextProfile();
+      if (!nextP) return;
+      appData.activeProfileId = nextP.id;
+      appData.promptManual = false;
+      appData.promptMode = ['3','4','5'].includes(nextP.age) ? 'visual' : 'text';
+      saveData(); playSound('ding'); renderRouteScreen();
+      speak(`Sekarang giliran ${nextP.name} bermain!`);
+    }
+
+    // =========================================================================
+    // 7. GENERATOR SOAL 10 LEVEL & LABIRIN DFS (4x4 s.d. 11x11)
+    // =========================================================================
+    const rand = n => Math.floor(Math.random() * n);
+    const pick = arr => arr[rand(arr.length)];
+    const shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+    function generateMazeDFS(n) {
+      const walls = Array.from({ length: n }, () => Array.from({ length: n }, () => [1,1,1,1]));
+      const vis = Array.from({ length: n }, () => Array(n).fill(false));
+      const stack = [[0,0]];
+      vis[0][0] = true;
+      const dirs = [[-1,0,0,2],[0,1,1,3],[1,0,2,0],[0,-1,3,1]];
+      while (stack.length) {
+        const [r,c] = stack[stack.length - 1];
+        const nb = dirs.map(([dr,dc,d1,d2]) => [r+dr, c+dc, d1, d2])
+          .filter(([nr,nc]) => nr >= 0 && nr < n && nc >= 0 && nc < n && !vis[nr][nc]);
+        if (nb.length) {
+          const [nr,nc,d1,d2] = pick(nb);
+          walls[r][c][d1] = 0; walls[nr][nc][d2] = 0;
+          vis[nr][nc] = true; stack.push([nr,nc]);
+        } else stack.pop();
+      }
+      return { n, walls };
+    }
+
+    function generateQuizSession(stationId, level) {
+      const numQ = level <= 4 ? 4 : level <= 7 ? 5 : 6;
+      const numOpts = level <= 2 ? 2 : level <= 5 ? 3 : 4;
+      const list = [];
+
+      for (let i = 0; i < numQ; i++) {
+        const pool = shuffle(ALL_OBJECTS);
+        let q = { id:stationId, kind:'svg', cue:'', prompt:'', spoken:'', display:[], options:[], answer:'' };
+
+        if (stationId === 'case_match') {
+          q.kind = 'text';
+          const confusables = { b:['d','p','q'], d:['b','p','q'], p:['q','b','d'], q:['p','b','d'], m:['n','u','w'], n:['m','u','h'], i:['l','j','t'], l:['i','t','j'] };
+          const letters = level <= 3 ? ['A','B','C','E','H','M','O','S','T']
+                        : level <= 7 ? 'ABCDEFGHJKLMNPQRSTVWXYZ'.split('')
+                        : ['B','D','P','Q','M','N','I','L','G','R','F','H'];
+          const upper = letters[(i * 3 + rand(letters.length)) % letters.length];
+          const lower = upper.toLowerCase();
+          q.cue = `${upper} ➔ ?`;
+          q.prompt = `Pilih huruf kecil yang berpasangan dengan huruf ${upper}!`;
+          q.spoken = `Ayo cari huruf kecil yang berpasangan dengan huruf ${upper}!`;
+          q.display = [upper];
+          q.answer = lower;
+          let distractors = (level >= 8 && confusables[lower])
+            ? [...confusables[lower]]
+            : shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(c => c !== lower));
+          q.options = shuffle([lower, ...distractors.filter(c => c !== lower).slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'initial_letter') {
+          q.kind = 'initial';
+          const obj = pool[0], meta = OBJECT_META[obj];
+          q.cue = `🔤 ${meta.name} ➔ ?`;
+          q.prompt = `Apa huruf awal dari gambar ${meta.name}?`;
+          q.spoken = `Ini gambar ${meta.name}. Apa huruf awal kata ${meta.name}?`;
+          q.display = [obj];
+          q.answer = meta.initial;
+          const others = shuffle('ABCDEFGHIJKLMNOPRSTU'.split('').filter(c => c !== meta.initial));
+          q.options = shuffle([meta.initial, ...others.slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'alpha_seq') {
+          q.kind = 'text';
+          const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+          if (level <= 4) {
+            const st = rand(level <= 2 ? 6 : 16);
+            q.display = [alpha[st], alpha[st+1], alpha[st+2], '?'];
+            q.answer = alpha[st+3];
+          } else if (level <= 7) {
+            const st = 4 + rand(15);
+            const rev = i % 2 === 1;
+            q.display = rev ? [alpha[st], alpha[st-1], alpha[st-2], '?'] : [alpha[st], alpha[st+1], alpha[st+2], '?'];
+            q.answer = rev ? alpha[st-3] : alpha[st+3];
+          } else {
+            const st = rand(14);
+            q.display = [alpha[st], alpha[st+2], alpha[st+4], '?'];
+            q.answer = alpha[st+6];
+          }
+          q.cue = 'A B C ➔ ?';
+          q.prompt = 'Huruf apa yang tepat untuk melanjutkan urutan ini?';
+          q.spoken = 'Ayo lihat urutan hurufnya. Huruf apa ya yang selanjutnya?';
+          const others = shuffle(alpha.filter(c => c !== q.answer));
+          q.options = shuffle([q.answer, ...others.slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'count_num') {
+          q.kind = 'count';
+          const maxN = Math.min(15, 2 + Math.ceil(level * 1.3));
+          const n = 1 + rand(maxN);
+          q.cue = '👆 1 2 3 = ?';
+          q.prompt = `Ada berapa banyak ${OBJECT_META[pool[0]].name}?`;
+          q.spoken = `Ayo kita hitung bersama, ada berapa ${OBJECT_META[pool[0]].name} di kotak ini?`;
+          q.display = Array(n).fill(pool[0]);
+          q.answer = String(n);
+          const near = shuffle([n-2, n-1, n+1, n+2, n+3].filter(x => x >= 1 && x !== n).map(String));
+          q.options = shuffle([q.answer, ...near.slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'match') {
+          q.cue = '👀 = ?';
+          q.prompt = 'Pilih gambar yang sama persis dengan contoh!';
+          q.spoken = 'Ayo cari gambar yang sama persis dengan contoh di atas!';
+          q.display = [pool[0]];
+          q.answer = pool[0];
+          q.options = shuffle([pool[0], ...pool.slice(1, numOpts)]);
+        }
+        else if (stationId === 'odd') {
+          const cnt = Math.min(6, 3 + Math.floor(level / 3));
+          q.cue = '🔍 ≠ ?';
+          q.prompt = 'Pilih satu gambar yang berbeda sendiri!';
+          q.spoken = 'Lihat baik-baik, ayo pilih satu gambar yang berbeda sendiri!';
+          q.display = shuffle([...Array(cnt - 1).fill(pool[0]), pool[1]]);
+          q.answer = pool[1];
+          q.options = shuffle([pool[0], pool[1]]);
+        }
+        else if (stationId === 'shadow') {
+          q.kind = 'shadow';
+          q.cue = '👤 = ?';
+          q.prompt = 'Pilih gambar yang cocok dengan bayangan gelap ini!';
+          q.spoken = 'Mana ya gambar yang cocok dengan bayangan gelap ini?';
+          q.display = [pool[0]];
+          q.answer = pool[0];
+          q.options = shuffle([pool[0], ...pool.slice(1, numOpts)]);
+        }
+        else if (stationId === 'memory') {
+          q.kind = 'memory';
+          const len = Math.min(5, 2 + Math.ceil(level / 3));
+          const seq = pool.slice(0, len);
+          const pos = rand(len);
+          q.cue = `👀 ➔ 🙈 ➔ #${pos + 1}`;
+          q.prompt = `Ingat urutannya, tutup gambar, lalu pilih gambar ke-${pos + 1}!`;
+          q.spoken = `Ayo ingat urutan gambarnya dulu. Jika sudah ingat, tekan tombol tutup gambar, lalu pilih gambar nomor ${pos + 1}!`;
+          q.display = seq;
+          q.answer = seq[pos];
+          q.options = shuffle([q.answer, ...pool.filter(x => x !== q.answer).slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'pattern') {
+          const pat = level <= 2 ? [pool[0], pool[1]]
+                    : level <= 5 ? [pool[0], pool[0], pool[1]]
+                    : level <= 8 ? [pool[0], pool[1], pool[2]]
+                    : [pool[0], pool[0], pool[1], pool[1]];
+          const len = pat.length * 2;
+          q.cue = '➡️ ➡️ ?';
+          q.prompt = 'Gambar apa yang berikutnya?';
+          q.spoken = 'Ayo lihat urutannya. Gambar apa ya yang selanjutnya?';
+          q.display = Array.from({ length: len }, (_, k) => pat[k % pat.length]).concat('questionMark');
+          q.answer = pat[len % pat.length];
+          q.options = shuffle([q.answer, ...pool.filter(x => x !== q.answer).slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'size') {
+          q.kind = 'size';
+          const askBig = i % 2 === 0;
+          q.cue = askBig ? '⬆️ Paling Besar' : '⬇️ Paling Kecil';
+          q.prompt = askBig ? 'Pilih gambar yang ukurannya PALING BESAR!' : 'Pilih gambar yang ukurannya PALING KECIL!';
+          q.spoken = askBig ? 'Ayo pilih gambar yang ukurannya paling besar!' : 'Ayo pilih gambar yang ukurannya paling kecil!';
+          q.sizeItem = pool[0];
+          const sizes = level <= 3 ? ['42','92'] : level <= 6 ? ['38','62','94'] : ['34','52','72','96'];
+          q.answer = askBig ? sizes[sizes.length - 1] : sizes[0];
+          q.options = shuffle(sizes);
+        }
+        else if (stationId === 'math_seq') {
+          q.kind = 'text';
+          if (i % 2 === 0) {
+            const step = level <= 3 ? 1 : level <= 6 ? 2 : 2 + rand(4);
+            const st = 1 + rand(level * 2);
+            q.cue = '1 2 3 ➔ ?';
+            q.prompt = 'Angka apa yang berikutnya?';
+            q.spoken = 'Lihat urutan angkanya. Angka berapa ya yang selanjutnya?';
+            q.display = [st, st+step, st+step*2, '?'];
+            q.answer = String(st + step * 3);
+          } else {
+            const max = 2 + level * 2;
+            let a = 1 + rand(max), b = 1 + rand(Math.min(9, max));
+            const isSub = level >= 4 && i % 3 === 1;
+            if (isSub && b > a) [a, b] = [b, a];
+            const ans = isSub ? a - b : a + b;
+            q.cue = isSub ? '➖ Hitung' : '➕ Hitung';
+            q.prompt = `Berapa hasil dari ${a} ${isSub ? '−' : '+'} ${b}?`;
+            q.spoken = `Berapa hasil dari ${a} ${isSub ? 'dikurangi' : 'ditambah'} ${b}?`;
+            q.display = [a, isSub ? '−' : '+', b, '=', '?'];
+            q.answer = String(ans);
+          }
+          const ansNum = Number(q.answer);
+          const near = shuffle([ansNum-2, ansNum-1, ansNum+1, ansNum+2, ansNum+3].filter(x => x >= 0 && x !== ansNum).map(String));
+          q.options = shuffle([q.answer, ...near.slice(0, numOpts - 1)]);
+        }
+        else if (stationId === 'rotation') {
+          q.kind = 'text';
+          const dirs = ['⬆️','➡️','⬇️','⬅️'];
+          const idx = rand(4);
+          const steps = level <= 3 ? 0 : level <= 6 ? 1 : pick([1, 2, 3]);
+          const ans = dirs[(idx + steps) % 4];
+          q.cue = steps === 0 ? '➡️ = ?' : steps === 1 ? '↻ 90°' : steps === 2 ? '↻ 180°' : '↺ 90°';
+          q.prompt = steps === 0 ? 'Pilih panah yang arahnya SAMA!'
+                   : steps === 1 ? 'Jika panah diputar 90° searah jarum jam, jadi ke mana?'
+                   : steps === 2 ? 'Jika panah diputar berbalik arah (180°), jadi ke mana?'
+                   : 'Jika panah diputar 90° berlawanan jarum jam, jadi ke mana?';
+          q.spoken = q.prompt;
+          q.display = [dirs[idx]];
+          q.answer = ans;
+          q.options = shuffle(dirs.slice(0, Math.max(3, numOpts)).includes(ans) ? dirs.slice(0, Math.max(3, numOpts)) : dirs);
+        }
+        list.push(q);
+      }
+      return list;
+    }
+
+    // =========================================================================
+    // 8. LAYAR 3: ARENA BERMAIN (QUIZ + KANVAS HURUF/ANGKA/GARIS/LABIRIN)
+    // =========================================================================
+    function syncPromptBtn() {
+      const b = document.getElementById('promptModeBtn');
+      b.textContent = appData.promptMode === 'visual' ? '🖼️ Gambar & Suara' : 'Aa Teks';
+    }
+    function togglePromptMode() {
+      appData.promptMode = appData.promptMode === 'visual' ? 'text' : 'visual';
+      appData.promptManual = true;
+      saveData(); syncPromptBtn();
+      const st = STATIONS.find(s => s.id === session.stationId);
+      if (st && st.type !== 'quiz') renderCanvasArena(false);
+      else renderArena(false);
+    }
+    function changeArenaLevel(lv) {
+      appData.level = Number(lv);
+      saveData();
+      startStation(session.stationId);
+    }
+
+    function startStation(stationId) {
+      const st = STATIONS.find(s => s.id === stationId);
+      if (!st) return;
+      session.stationId = stationId;
+      session.qIndex = 0;
+      session.answers = {};
+      session.memHidden = {};
+      session.mistakes = 0;
+      document.getElementById('arenaGameTitle').textContent = st.name;
+      document.getElementById('arenaLevelSelect').value = String(appData.level);
+      syncPromptBtn();
+
+      if (st.type === 'quiz') {
+        session.questions = generateQuizSession(stationId, appData.level);
+        showScreen('screenArena');
+        renderArena(true);
+      } else {
+        initCanvasStation(st);
+        showScreen('screenArena');
+        renderCanvasArena(true);
+      }
+    }
+
+    // --- A. RENDER QUIZ ARENA (1 SOAL PER LAYAR) ---
+    function renderArena(autoSpeak = false) {
+      const st = STATIONS.find(s => s.id === session.stationId);
+      if (!st || st.type !== 'quiz') return;
+      const q = session.questions[session.qIndex];
+      const total = session.questions.length;
+      const chosen = session.answers[session.qIndex];
+      const hasAns = chosen !== undefined;
+      const isRight = hasAns && chosen === q.answer;
+      const isWrong = hasAns && chosen !== q.answer;
+      const isMemHidden = q.kind === 'memory' && session.memHidden[session.qIndex] === true;
+      const isMemLocked = q.kind === 'memory' && !isMemHidden;
+
+      document.getElementById('arenaProgressDots').innerHTML = session.questions.map((item, idx) => {
+        const done = session.answers[idx] === item.answer;
+        const cur = idx === session.qIndex;
+        return `<button onclick="session.qIndex=${idx}; renderArena(true);" class="w-9 h-9 rounded-full font-black text-xs flex items-center justify-center border-2 transition
+          ${done ? 'bg-amber-50 border-amber-400' : cur ? 'bg-[#e6f4ef] border-[#246b59] text-[#246b59] scale-110' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+          ${done ? renderSVG('starFilled', 20) : idx + 1}</button>`;
+      }).join('');
+
+      let displayHTML = '';
+      if (q.kind === 'shadow') {
+        displayHTML = `<div class="w-full py-6 px-4 rounded-2xl bg-[#f6faf7] border-2 border-emerald-100 flex items-center justify-center">${renderSVG(q.display[0], 112, 'svg-silhouette')}</div>`;
+      } else if (q.kind === 'size') {
+        displayHTML = '';
+      } else if (q.kind === 'text') {
+        displayHTML = `<div class="w-full py-6 px-4 rounded-2xl bg-[#f6faf7] border-2 border-emerald-100 flex flex-wrap items-center justify-center gap-4 text-5xl sm:text-6xl font-black text-[#194f41]">${q.display.map(x => `<span>${x}</span>`).join('')}</div>`;
+      } else if (q.kind === 'memory') {
+        displayHTML = `
+          <div class="w-full py-6 px-4 rounded-2xl bg-[#f6faf7] border-2 border-emerald-100 flex flex-wrap items-center justify-center gap-4 min-h-[120px]">
+            ${isMemHidden ? '<span class="text-lg font-black text-slate-500">🙈 Gambar ditutup! Ayo pilih jawabanmu!</span>' : q.display.map(id => renderSVG(id, 84)).join('')}
+          </div>
+          <button onclick="toggleMemoryHide()" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-sm">
+            ${isMemHidden ? '👀 Lihat Lagi' : '🙈 Sudah Ingat — Tutup Gambar'}
+          </button>`;
+      } else {
+        const sz = q.display.length > 8 ? 54 : q.display.length > 4 ? 68 : 88;
+        displayHTML = `<div class="w-full py-5 px-4 rounded-2xl bg-[#f6faf7] border-2 border-emerald-100 flex flex-wrap items-center justify-center gap-3">${q.display.map(id => renderSVG(id, sz)).join('')}</div>`;
+      }
+
+      const optionsHTML = q.options.map(opt => {
+        const picked = chosen === opt;
+        let cls = 'bg-white border-slate-200 hover:border-[#246b59] hover:bg-[#e6f4ef]/40';
+        if (picked && isRight) cls = 'bg-emerald-50 border-emerald-500 ring-4 ring-emerald-200/70 scale-105';
+        else if (picked && isWrong) cls = 'bg-amber-50 border-amber-400 ring-4 ring-amber-200/60';
+
+        let content = '';
+        if (q.kind === 'size') content = renderSVG(q.sizeItem, Number(opt));
+        else if (q.kind === 'count' || q.kind === 'text' || q.kind === 'initial') content = `<span class="text-4xl sm:text-5xl font-black text-[#246b59]">${opt}</span>`;
+        else content = renderSVG(opt, 78);
+
+        return `<button ${isMemLocked ? 'disabled' : ''} onclick="chooseQuizAnswer('${opt}')"
+          class="min-w-[100px] sm:min-w-[120px] min-h-[100px] sm:min-h-[116px] p-3.5 rounded-3xl border-[3px] transition-all active:scale-95 flex items-center justify-center shadow-sm disabled:opacity-40 ${cls}">
+          ${content}</button>`;
+      }).join('');
+
+      const promptArea = appData.promptMode === 'visual'
+        ? `<span class="px-4 py-2 rounded-full bg-[#e6f4ef] text-[#246b59] font-black text-base border border-emerald-200">${q.cue}</span>`
+        : `<p class="text-base sm:text-lg font-black text-slate-800">${q.prompt}</p>`;
+
+      const feedbackHTML = isRight
+        ? `<div class="w-full max-w-lg px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-black text-base animate-pop">${CHEER_OK[session.qIndex % CHEER_OK.length]}</div>`
+        : isWrong
+        ? `<div class="w-full max-w-lg px-5 py-3 rounded-2xl bg-amber-100 text-amber-900 font-extrabold text-sm sm:text-base animate-pop">${CHEER_TRY[session.qIndex % CHEER_TRY.length]}</div>`
+        : '';
+
+      const isLast = session.qIndex === total - 1;
+      const nextBtn = isRight
+        ? (isLast
+            ? `<button onclick="finishStationSession()" class="px-8 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-lg shadow-lg animate-pop">🎉 Selesai &amp; Ambil Bintang!</button>`
+            : `<button onclick="session.qIndex++; renderArena(true);" class="px-8 py-3.5 rounded-2xl bg-[#246b59] hover:bg-[#194f41] text-white font-black text-lg shadow-lg animate-pop">Lanjut Soal Berikutnya ➡️</button>`)
+        : '';
+
+      document.getElementById('arenaHost').innerHTML = `
+        <div class="bg-white rounded-[2rem] p-5 sm:p-8 border-[3px] shadow-md flex flex-col items-center text-center gap-5 transition-colors
+          ${isRight ? 'border-emerald-400 bg-emerald-50/20' : isWrong ? 'border-amber-300 bg-amber-50/20' : 'border-emerald-100'}">
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            ${promptArea}
+            <button id="speakSoalBtn" onclick="speakCurrentQ()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white hover:bg-[#e6f4ef] border-2 border-[#246b59] text-[#246b59] font-black text-sm shadow-sm">
+              ${renderSVG('speaker', 18)} <span>Dengar Soal</span>
+            </button>
+          </div>
+          ${displayHTML}
+          <div class="flex flex-wrap items-center justify-center gap-3.5 pt-1">${optionsHTML}</div>
+          ${feedbackHTML}
+          ${nextBtn}
+        </div>`;
+
+      if (autoSpeak && userInteracted) setTimeout(speakCurrentQ, 180);
+    }
+
+    function speakCurrentQ() {
+      const q = session.questions[session.qIndex];
+      if (q) speak(q.spoken, document.getElementById('speakSoalBtn'));
+    }
+    function toggleMemoryHide() {
+      session.memHidden[session.qIndex] = !session.memHidden[session.qIndex];
+      delete session.answers[session.qIndex];
+      renderArena(false);
+    }
+    function chooseQuizAnswer(val) {
+      const q = session.questions[session.qIndex];
+      if (session.answers[session.qIndex] === q.answer) return;
+      session.answers[session.qIndex] = val;
+      if (val === q.answer) {
+        playSound('ding'); launchConfetti(16); renderArena(false);
+        speak(CHEER_OK[session.qIndex % CHEER_OK.length].replace(/[^\w\s!,]/g, ''));
+      } else {
+        session.mistakes++; playSound('try'); renderArena(false);
+        speak(CHEER_TRY[session.qIndex % CHEER_TRY.length].replace(/[^\w\s!,]/g, ''));
+      }
+    }
+
+    // --- B. KANVAS HURUF, ANGKA, GARIS/LAZY 8 & LABIRIN DFS (4x4 s.d. 11x11) ---
+    function initCanvasStation(st) {
+      canvasState.strokes = [];
+      canvasState.activeStroke = null;
+      canvasState.itemIndex = 0;
+      canvasState.traceDone = {};
+      canvasState.traceMsg = '';
+      canvasState.traceAutoLock = false;
+      const lv = appData.level;
+
+      if (st.type === 'canvas_letter') {
+        canvasState.items = lv <= 3 ? ['I','L','T','H','E','F']
+                          : lv <= 6 ? ['A','V','O','C','S','B','D']
+                          : lv <= 8 ? ['a','b','c','d','e','m','n','o','s']
+                          : ['A','a','B','b','G','g','K','k','R','r','Z','z'];
+      } else if (st.type === 'canvas_number') {
+        canvasState.items = lv <= 3 ? ['1','2','3','4'] : lv <= 6 ? ['5','6','7','8','9'] : ['0','1','2','3','4','5','6','7','8','9'];
+      } else if (st.type === 'canvas_lines') {
+        canvasState.items = ['Garis Lurus', 'Garis Lengkung', 'Garis Zigzag', 'Garis Gelombang', 'Lazy 8 (2 Tangan)'];
+      } else if (st.type === 'canvas_maze') {
+        const size = lv <= 2 ? 4 : lv <= 4 ? 5 : lv <= 6 ? 6 : lv <= 8 ? 8 : lv === 9 ? 10 : 11;
+        canvasState.maze = generateMazeDFS(size);
+        canvasState.mazePath = [{ r: 0, c: 0 }];
+        canvasState.mazeHint = [];
+        canvasState.mazeWallHit = null;
+        canvasState.mazeMsg = '';
+        canvasState.mazeGoalPulse = false;
+        canvasState.mazeDragging = false;
+        canvasState.mazeWon = false;
+        canvasState.items = [`Labirin ${size}×${size}`];
+      }
+      if (st.type !== 'canvas_maze') buildTraceGuide(st);
+    }
+
+    // Titik pandu presisi + ramah anak (radius 30px agar 1 garis rapi di tengah huruf/angka langsung menutup seluruh ketebalan font)
+    function buildTraceGuide(st) {
+      const W = 760, H = 440;
+      const pts = [];
+      canvasState.traceCovered = new Set();
+      canvasState.traceProgress = 0;
+      canvasState.tracePrecision = 1;
+      canvasState.traceMsg = '';
+      canvasState.traceAutoLock = false;
+      canvasState.traceZones = [];
+
+      if (st.type === 'canvas_letter' || st.type === 'canvas_number') {
+        const ch = canvasState.items[canvasState.itemIndex] || 'A';
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const octx = off.getContext('2d');
+        octx.font = '900 280px Nunito, sans-serif';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillStyle = '#000';
+        octx.fillText(ch, W / 2, H / 2 + 12);
+        const img = octx.getImageData(0, 0, W, H).data;
+        const step = 18;
+        let minX = W, maxX = 0, minY = H, maxY = 0;
+        for (let y = 40; y < H - 40; y += step) {
+          for (let x = 120; x < W - 120; x += step) {
+            if (img[(y * W + x) * 4 + 3] > 120) {
+              pts.push([x, y]);
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        const spanX = Math.max(1, maxX - minX + 1);
+        const spanY = Math.max(1, maxY - minY + 1);
+        const zonesMap = {};
+        pts.forEach((pt, idx) => {
+          const zx = Math.min(2, Math.floor(((pt[0] - minX) / spanX) * 3));
+          const zy = Math.min(2, Math.floor(((pt[1] - minY) / spanY) * 3));
+          const key = `${zy}-${zx}`;
+          if (!zonesMap[key]) zonesMap[key] = [];
+          zonesMap[key].push(idx);
+        });
+        canvasState.traceZones = Object.values(zonesMap).filter(z => z.length >= 2);
+      } else if (st.type === 'canvas_lines') {
+        const idx = canvasState.itemIndex;
+        if (idx === 0) {
+          for (let k = 0; k <= 36; k++) pts.push([90 + (k / 36) * (W - 180), H / 2]);
+        } else if (idx === 1) {
+          for (let k = 0; k <= 44; k++) {
+            const t = k / 44;
+            pts.push([90 + t * (W - 180), H / 2 - Math.abs(Math.sin(t * Math.PI * 3)) * 120 + 50]);
+          }
+        } else if (idx === 2) {
+          for (let seg = 0; seg < 8; seg++) {
+            const x1 = 90 + (seg / 8) * (W - 180), x2 = 90 + ((seg + 1) / 8) * (W - 180);
+            const y1 = H / 2 + (seg % 2 === 0 ? 85 : -85), y2 = H / 2 + ((seg + 1) % 2 === 0 ? 85 : -85);
+            for (let s = 0; s < 5; s++) {
+              const f = s / 5;
+              pts.push([x1 + (x2 - x1) * f, y1 + (y2 - y1) * f]);
+            }
+          }
+          pts.push([W - 90, H / 2 + 85]);
+        } else if (idx === 3) {
+          for (let k = 0; k <= 48; k++) {
+            const t = k / 48;
+            pts.push([90 + t * (W - 180), H / 2 + Math.sin(t * Math.PI * 4) * 90]);
+          }
+        } else {
+          for (let k = 0; k < 56; k++) {
+            const t = (k / 56) * Math.PI * 2;
+            pts.push([W / 2 + 270 * Math.sin(t), H / 2 + 125 * Math.sin(2 * t)]);
+          }
+        }
+        const segCount = 5;
+        const zones = Array.from({ length: segCount }, () => []);
+        pts.forEach((_, idxPt) => {
+          const sIdx = Math.min(segCount - 1, Math.floor((idxPt / pts.length) * segCount));
+          zones[sIdx].push(idxPt);
+        });
+        canvasState.traceZones = zones.filter(z => z.length > 0);
+      }
+      canvasState.tracePts = pts;
+    }
+
+    function updateTraceProgressUI() {
+      const bar = document.getElementById('traceBarFill');
+      const pct = document.getElementById('tracePctText');
+      const msgEl = document.getElementById('traceFeedback');
+      const pVal = Math.min(100, Math.round(canvasState.traceProgress * 100));
+      if (bar) bar.style.width = pVal + '%';
+      if (pct) pct.textContent = pVal + '%';
+      if (msgEl) {
+        if (!canvasState.traceMsg) {
+          msgEl.className = 'hidden';
+          msgEl.textContent = '';
+        } else {
+          const isOk = canvasState.traceMsg.startsWith('✨') || canvasState.traceMsg.startsWith('🎉');
+          msgEl.className = `px-4 py-2 rounded-2xl text-sm font-extrabold text-center animate-pop ${isOk ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`;
+          msgEl.textContent = canvasState.traceMsg;
+        }
+      }
+    }
+
+    function evaluateTracing(isManualCheck = false) {
+      const st = STATIONS.find(s => s.id === session.stationId);
+      if (!st || st.type === 'canvas_maze' || !canvasState.tracePts.length) return;
+      if (canvasState.traceAutoLock && !isManualCheck) return;
+
+      const allStrokes = canvasState.activeStroke
+        ? [...canvasState.strokes, canvasState.activeStroke]
+        : canvasState.strokes;
+      const userPts = [];
+      allStrokes.forEach(s => {
+        if (!s.pts || !s.pts.length) return;
+        for (let i = 0; i < s.pts.length; i++) {
+          userPts.push(s.pts[i]);
+          if (i > 0) {
+            const p0 = s.pts[i - 1], p1 = s.pts[i];
+            const dist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+            const steps = Math.floor(dist / 8);
+            for (let k = 1; k < steps; k++) {
+              const t = k / steps;
+              userPts.push([p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t]);
+            }
+          }
+        }
+      });
+
+      if (!userPts.length) {
+        canvasState.traceCovered = new Set();
+        canvasState.traceProgress = 0;
+        canvasState.tracePrecision = 1;
+        canvasState.traceMsg = isManualCheck ? 'Ayo mulai tebalkan garis putus-putusnya dulu ya!' : '';
+        if (isManualCheck) { playSound('try'); speak(canvasState.traceMsg); }
+        updateTraceProgressUI();
+        return;
+      }
+
+      // Radius 30px untuk huruf/angka agar 1 garis rapi di tengah langsung menutup seluruh ketebalan huruf
+      const coverRadius = st.type === 'canvas_lines' ? 30 : 30;
+      const corridorRadius = st.type === 'canvas_lines' ? 44 : 46;
+      const coverR2 = coverRadius * coverRadius;
+      const corrR2 = corridorRadius * corridorRadius;
+
+      const covered = new Set();
+      canvasState.tracePts.forEach((tp, idx) => {
+        for (let i = 0; i < userPts.length; i++) {
+          const dx = userPts[i][0] - tp[0], dy = userPts[i][1] - tp[1];
+          if (dx * dx + dy * dy <= coverR2) { covered.add(idx); break; }
+        }
+      });
+
+      let onTrack = 0;
+      userPts.forEach(up => {
+        for (let i = 0; i < canvasState.tracePts.length; i++) {
+          const dx = up[0] - canvasState.tracePts[i][0], dy = up[1] - canvasState.tracePts[i][1];
+          if (dx * dx + dy * dy <= corrR2) { onTrack++; break; }
+        }
+      });
+
+      const coverage = covered.size / canvasState.tracePts.length;
+      const precision = onTrack / userPts.length;
+      canvasState.traceCovered = covered;
+      canvasState.tracePrecision = precision;
+
+      const zones = canvasState.traceZones || [];
+      const minZoneCov = st.type === 'canvas_lines' ? 0.60 : 0.55;
+      let zonesDone = 0;
+      let allZonesCovered = true;
+      zones.forEach(z => {
+        const hit = z.filter(idx => covered.has(idx)).length;
+        if (hit / z.length >= minZoneCov) zonesDone++;
+        else allZonesCovered = false;
+      });
+
+      let reachedEnd = true;
+      if (st.type === 'canvas_lines' && canvasState.itemIndex < 4) {
+        const endPt = canvasState.tracePts[canvasState.tracePts.length - 1];
+        reachedEnd = userPts.some(up => {
+          const dx = up[0] - endPt[0], dy = up[1] - endPt[1];
+          return dx * dx + dy * dy <= 42 * 42;
+        });
+      }
+
+      const neededCov = st.type === 'canvas_lines' ? 0.80 : 0.78;
+      const minPrecision = 0.56;
+      const zoneRatio = zones.length ? zonesDone / zones.length : 1;
+      const isComplete = coverage >= neededCov && allZonesCovered && precision >= minPrecision && reachedEnd;
+
+      // Jangan pernah tampilkan 100% jika belum benar-benar lulus semua syarat
+      const rawProgress = (coverage / neededCov) * 0.65 + zoneRatio * 0.35;
+      canvasState.traceProgress = isComplete ? 1 : Math.min(0.95, rawProgress);
+
+      if (precision < minPrecision && userPts.length >= 12) {
+        canvasState.traceMsg = 'Ups, coretannya keluar jalur! Ayo tekan Ulangi dan ikuti garis putus-putusnya ya!';
+        if (isManualCheck) {
+          session.mistakes++;
+          playSound('try');
+          speak('Coretannya masih keluar jalur. Ayo tekan ulangi dan ikuti garis putus-putusnya ya!');
+        }
+        updateTraceProgressUI();
+        return;
+      }
+
+      if (isComplete) {
+        canvasState.traceProgress = 1;
+        canvasState.traceAutoLock = true;
+        canvasState.traceDone[canvasState.itemIndex] = true;
+        canvasState.activeStroke = null;
+        const curItem = canvasState.items[canvasState.itemIndex];
+        const isLast = canvasState.itemIndex === canvasState.items.length - 1;
+        canvasState.traceMsg = `✨ Hebat! ${curItem} berhasil ditebalkan dengan rapi!`;
+        updateTraceProgressUI();
+        playSound('ding');
+        launchConfetti(26);
+        speak(`Hebat! ${curItem} rapi sekali!`);
+
+        setTimeout(() => {
+          if (!document.getElementById('screenArena').classList.contains('active')) return;
+          if (isLast) {
+            finishStationSession();
+          } else {
+            canvasState.itemIndex++;
+            canvasState.strokes = [];
+            buildTraceGuide(st);
+            renderCanvasArena(true);
+          }
+        }, 1250);
+        return;
+      }
+
+      if (isManualCheck) {
+        session.mistakes++;
+        playSound('try');
+        if (st.type === 'canvas_lines' && !reachedEnd) {
+          canvasState.traceMsg = 'Hampir sampai! Ayo lanjutkan garisnya sampai ke bintang di ujung kanan ya!';
+        } else if (!allZonesCovered) {
+          canvasState.traceMsg = 'Masih ada bagian bertitik kuning yang belum ditebalkan! Ayo lengkapi ya!';
+        } else {
+          canvasState.traceMsg = `Baru ${Math.round(canvasState.traceProgress * 100)}% selesai. Ayo lengkapi garisnya ya!`;
+        }
+        speak(canvasState.traceMsg);
+      } else {
+        canvasState.traceMsg = '';
+      }
+      updateTraceProgressUI();
+    }
+
+    function speakCanvasCurrent() {
+      if (canvasState.traceSpoken) speak(canvasState.traceSpoken, document.getElementById('speakCanvasBtn'));
+    }
+
+    function updateMazeFeedbackUI() {
+      const el = document.getElementById('mazeFeedback');
+      if (!el) return;
+      if (!canvasState.mazeMsg) {
+        el.className = 'hidden';
+        el.textContent = '';
+      } else {
+        const isWin = canvasState.mazeWon;
+        el.className = `px-4 py-2.5 rounded-2xl text-sm font-extrabold text-center animate-pop ${isWin ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}`;
+        el.textContent = canvasState.mazeMsg;
+      }
+    }
+
+    function getMazeMetrics(W, H, n) {
+      const cell = Math.min((W - 44) / n, (H - 34) / n);
+      const ox = (W - cell * n) / 2;
+      const oy = (H - cell * n) / 2;
+      return { cell, ox, oy };
+    }
+
+    function tryMoveMaze(nr, nc) {
+      if (!canvasState.maze || canvasState.mazeWon) return false;
+      const { n, walls } = canvasState.maze;
+      if (nr < 0 || nr >= n || nc < 0 || nc >= n) return false;
+      const path = canvasState.mazePath;
+      const cur = path[path.length - 1];
+      const dr = nr - cur.r, dc = nc - cur.c;
+      if (Math.abs(dr) + Math.abs(dc) !== 1) return false;
+
+      if (path.length >= 2 && path[path.length - 2].r === nr && path[path.length - 2].c === nc) {
+        path.pop();
+        canvasState.mazeHint = [];
+        canvasState.mazeMsg = '';
+        updateMazeFeedbackUI();
+        drawCanvasNow();
+        return true;
+      }
+
+      const dirIdx = dr === -1 ? 0 : dc === 1 ? 1 : dr === 1 ? 2 : 3;
+      if (walls[cur.r][cur.c][dirIdx] === 1) {
+        session.mistakes++;
+        canvasState.mazeWallHit = { r: cur.r, c: cur.c, dir: dirIdx };
+        canvasState.mazeMsg = 'Ups, ada dinding! Ayo cari belokan jalan yang terbuka ya!';
+        playSound('bump');
+        updateMazeFeedbackUI();
+        drawCanvasNow();
+        clearTimeout(canvasState._hitTimer);
+        canvasState._hitTimer = setTimeout(() => {
+          canvasState.mazeWallHit = null;
+          drawCanvasNow();
+        }, 480);
+        return false;
+      }
+
+      const existIdx = path.findIndex(pt => pt.r === nr && pt.c === nc);
+      if (existIdx >= 0) canvasState.mazePath = path.slice(0, existIdx + 1);
+      else path.push({ r: nr, c: nc });
+
+      canvasState.mazeHint = [];
+      canvasState.mazeGoalPulse = false;
+
+      if (nr === n - 1 && nc === n - 1) {
+        canvasState.mazeWon = true;
+        canvasState.mazeMsg = '🎉 Hore! Kamu berhasil sampai ke tujuan!';
+        updateMazeFeedbackUI();
+        drawCanvasNow();
+        setTimeout(() => finishStationSession(), 380);
+        return true;
+      }
+
+      const openCount = walls[nr][nc].filter(w => w === 0).length;
+      if (openCount <= 1) {
+        canvasState.mazeMsg = 'Wah, jalan buntu! Ayo mundur pelan-pelan dan cari jalur lain ya!';
+        playSound('try');
+      } else {
+        canvasState.mazeMsg = '';
+      }
+      updateMazeFeedbackUI();
+      drawCanvasNow();
+      return true;
+    }
+
+    function moveMazeByDelta(dr, dc) {
+      if (!canvasState.mazePath.length) return;
+      const cur = canvasState.mazePath[canvasState.mazePath.length - 1];
+      tryMoveMaze(cur.r + dr, cur.c + dc);
+    }
+
+    function mazeUndoStep() {
+      if (canvasState.mazeWon || canvasState.mazePath.length <= 1) return;
+      canvasState.mazePath.pop();
+      canvasState.mazeHint = [];
+      canvasState.mazeMsg = '';
+      updateMazeFeedbackUI();
+      drawCanvasNow();
+    }
+
+    function showMazeHintBFS() {
+      if (!canvasState.maze || canvasState.mazeWon) return;
+      const { n, walls } = canvasState.maze;
+      const start = canvasState.mazePath[canvasState.mazePath.length - 1];
+      const queue = [[start]];
+      const visited = new Set([`${start.r},${start.c}`]);
+      const dirs = [[-1,0,0],[0,1,1],[1,0,2],[0,-1,3]];
+      let found = null;
+      while (queue.length) {
+        const p = queue.shift();
+        const cur = p[p.length - 1];
+        if (cur.r === n - 1 && cur.c === n - 1) { found = p; break; }
+        for (const [dr, dc, dIdx] of dirs) {
+          if (walls[cur.r][cur.c][dIdx] === 0) {
+            const nr = cur.r + dr, nc = cur.c + dc;
+            const key = `${nr},${nc}`;
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n && !visited.has(key)) {
+              visited.add(key);
+              queue.push([...p, { r: nr, c: nc }]);
+            }
+          }
+        }
+      }
+      if (found && found.length > 1) {
+        canvasState.mazeHint = found.slice(1, 3);
+        canvasState.mazeMsg = '💡 Ikuti 2 titik berkilau sebagai petunjuk jalan ya!';
+        playSound('ding');
+        updateMazeFeedbackUI();
+        drawCanvasNow();
+      }
+    }
+
+    function checkMazePathStrict() {
+      if (!canvasState.maze) return;
+      const { n } = canvasState.maze;
+      const last = canvasState.mazePath[canvasState.mazePath.length - 1];
+      if (last && last.r === n - 1 && last.c === n - 1) {
+        if (!canvasState.mazeWon) {
+          canvasState.mazeWon = true;
+          finishStationSession();
+        }
+        return;
+      }
+      canvasState.mazeGoalPulse = true;
+      canvasState.mazeMsg = 'Belum sampai tujuan! Ayo teruskan perjalanan sampai ke bintang di pojok kanan bawah ya!';
+      playSound('try');
+      speak('Belum sampai tujuan! Ayo teruskan perjalanan sampai ke bintang di pojok kanan bawah ya!');
+      updateMazeFeedbackUI();
+      drawCanvasNow();
+      clearTimeout(canvasState._pulseTimer);
+      canvasState._pulseTimer = setTimeout(() => {
+        canvasState.mazeGoalPulse = false;
+        drawCanvasNow();
+      }, 1400);
+    }
+
+    function renderCanvasArena(autoSpeak = false) {
+      const st = STATIONS.find(s => s.id === session.stationId);
+      const curItem = canvasState.items[canvasState.itemIndex];
+      const isMaze = st.type === 'canvas_maze';
+
+      document.getElementById('arenaProgressDots').innerHTML = canvasState.items.map((it, idx) => {
+        const done = !isMaze && canvasState.traceDone[idx];
+        return `
+        <button onclick="canvasState.itemIndex=${idx}; canvasState.strokes=[]; ${!isMaze ? "buildTraceGuide(STATIONS.find(s=>s.id===session.stationId));" : ""} renderCanvasArena(true);"
+          class="px-2.5 h-8 rounded-full font-black text-xs border-2 transition inline-flex items-center gap-1
+          ${done ? 'bg-amber-50 border-amber-400 text-amber-800' : idx === canvasState.itemIndex ? 'bg-[#246b59] border-[#246b59] text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+          ${done ? '⭐ ' : ''}${it.length <= 2 ? it : idx + 1}
+        </button>`;
+      }).join('');
+
+      const spokenText = st.type === 'canvas_letter' ? `Ayo tebalkan huruf ${curItem} mengikuti garis putus-putus!`
+                       : st.type === 'canvas_number' ? `Ayo tebalkan angka ${curItem}! Lihat ada ${curItem} apel di sampingnya.`
+                       : st.type === 'canvas_lines'  ? `Ayo tebalkan pola ${curItem} dari titik merah sampai ujung bintang!`
+                       : `Ayo bantu kelinci berjalan melewati lorong terbuka menuju bintang di pojok kanan bawah! Hati-hati jangan menabrak dinding ya!`;
+      canvasState.traceSpoken = spokenText;
+
+      const rightCountPanel = (st.type === 'canvas_number' && Number(curItem) > 0)
+        ? `<div class="bg-[#f6faf7] border-2 border-emerald-100 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 min-w-[160px]">
+             <div class="text-xs font-black text-[#246b59] uppercase">Jumlah: ${curItem} Apel</div>
+             <div class="flex flex-wrap items-center justify-center gap-1.5 max-w-[190px]">
+               ${Array(Number(curItem)).fill(0).map(() => renderSVG('apple', 44)).join('')}
+             </div>
+           </div>`
+        : '';
+
+      const toolbarRight = isMaze
+        ? `<button onclick="mazeUndoStep()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↩ Mundur</button>
+           <button onclick="showMazeHintBFS()" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-xs font-extrabold text-sky-900">💡 Petunjuk</button>
+           <button onclick="canvasState.mazePath=[{r:0,c:0}]; canvasState.mazeHint=[]; canvasState.mazeMsg=''; canvasState.mazeWon=false; updateMazeFeedbackUI(); drawCanvasNow();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↺ Ulangi</button>
+           <button onclick="initCanvasStation(STATIONS.find(s=>s.id==='maze')); renderCanvasArena(false);" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-xs font-extrabold text-amber-900">⟳ Acak Labirin</button>`
+        : `${['#246b59','#2563eb','#ef4444','#f59e0b'].map(c => `
+             <button onclick="canvasState.color='${c}'; renderCanvasArena(false);" class="w-7 h-7 rounded-full border-2 ${canvasState.color===c?'border-slate-900 scale-110':'border-white shadow'}" style="background:${c}"></button>`).join('')}
+           <button onclick="undoCanvas()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↩ Undo</button>
+           <button onclick="canvasState.strokes=[]; canvasState.traceMsg=''; canvasState.traceAutoLock=false; evaluateTracing(false); drawCanvasNow();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-700">↺ Ulangi</button>`;
+
+      const traceProgressHTML = !isMaze
+        ? `<div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2">
+             <span class="text-xs font-extrabold text-slate-600 shrink-0">Progres Pola:</span>
+             <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+               <div id="traceBarFill" class="h-full bg-emerald-500 rounded-full transition-all duration-150" style="width:${Math.round(canvasState.traceProgress*100)}%"></div>
+             </div>
+             <span id="tracePctText" class="text-xs font-black text-[#246b59] w-9 text-right">${Math.round(canvasState.traceProgress*100)}%</span>
+           </div>
+           <div id="traceFeedback" class="hidden"></div>`
+        : '<div id="mazeFeedback" class="hidden"></div>';
+
+      const bottomRow = isMaze
+        ? `<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+             <div class="flex items-center gap-1.5">
+               <button onclick="moveMazeByDelta(0,-1)" class="w-11 h-11 rounded-xl bg-[#e6f4ef] hover:bg-emerald-100 text-[#246b59] font-black text-lg" aria-label="Kiri">⬅️</button>
+               <button onclick="moveMazeByDelta(-1,0)" class="w-11 h-11 rounded-xl bg-[#e6f4ef] hover:bg-emerald-100 text-[#246b59] font-black text-lg" aria-label="Atas">⬆️</button>
+               <button onclick="moveMazeByDelta(1,0)"  class="w-11 h-11 rounded-xl bg-[#e6f4ef] hover:bg-emerald-100 text-[#246b59] font-black text-lg" aria-label="Bawah">⬇️</button>
+               <button onclick="moveMazeByDelta(0,1)"  class="w-11 h-11 rounded-xl bg-[#e6f4ef] hover:bg-emerald-100 text-[#246b59] font-black text-lg" aria-label="Kanan">➡️</button>
+             </div>
+             <button onclick="checkMazePathStrict()" class="px-6 py-2.5 rounded-xl bg-[#246b59] hover:bg-[#194f41] text-white font-black text-sm shadow">✓ Cek Jalur</button>
+           </div>`
+        : `<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+             <button onclick="if(canvasState.itemIndex>0){canvasState.itemIndex--;canvasState.strokes=[];buildTraceGuide(STATIONS.find(s=>s.id===session.stationId));renderCanvasArena(true);}"
+               class="px-4 py-2.5 rounded-xl bg-slate-100 font-extrabold text-sm text-slate-700 disabled:opacity-40" ${canvasState.itemIndex===0?'disabled':''}>‹ Sebelumnya</button>
+             <div class="flex items-center gap-2">
+               <span class="text-xs font-bold text-slate-400 hidden sm:inline">Otomatis selesai saat pola penuh!</span>
+               <button onclick="evaluateTracing(true)" class="px-5 py-2.5 rounded-xl bg-[#246b59] hover:bg-[#194f41] text-white font-black text-sm shadow">✓ Cek Pola</button>
+             </div>
+           </div>`;
+
+      document.getElementById('arenaHost').innerHTML = `
+        <div class="bg-white rounded-[2rem] p-4 sm:p-6 border-[3px] border-emerald-100 shadow-md space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-3.5 py-1.5 rounded-full bg-[#e6f4ef] text-[#246b59] font-black text-sm">${curItem}</span>
+              <button id="speakCanvasBtn" onclick="speakCanvasCurrent()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#246b59] text-[#246b59] font-black text-xs">
+                ${renderSVG('speaker', 16)} <span>Dengar</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">${toolbarRight}</div>
+          </div>
+
+          ${traceProgressHTML}
+
+          <div class="flex flex-col md:flex-row gap-4 items-stretch">
+            <div class="flex-1">
+              <canvas id="playCanvas" width="760" height="440" class="draw-board w-full border-2 border-emerald-200 shadow-inner"></canvas>
+            </div>
+            ${rightCountPanel}
+          </div>
+
+          ${bottomRow}
+        </div>`;
+
+      bindCanvasEvents();
+      if (isMaze) updateMazeFeedbackUI();
+      else updateTraceProgressUI();
+      drawCanvasNow();
+      if (autoSpeak && userInteracted) setTimeout(speakCanvasCurrent, 180);
+    }
+
+    function bindCanvasEvents() {
+      const cv = document.getElementById('playCanvas');
+      if (!cv) return;
+      const st = STATIONS.find(s => s.id === session.stationId);
+      const getPos = e => {
+        const r = cv.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return [(pt.clientX - r.left) * (cv.width / r.width), (pt.clientY - r.top) * (cv.height / r.height)];
+      };
+
+      if (st && st.type === 'canvas_maze') {
+        const cellFromXY = (x, y) => {
+          const { n } = canvasState.maze;
+          const { cell, ox, oy } = getMazeMetrics(cv.width, cv.height, n);
+          const c = Math.floor((x - ox) / cell);
+          const r = Math.floor((y - oy) / cell);
+          if (r < 0 || r >= n || c < 0 || c >= n) return null;
+          return { r, c };
+        };
+        cv.onpointerdown = e => {
+          cv.setPointerCapture(e.pointerId);
+          const [x, y] = getPos(e);
+          const hit = cellFromXY(x, y);
+          if (!hit) return;
+          canvasState.mazeDragging = true;
+          tryMoveMaze(hit.r, hit.c);
+        };
+        cv.onpointermove = e => {
+          if (!canvasState.mazeDragging) return;
+          const [x, y] = getPos(e);
+          const hit = cellFromXY(x, y);
+          if (!hit) return;
+          const cur = canvasState.mazePath[canvasState.mazePath.length - 1];
+          if (hit.r !== cur.r || hit.c !== cur.c) tryMoveMaze(hit.r, hit.c);
+        };
+        const stopDrag = () => { canvasState.mazeDragging = false; };
+        cv.onpointerup = stopDrag;
+        cv.onpointercancel = stopDrag;
+        return;
+      }
+
+      cv.onpointerdown = e => {
+        if (canvasState.traceAutoLock) return;
+        cv.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        canvasState.activeStroke = { color: canvasState.color, pts: [p] };
+        drawCanvasNow();
+      };
+      cv.onpointermove = e => {
+        if (!canvasState.activeStroke || canvasState.traceAutoLock) return;
+        canvasState.activeStroke.pts.push(getPos(e));
+        drawCanvasNow();
+        if (canvasState.activeStroke.pts.length % 4 === 0) evaluateTracing(false);
+      };
+      const endStroke = () => {
+        if (canvasState.activeStroke) {
+          canvasState.strokes.push(canvasState.activeStroke);
+          canvasState.activeStroke = null;
+          evaluateTracing(false);
+          drawCanvasNow();
+        }
+      };
+      cv.onpointerup = endStroke;
+      cv.onpointercancel = endStroke;
+    }
+
+    window.addEventListener('keydown', e => {
+      const arenaActive = document.getElementById('screenArena').classList.contains('active');
+      if (!arenaActive || session.stationId !== 'maze') return;
+      const map = { ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1] };
+      if (map[e.key]) {
+        e.preventDefault();
+        moveMazeByDelta(map[e.key][0], map[e.key][1]);
+      }
+    });
+
+    function undoCanvas() {
+      if (canvasState.strokes.length) {
+        canvasState.strokes.pop();
+        canvasState.traceAutoLock = false;
+        evaluateTracing(false);
+        drawCanvasNow();
+      }
+    }
+
+    function drawCanvasNow() {
+      const cv = document.getElementById('playCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height;
+      const st = STATIONS.find(s => s.id === session.stationId);
+      if (!st) return;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      if (st.type === 'canvas_letter' || st.type === 'canvas_number') {
+        const ch = canvasState.items[canvasState.itemIndex] || 'A';
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        [100, 220, 340].forEach(y => {
+          ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(W - 40, y); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+        ctx.font = '900 280px Nunito, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillText(ch, W / 2, H / 2 + 12);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 10]);
+        ctx.strokeText(ch, W / 2, H / 2 + 12);
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.55)';
+        canvasState.tracePts.forEach((pt, idx) => {
+          if (!canvasState.traceCovered.has(idx)) {
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      } else if (st.type === 'canvas_lines') {
+        const idx = canvasState.itemIndex;
+        ctx.save();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 6;
+        ctx.setLineDash([16, 12]);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        if (idx === 0) {
+          ctx.moveTo(90, H / 2); ctx.lineTo(W - 90, H / 2);
+        } else if (idx === 1) {
+          for (let x = 90; x <= W - 90; x += 6) {
+            const t = (x - 90) / (W - 180);
+            const y = H / 2 - Math.abs(Math.sin(t * Math.PI * 3)) * 120 + 50;
+            if (x === 90) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+        } else if (idx === 2) {
+          for (let k = 0; k <= 8; k++) {
+            const x = 90 + (k / 8) * (W - 180);
+            const y = H / 2 + (k % 2 === 0 ? 85 : -85);
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+        } else if (idx === 3) {
+          for (let x = 90; x <= W - 90; x += 6) {
+            const t = (x - 90) / (W - 180);
+            const y = H / 2 + Math.sin(t * Math.PI * 4) * 90;
+            if (x === 90) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+        } else {
+          for (let k = 0; k <= 140; k++) {
+            const t = (k / 140) * Math.PI * 2;
+            const x = W / 2 + 270 * Math.sin(t);
+            const y = H / 2 + 125 * Math.sin(2 * t);
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(idx === 4 ? W / 2 : 90, idx === 2 ? H / 2 + 85 : H / 2, 12, 0, Math.PI * 2);
+        ctx.fill();
+        if (idx < 4 && canvasState.tracePts.length) {
+          const endPt = canvasState.tracePts[canvasState.tracePts.length - 1];
+          ctx.font = '32px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('⭐', endPt[0] + 18, endPt[1]);
+        }
+        ctx.restore();
+      } else if (st.type === 'canvas_maze' && canvasState.maze) {
+        const { n, walls } = canvasState.maze;
+        const { cell, ox, oy } = getMazeMetrics(W, H, n);
+        ctx.fillStyle = '#f8fbf9'; ctx.fillRect(ox, oy, cell * n, cell * n);
+
+        if (canvasState.mazeHint && canvasState.mazeHint.length) {
+          canvasState.mazeHint.forEach(h => {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+            ctx.fillRect(ox + h.c * cell + 3, oy + h.r * cell + 3, cell - 6, cell - 6);
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(ox + (h.c + 0.5) * cell, oy + (h.r + 0.5) * cell, Math.max(5, cell * 0.14), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        const path = canvasState.mazePath;
+        if (path.length > 1) {
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = Math.max(6, cell * 0.28);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          path.forEach((pt, idx) => {
+            const px = ox + (pt.c + 0.5) * cell;
+            const py = oy + (pt.r + 0.5) * cell;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#244d46';
+        ctx.lineWidth = Math.max(2.5, cell / 13);
+        ctx.lineCap = 'round';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+          const x1 = ox + c * cell, y1 = oy + r * cell, x2 = x1 + cell, y2 = y1 + cell;
+          const [N, E, S, Ww] = walls[r][c];
+          ctx.beginPath();
+          if (N && !(r === 0 && c === 0)) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y1); }
+          if (E) { ctx.moveTo(x2, y1); ctx.lineTo(x2, y2); }
+          if (S && !(r === n - 1 && c === n - 1)) { ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); }
+          if (Ww) { ctx.moveTo(x1, y1); ctx.lineTo(x1, y2); }
+          ctx.stroke();
+        }
+
+        if (canvasState.mazeWallHit) {
+          const { r, c, dir } = canvasState.mazeWallHit;
+          const x1 = ox + c * cell, y1 = oy + r * cell, x2 = x1 + cell, y2 = y1 + cell;
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = Math.max(6, cell / 7);
+          ctx.beginPath();
+          if (dir === 0) { ctx.moveTo(x1, y1); ctx.lineTo(x2, y1); }
+          else if (dir === 1) { ctx.moveTo(x2, y1); ctx.lineTo(x2, y2); }
+          else if (dir === 2) { ctx.moveTo(x1, y2); ctx.lineTo(x2, y2); }
+          else { ctx.moveTo(x1, y1); ctx.lineTo(x1, y2); }
+          ctx.stroke();
+        }
+
+        const gx = ox + (n - 0.5) * cell, gy = oy + (n - 0.5) * cell;
+        if (canvasState.mazeGoalPulse) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.32)';
+          ctx.beginPath(); ctx.arc(gx, gy, cell * 0.48, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const cur = path[path.length - 1] || { r: 0, c: 0 };
+        ctx.font = `${Math.floor(cell * 0.58)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('⭐', gx, gy);
+        ctx.fillText('🐰', ox + (cur.c + 0.5) * cell, oy + (cur.r + 0.5) * cell);
+        return;
+      }
+
+      const allStrokes = canvasState.activeStroke
+        ? [...canvasState.strokes, canvasState.activeStroke]
+        : canvasState.strokes;
+      ctx.save();
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.setLineDash([]);
+      allStrokes.forEach(s => {
+        if (!s.pts.length) return;
+        ctx.strokeStyle = s.color;
+        ctx.beginPath();
+        s.pts.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+        });
+        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] + 0.1, s.pts[0][1] + 0.1);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. MODAL PERAYAAN SELESAI SESI & NAIK LEVEL
+    // =========================================================================
+    function finishStationSession() {
+      const p = getActiveProfile();
+      const st = STATIONS.find(s => s.id === session.stationId);
+      const earned = session.mistakes === 0 ? 3 : session.mistakes <= 2 ? 2 : 1;
+      if (!p.stars) p.stars = {};
+      p.stars[session.stationId] = Math.max(p.stars[session.stationId] || 0, earned);
+      saveData();
+
+      document.getElementById('celTrophyHost').innerHTML = renderSVG('trophy', 84);
+      document.getElementById('celStarsHost').innerHTML = [1, 2, 3]
+        .map(n => renderSVG(n <= earned ? 'starFilled' : 'starEmpty', 38)).join('');
+      document.getElementById('celTitle').textContent = `Wah, ${p.name} Hebat Sekali!`;
+      document.getElementById('celMsg').textContent =
+        `Kamu menyelesaikan "${st ? st.name : 'Permainan'}" Level ${appData.level} dan meraih ${earned} bintang!`;
+
+      const nextLvBtn = document.getElementById('celNextLevelBtn');
+      nextLvBtn.textContent = appData.level < 10
+        ? `Lanjut ke Level ${appData.level + 1} ›`
+        : `⟳ Main Lagi Level 10`;
+
+      const nextP = getNextProfile();
+      const nextTurnBtn = document.getElementById('celNextTurnBtn');
+      if (nextP) {
+        nextTurnBtn.classList.remove('hidden');
+        nextTurnBtn.textContent = `⇄ Giliran ${nextP.name}`;
+      } else {
+        nextTurnBtn.classList.add('hidden');
+      }
+
+      document.getElementById('celebrateModal').classList.remove('hidden');
+      playSound('fanfare');
+      launchConfetti(56);
+      speak(`Wah, ${p.name} hebat sekali! Kamu meraih ${earned} bintang!`);
+    }
+
+    function advanceToNextLevel() {
+      document.getElementById('celebrateModal').classList.add('hidden');
+      if (appData.level < 10) appData.level++;
+      saveData();
+      startStation(session.stationId);
+    }
+
+    function closeCelebrateAndRoute() {
+      document.getElementById('celebrateModal').classList.add('hidden');
+      exitArenaToRoute();
+    }
+
+    function switchTurnFromCelebrate() {
+      document.getElementById('celebrateModal').classList.add('hidden');
+      const nextP = getNextProfile();
+      if (!nextP) { exitArenaToRoute(); return; }
+      appData.activeProfileId = nextP.id;
+      appData.promptManual = false;
+      appData.promptMode = ['3','4','5'].includes(nextP.age) ? 'visual' : 'text';
+      saveData();
+      playSound('ding');
+      renderRouteScreen();
+      showScreen('screenRoute');
+      speak(`Sekarang giliran ${nextP.name} bermain!`);
+    }
+
+    // =========================================================================
+    // 10. PWA: SERVICE WORKER, INSTALL PROMPT & ONLINE/OFFLINE STATUS
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    function syncNetStatus() {
+      const el = document.getElementById('netStatusBadge');
+      if (!el) return;
+      el.textContent = navigator.onLine ? 'Online' : 'Offline';
+      el.className = navigator.onLine
+        ? 'hidden sm:inline-flex px-3 py-2 rounded-2xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'hidden sm:inline-flex px-3 py-2 rounded-2xl text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-200';
+    }
+    window.addEventListener('online', syncNetStatus);
+    window.addEventListener('offline', syncNetStatus);
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 11. BOOT
+    // =========================================================================
+    window.onload = () => {
+      loadData();
+      syncSoundButtons();
+      syncNetStatus();
+      renderProfileScreen();
+      try {
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch {}
+    };
+  </script>
 </body>
 </html>
