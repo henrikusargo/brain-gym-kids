@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrainFit Studio v4.1 — Peta Petualangan (6 Pulau, 30 Permainan, 10 Level)</title>
+  <title>BrainFit Studio v4.1.1 — Peta Petualangan (6 Pulau, 30 Permainan, 10 Level)</title>
   <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 6 pulau, 30 pos permainan, 10 level, dan multi-profil." />
   <meta name="theme-color" content="#246b59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -141,6 +141,10 @@
     .ex-feedback{padding:10px 16px;border:1px solid;border-radius:12px;font-weight:800;text-align:center}
     @media(max-width:480px){.ex-pair{gap:6px}.ex-object-grid{gap:3px;padding:5px}.ex-cell{padding:1px;border-width:1px;border-radius:5px}.ex-grid{gap:3px}.ex-choice{padding:6px 9px}.ex-palette{width:40px;height:40px}}
 
+      .voice-test{border:1px solid #b9d8cb;background:#f1faf6;color:#194f41;padding:7px 10px;border-radius:12px;font-size:12px;font-weight:800;white-space:nowrap}
+    .voice-status{max-width:850px;margin:8px auto;padding:10px 14px;background:#e8f6ee;color:#215c43;border:1px solid #b7e0c8;border-radius:12px;font:600 13px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+    .voice-status.voice-error{background:#fff6df;border-color:#f5cc7c;color:#7b4b0c}
+    .voice-status[hidden]{display:none!important}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -190,7 +194,7 @@
         <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border border-emerald-100 shadow-sm">
           <div class="w-9 h-9 rounded-xl bg-[#246b59] text-white flex items-center justify-center font-black text-xl">✳</div>
           <div>
-            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.1</div>
+            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.1.1</div>
             <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">6 Pulau • 10 Level • Kognitif</div>
           </div>
         </div>
@@ -198,9 +202,11 @@
           <button id="installPwaBtn" onclick="installPWA()" class="hidden px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-[#246b59] text-white hover:bg-[#194f41] shadow-sm">📲 Pasang</button>
           <span id="netStatusBadge" class="hidden sm:inline-flex px-3 py-2 rounded-2xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Online</span>
           <button id="soundBtn1" onclick="toggleSound()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-white/90 border border-slate-200 text-slate-700 hover:bg-white shadow-sm"></button>
+          <button type="button" onclick="testVoice()" class="voice-test" aria-label="Tes suara Bahasa Indonesia">Tes Suara</button>
         </div>
       </div>
 
+      <div data-voice-status role="status" aria-live="polite" class="voice-status" hidden></div>
       <div class="my-auto py-8 text-center space-y-6">
         <div class="space-y-1.5">
           <h1 class="text-3xl sm:text-4xl font-black text-[#194f41] tracking-tight">Halo! Siapa yang mau bermain?</h1>
@@ -251,9 +257,11 @@
             👥 Ganti Profil
           </button>
           <button id="soundBtn2" onclick="toggleSound()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"></button>
+          <button type="button" onclick="testVoice()" class="voice-test" aria-label="Tes suara Bahasa Indonesia">Tes Suara</button>
         </div>
       </div>
     </header>
+    <div data-voice-status role="status" aria-live="polite" class="voice-status" hidden></div>
 
     <div class="max-w-5xl w-full mx-auto px-4 pt-4 pb-12 flex-1 space-y-4">
       <!-- Selector 10 Level Kesulitan -->
@@ -316,9 +324,11 @@
             🖼️ Gambar &amp; Suara
           </button>
           <button id="soundBtn3" onclick="toggleSound()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-700"></button>
+          <button type="button" onclick="testVoice()" class="voice-test" aria-label="Tes suara Bahasa Indonesia">Tes Suara</button>
         </div>
       </div>
     </header>
+    <div data-voice-status role="status" aria-live="polite" class="voice-status" hidden></div>
 
     <main class="flex-1 flex flex-col justify-center max-w-4xl w-full mx-auto px-4 py-4">
       <div id="arenaHost" class="w-full"></div>
@@ -691,8 +701,9 @@
     let editingProfileId = null, modalAvatar = 'bunny', userInteracted = false;
     let islandSelectedThisVisit = false;
 
-    ['pointerdown','touchstart','keydown'].forEach(ev => {
-      window.addEventListener(ev, () => { userInteracted = true; unlockAudio(); }, { once:true, passive:true });
+    // For touch browsers, unlock or resume on completed trusted interactions as well.
+    ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => {
+      window.addEventListener(ev, () => { userInteracted = true; if(appData.soundOn) unlockAudio(); }, { capture:true, passive:true });
     });
 
     function loadData() {
@@ -764,32 +775,101 @@
       } catch {}
     }
 
-    let indoVoice = null;
+    // v4.1.1: mobile-safe narration, native voice detection and visible recovery.
+    let indoVoice = null, currentSpeech = null, voiceTimer = null, voiceToken = 0;
+    let voiceStatusText='', voiceStatusError=false, lastSpeechText='';
+    function voiceStatus(message='',error=false) {
+      voiceStatusText=message;voiceStatusError=error;
+      document.querySelectorAll('[data-voice-status]').forEach(el=>{
+        el.textContent=message;el.hidden=!message;
+        el.classList.toggle('voice-error',error);
+      });
+    }
     function loadVoices() {
       try {
-        if (!('speechSynthesis' in window)) return;
-        const vs = window.speechSynthesis.getVoices();
-        indoVoice = vs.find(v => /^id/i.test(v.lang)) || vs.find(v => /indones/i.test(v.name)) || null;
-      } catch {}
+        if (!('speechSynthesis' in window)) return [];
+        const vs=window.speechSynthesis.getVoices()||[];
+        const id=vs.filter(v=>/^id(?:[-_]|$)/i.test(v.lang)||/indones/i.test(v.name));
+        // Prefer a downloaded/offline Indonesian voice, if listed.
+        indoVoice=id.find(v=>v.localService)||id[0]||null;
+        return vs;
+      } catch { return []; }
     }
-    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
-    function stopSpeech() { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {} }
-    function speak(text, btnEl = null) {
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      if(window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged',loadVoices);
+      else window.speechSynthesis.onvoiceschanged=loadVoices;
+    }
+    function stopSpeech() {
+      voiceToken++;clearTimeout(voiceTimer);voiceTimer=null;
+      if(currentSpeech&&currentSpeech._brainfitBtn)currentSpeech._brainfitBtn.classList.remove('speaking-pulse');
+      currentSpeech=null;
+      try {const ss=window.speechSynthesis;if(ss&&(ss.speaking||ss.pending||ss.paused))ss.cancel();}catch{}
+    }
+    function voiceFailure(text,reason) {
+      const hint=reason==='not-allowed'?'Ketuk Tes Suara atau Dengar untuk mengaktifkan suara.':
+        reason==='language-unavailable'||reason==='voice-unavailable'?'Aktifkan atau unduh suara Bahasa Indonesia di pengaturan text-to-speech tablet.':
+        'Periksa volume media dan mesin text-to-speech tablet, lalu ketuk Tes Suara.';
+      voiceStatus('Suara belum berhasil. '+hint+' | Teks: '+text,true);
+    }
+    function cleanSpeech(text) {
+      return String(text).replace(/[+]/g,' tambah ').replace(/−/g,' kurang ').replace(/×/g,' kali ').replace(/÷/g,' bagi ').replace(/°/g,' derajat ')
+        .replace(/[\u{1F300}-\u{1FAFF}\uFE0F\u200D]/gu,'').trim();
+    }
+    function speak(text, btnEl = null, isTest=false) {
       if (!appData.soundOn || !text) return;
-      try {
-        if (!('speechSynthesis' in window)) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'id-ID';
-        if (indoVoice) u.voice = indoVoice;
-        u.rate = 0.93; u.pitch = 1.06;
-        if (btnEl) {
-          btnEl.classList.add('speaking-pulse');
-          u.onend = () => btnEl.classList.remove('speaking-pulse');
-          u.onerror = () => btnEl.classList.remove('speaking-pulse');
-        }
-        window.speechSynthesis.speak(u);
-      } catch {}
+      text=cleanSpeech(text);if(!text)return;
+      lastSpeechText=text;
+      stopSpeech();const token=voiceToken;
+      if(isTest)voiceStatus('Menguji suara Bahasa Indonesia…');
+      const ss=window.speechSynthesis;
+      if(!ss||typeof SpeechSynthesisUtterance==='undefined'){voiceFailure(text,'unsupported');return;}
+      let triedDefault=false;
+      const attempt=(useDefault=false)=>{
+        if(token!==voiceToken||!appData.soundOn)return;
+        try {
+          const vs=loadVoices();
+          const u=new SpeechSynthesisUtterance(text);
+          u.lang='id-ID';
+          if(!useDefault&&indoVoice)u.voice=indoVoice;
+          // An empty voice list is common while mobile voices initialize. Let the OS choose by locale.
+          if(useDefault){const v=vs.find(v=>/^ms(?:[-_]|$)/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang;}else{u.lang=vs.find(v=>v.default)?.lang||'id-ID';}}
+          u.rate=0.92;u.pitch=1;u.volume=1;
+          u._brainfitBtn=btnEl;currentSpeech=u;
+          if(btnEl)btnEl.classList.add('speaking-pulse');
+          let started=false;
+          const cleanup=()=>{clearTimeout(voiceTimer);voiceTimer=null;if(btnEl)btnEl.classList.remove('speaking-pulse');currentSpeech=null;};
+          u.onstart=()=>{if(token!==voiceToken||currentSpeech!==u)return;started=true;clearTimeout(voiceTimer);voiceTimer=null;
+            if(isTest||voiceStatusError)voiceStatus(useDefault?'Suara cadangan sistem aktif; pelafalan mungkin berbeda.':'Suara aktif — jika tidak terdengar, periksa volume media.');
+          };
+          u.onend=()=>{if(token!==voiceToken||currentSpeech!==u)return;cleanup();if(isTest)voiceStatus(useDefault?'Tes selesai dengan suara cadangan.':'Tes suara selesai. Apakah suara terdengar?');else if(!started&&voiceStatusError)voiceStatus('');};
+          u.onerror=(e)=>{
+            if(token!==voiceToken||currentSpeech!==u)return;
+            const reason=e.error||'synthesis-failed';cleanup();
+            if(reason==='canceled'||reason==='interrupted')return;
+            if(!triedDefault && (reason==='voice-unavailable'||reason==='language-unavailable'||reason==='synthesis-failed')){
+              triedDefault=true;attempt(true);return;
+            }
+            voiceFailure(text,reason);
+          };
+          voiceTimer=setTimeout(()=>{
+            if(token!==voiceToken||currentSpeech!==u||started)return;
+            if(btnEl)btnEl.classList.remove('speaking-pulse');
+            // Do not endlessly queue utterances on engines that never emit onstart.
+            stopSpeech();voiceFailure(text,'timeout');
+          },5000);
+          if(ss.paused)ss.resume();
+          ss.speak(u); // called synchronously within the user's tap whenever possible
+        }catch{if(token===voiceToken){stopSpeech();voiceFailure(text,'synthesis-failed');}}
+      };
+      attempt(false);
+    }
+    function testVoice(){
+      userInteracted=true;
+      if(!appData.soundOn){appData.soundOn=true;saveData();syncSoundButtons();}
+      unlockAudio();
+      // Both TTS and effect are tested; the spoken sentence is the voice test.
+      playSound('ding');speak('Halo! Suara BrainFit aktif. Ayo kita bermain!',null,true);
     }
 
     function syncSoundButtons() {
@@ -801,7 +881,7 @@
     function toggleSound() {
       appData.soundOn = !appData.soundOn;
       saveData(); syncSoundButtons();
-      if (appData.soundOn) playSound('ding'); else stopSpeech();
+      if (appData.soundOn) { unlockAudio();playSound('ding');speak('Suara aktif.'); } else { stopSpeech();voiceStatus(''); }
     }
 
     function launchConfetti(count = 42) {
@@ -827,6 +907,7 @@
     // =========================================================================
     function showScreen(id) {
       stopSpeech();
+      voiceStatus('');
       ['screenProfile','screenRoute','screenArena'].forEach(s => document.getElementById(s).classList.remove('active'));
       document.getElementById(id).classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -836,7 +917,7 @@
       islandSelectedThisVisit = false;
       const p = getActiveProfile();
       if (!appData.promptManual) appData.promptMode = ['3','4','5'].includes(p.age) ? 'visual' : 'text';
-      playSound('ding'); renderRouteScreen(); showScreen('screenRoute');
+      playSound('ding'); renderRouteScreen(); showScreen('screenRoute'); speak('Selamat bermain! Pilih pulau petualangan.');
     }
     function exitArenaToRoute() {
       clearTimeout(memState.timer);
@@ -1383,8 +1464,8 @@
       const q=generateExpansion(exState.id,exState.level,exState.age,exState.round);
       Object.assign(exState,{q,selected:new Set(),answer:null,done:false,msg:'',paint:q.mode==='sudoku'?[...q.board]:q.mode==='paint'?Array(q.n*q.n).fill(0):[],color:1,piece:null,placed:[],locked:false});
     }
-    function exFail(msg='Belum tepat. Ayo coba lagi!'){session.mistakes++;exState.msg=msg;playSound('try');renderExpansion(false);}
-    function exDone(){if(exState.done)return;exState.done=true;exState.completed++;exState.msg='✨ Hebat sekali, berhasil!';playSound('ding');launchConfetti(12);renderExpansion(false);}
+    function exFail(msg='Belum tepat. Ayo coba lagi!'){session.mistakes++;exState.msg=msg;playSound('try');renderExpansion(false);speak(msg);}
+    function exDone(){if(exState.done)return;exState.done=true;exState.completed++;exState.msg='✨ Hebat sekali, berhasil!';playSound('ding');launchConfetti(12);renderExpansion(false);speak('Hebat sekali! Kamu berhasil!');}
     function exSelect(i){
       const e=exState,q=e.q;if(e.done)return;
       if(q.mode==='find'||q.mode==='diff'){if(e.selected.has(i))return;if(!q.targets.includes(i)){exFail('Bukan sasaran. Cari lagi!');return;}e.selected.add(i);if(e.selected.size===q.targets.length)exDone();else renderExpansion(false);}
@@ -1443,7 +1524,7 @@
         content='<div class="ex-grid" style="--n:'+q.n+'">'+expIndices(q.n*q.n).map(i=>{const p=e.placed.find(p=>p.cells.includes(i));return '<button class="ex-cell" style="background:'+(p?EXP_COLORS[1+p.id%6]:'#fff')+'" onclick="exPlace('+i+')" ondragover="event.preventDefault()" ondrop="event.preventDefault();exPlace('+i+',Number(event.dataTransfer.getData(\'text/plain\')))" '+(e.done?'disabled':'')+' aria-label="Tempat '+(i+1)+'">'+(p?p.id+1:'·')+'</button>';}).join('')+'</div><div class="ex-choices">'+q.parts.map(p=>'<button class="ex-piece '+(e.piece===p.id?'ex-active':'')+'" onclick="exPiece('+p.id+')" draggable="true" ondragstart="event.dataTransfer.setData(\'text/plain\',\''+p.id+'\')" '+(e.placed.some(x=>x.id===p.id)||e.done?'disabled':'')+'>'+pieceArt(p)+'<span>Potongan '+(p.id+1)+'</span></button>').join('')+'</div><div class="ex-choices"><button class="ex-secondary" onclick="exUndo()">Mundur</button><button class="ex-secondary" onclick="exReset()">Ulangi</button></div>';
       }
       document.getElementById('arenaHost').innerHTML='<div class="ex-arena"><div class="ex-heading"><p>'+q.prompt+'</p><button class="ex-secondary" onclick="exSpeak()">🔊 Dengar</button></div><p class="ex-status">Putaran '+(e.round+1)+' / '+e.total+' · Level '+e.level+'</p>'+content+(e.msg?'<p class="ex-feedback '+(e.done?'ex-good':'ex-wrong')+'">'+e.msg+'</p>':'')+(e.done?'<button class="ex-primary" onclick="exNext()">'+(e.completed===e.total?'Selesai & Ambil Bintang':'Lanjut')+'</button>':'')+'</div>';
-      if(autoSpeak&&userInteracted){const run=session.runId;setTimeout(()=>{if(session.runId===run&&document.getElementById('screenArena').classList.contains('active'))exSpeak();},180);}
+      if(autoSpeak&&userInteracted)exSpeak();
     }
 
     // --- A. RENDER QUIZ ARENA (1 SOAL PER LAYAR) ---
@@ -1535,7 +1616,7 @@
           ${nextBtn}
         </div>`;
 
-      if (autoSpeak && userInteracted) setTimeout(speakCurrentQ, 180);
+      if (autoSpeak && userInteracted) speakCurrentQ();
     }
 
     function speakCurrentQ() {
@@ -1679,7 +1760,7 @@
           ${msgHTML}
         </div>`;
 
-      if (autoSpeak && userInteracted) setTimeout(() => speak(spoken, document.getElementById('speakMemBtn')), 180);
+      if (autoSpeak && userInteracted) speak(spoken, document.getElementById('speakMemBtn'));
     }
 
     // --- A3. GAME MEMORI BARU 2: INGAT POSISI BENDA (SPATIAL MEMORY GRID) ---
@@ -1813,7 +1894,7 @@
           ${msgHTML}
         </div>`;
 
-      if (autoSpeak && userInteracted) setTimeout(() => speak(spoken, document.getElementById('speakPosBtn')), 180);
+      if (autoSpeak && userInteracted) speak(spoken, document.getElementById('speakPosBtn'));
     }
 
     // --- B. KANVAS HURUF, ANGKA, GARIS/LAZY 8 & LABIRIN DFS (4x4 s.d. 11x11) ---
@@ -2329,6 +2410,7 @@
             <div class="flex items-center gap-2 flex-wrap">${toolbarRight}</div>
           </div>
 
+          <p class="text-sm text-slate-700 font-bold">${spokenText}</p>
           ${!isMaze ? `<p class="text-xs text-slate-600 font-bold">Level ${appData.level}: minimal ${Math.round(cfg(appData.level).coverage*100)}% cakupan dan ${Math.round(cfg(appData.level).precision*100)}% ketepatan jalur.</p>` : ''}
           ${traceProgressHTML}
 
@@ -2346,7 +2428,7 @@
       if (isMaze) updateMazeFeedbackUI();
       else updateTraceProgressUI();
       drawCanvasNow();
-      if (autoSpeak && userInteracted) setTimeout(speakCanvasCurrent, 180);
+      if (autoSpeak && userInteracted) speakCanvasCurrent();
     }
 
     function bindCanvasEvents() {
