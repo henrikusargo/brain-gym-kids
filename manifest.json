@@ -1,13 +1,13 @@
 {
-  "name": "Brain Gym Kids (Usia 3–5 Tahun)",
-  "short_name": "Brain Gym Kids",
-  "description": "Aplikasi stimulasi kognitif, motorik halus, dan koordinasi bilateral untuk anak usia 3–5 tahun.",
+  "name": "BrainFit Studio — Kids to Adults",
+  "short_name": "BrainFit Studio",
+  "description": "Studio worksheet Brain Gym, stimulasi kognitif, silabus usia 3–5 tahun, dan kanvas motorik interaktif.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f7fb",
-  "theme_color": "#2563eb",
+  "background_color": "#f5f7f3",
+  "theme_color": "#244d46",
   "lang": "id",
   "icons": [
     {

@@ -1,16 +1,17 @@
-const CACHE_NAME = 'brain-gym-kids-v1.0';
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = 'brainfit-studio-v2.0';
+const ASSETS = [
   './',
   './index.html',
+  './style.css',
+  './engine.js',
+  './app.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
@@ -29,13 +30,11 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
-          }
-          const copy = response.clone();
+        .then((res) => {
+          if (!res || res.status !== 200 || res.type !== 'basic') return res;
+          const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
+          return res;
         })
         .catch(() => caches.match('./index.html'));
     })

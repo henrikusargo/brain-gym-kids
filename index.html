@@ -1,565 +1,296 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Brain Gym Kids — Usia 3–5 Tahun</title>
-<meta name="description" content="Aplikasi stimulasi kognitif dan motorik halus untuk anak usia 3–5 tahun (30 sesi progresif).">
-<meta name="theme-color" content="#2563eb">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Brain Gym Kids">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<style>
-  :root {
-    --bg: #f4f7fb; --card: #ffffff; --text: #1e293b; --muted: #64748b;
-    --accent: #2563eb; --accent-soft: #eff6ff; --border: #dbe3ee;
-    --ok: #16a34a; --warn: #d97706; --info: #0284c7;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
-  header {
-    background: var(--card); border-bottom: 1px solid var(--border);
-    padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center;
-    justify-content: space-between; gap: 10px; position: sticky; top: 0; z-index: 40;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; color: var(--accent); }
-  .pill { font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
-  .pill.online { background: #dcfce7; color: #166534; }
-  .pill.offline { background: #fef3c7; color: #92400e; }
-  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  button, select, input[type="text"] {
-    padding: 8px 13px; border-radius: 10px; border: 1.5px solid var(--border);
-    background: var(--card); color: var(--text); font-weight: 600; font-size: 0.88rem;
-  }
-  button { cursor: pointer; transition: 0.15s; }
-  button:active { transform: scale(0.98); }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  button.install-btn { background: #16a34a; color: #fff; border-color: #16a34a; display: none; }
-  .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
-  .profile-bar {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
-    margin-bottom: 16px;
-  }
-  .age-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-  .age-tab { padding: 9px 15px; border-radius: 12px; font-weight: 700; border: 1.5px solid var(--border); background: #fff; }
-  .age-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .grid-main { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
-  .session-list {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 12px; max-height: 76vh; overflow-y: auto;
-  }
-  .s-item {
-    width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 6px;
-    border-radius: 10px; border: 1.5px solid transparent; background: #f8fafc;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .s-item.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .s-meta { font-size: 0.76rem; color: var(--muted); display: block; margin-top: 2px; }
-  .obs-tag { font-size: 0.72rem; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: #e2e8f0; color: #334155; }
-  .obs-tag.MM { background: #fef3c7; color: #92400e; }
-  .obs-tag.BB { background: #e0f2fe; color: #075985; }
-  .obs-tag.M  { background: #dcfce7; color: #166534; }
-  .workspace {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
-  }
-  .ws-head { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
-  .ws-title { font-size: 1.3rem; font-weight: 800; margin: 6px 0 4px; }
-  .ins-box { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 0.94rem; margin-bottom: 14px; }
-  .warmup-box {
-    background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 14px;
-    margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-  }
-  .canvas-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-  canvas {
-    width: 100%; height: auto; border: 2px solid var(--border); border-radius: 14px;
-    background: #ffffff; touch-action: none; cursor: crosshair; display: block;
-  }
-  .quiz-wrap { display: grid; gap: 10px; }
-  .quiz-row {
-    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 12px;
-    padding: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-  }
-  .big-emoji { font-size: 2rem; letter-spacing: 6px; }
-  .opt-btn { font-size: 1.5rem; padding: 8px 16px; border-radius: 12px; background: #fff; }
-  .opt-btn.correct { background: #dcfce7; border-color: #16a34a; }
-  .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; }
-  .obs-panel {
-    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  .obs-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  .obs-btn.selected { outline: 3px solid var(--accent); }
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: none;
-    align-items: center; justify-content: center; padding: 16px; z-index: 60;
-  }
-  .modal { background: #fff; border-radius: 16px; max-width: 720px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-  th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
-  th { background: #f1f5f9; }
-  @media (max-width: 860px) {
-    .grid-main { grid-template-columns: 1fr; }
-    .session-list { max-height: 220px; }
-  }
-  @media print {
-    header, .profile-bar, .session-list, .no-print { display: none !important; }
-    .modal-bg { position: static; background: none; display: block !important; padding: 0; }
-    .modal { box-shadow: none; max-height: none; max-width: none; padding: 0; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244d46">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BrainFit Studio">
+  <title>BrainFit Studio v2.0 — Kids to Adults</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="brand">
-    <span>🧠 Brain Gym Kids (3–5 Tahun)</span>
-    <span id="netBadge" class="pill online">Online</span>
-  </div>
-  <div class="top-actions">
-    <button id="btnInstall" class="install-btn">📲 Pasang Aplikasi</button>
-    <button onclick="openReport()">📋 Laporan MM/BB/M</button>
-  </div>
-</header>
-
-<div class="container">
-  <div class="profile-bar">
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <strong>Nama Anak:</strong>
-      <input type="text" id="childName" placeholder="Tulis nama anak..." oninput="saveProfile()">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brandmark">✳</span>
+      <div>BrainFit<span> Studio</span><small>KIDS TO ADULTS</small></div>
     </div>
-    <div class="age-tabs">
-      <button class="age-tab active" data-age="3" onclick="selectAge(3)">🌱 Usia 3 Tahun</button>
-      <button class="age-tab" data-age="4" onclick="selectAge(4)">🔍 Usia 4 Tahun</button>
-      <button class="age-tab" data-age="5" onclick="selectAge(5)">🚀 Usia 5 Tahun</button>
+    <nav>
+      <div class="nav-label">WORKSPACE</div>
+      <button class="nav active" data-view="studio"><span>▤</span> Worksheet Studio</button>
+      <button class="nav" data-view="syllabus"><span>◎</span> Silabus 3–5 Tahun</button>
+      <button class="nav" data-view="canvas"><span>✎</span> Kanvas &amp; Labirin</button>
+      <button class="nav" data-view="library"><span>▦</span> Bank Latihan</button>
+      <button class="nav" data-view="history"><span>◷</span> Riwayat &amp; Laporan</button>
+      <div class="nav-label second">PENGATURAN</div>
+      <button class="nav" data-view="guide"><span>ⓘ</span> Panduan</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="tip">
+        <b>Belajar tanpa tekanan</b>
+        <p>Luangkan waktu, nikmati proses, dan gunakan pemanasan gerak 2 menit sebelum mulai.</p>
+      </div>
+      <div class="version">BrainFit Studio <span>v2.0 PWA</span></div>
     </div>
-  </div>
+  </aside>
 
-  <div class="grid-main">
-    <aside class="session-list" id="sessionList"></aside>
-    <section class="workspace" id="workspace"></section>
-  </div>
+  <main>
+    <header class="topbar">
+      <div>
+        <button id="menu" class="mobile-menu" aria-label="Buka menu">☰</button>
+        <span class="breadcrumb">Workspace <span>/</span> <b id="crumb">Worksheet Studio</b></span>
+      </div>
+      <div class="topbar-right">
+        <span id="netStatus" class="status-pill">Online • Siap Offline</span>
+        <button id="installBtn" class="quiet install-btn">📲 Pasang Aplikasi</button>
+        <button class="outline quiet" data-view="guide">ⓘ Panduan</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: WORKSHEET STUDIO -->
+    <div id="studio" class="view">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">BRAIN GYM &amp; COGNITIVE SKILLS · 18 JENIS LATIHAN</div>
+          <h1>Worksheet Studio</h1>
+          <p>Buat latihan acak sesuai usia (3 tahun hingga lansia), kerjakan langsung di layar, atau cetak A4 hemat tinta kapan saja—bahkan tanpa internet.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="tile t1">◈</div>
+          <div class="tile t2">🧩</div>
+          <div class="tile t3">✳</div>
+          <div class="tile t4">🔢</div>
+        </div>
+      </section>
+
+      <section class="age-section">
+        <div class="section-head"><h2>Pilih kelompok usia</h2><span>6 kelompok</span></div>
+        <div id="ages" class="age-cards"></div>
+      </section>
+
+      <div class="workspace">
+        <section class="settings panel">
+          <div class="section-head"><h2>Pengaturan latihan</h2></div>
+          <label for="activity">Jenis latihan</label>
+          <select id="activity"></select>
+          <div id="activityDesc" class="field-note"></div>
+
+          <label>Tingkat kesulitan</label>
+          <div id="levels" class="levels"></div>
+          <div id="levelDesc" class="field-note"></div>
+
+          <label for="theme">Tema ilustrasi</label>
+          <select id="theme">
+            <option value="animals">Hewan lucu</option>
+            <option value="fruit">Buah-buahan</option>
+            <option value="transport">Kendaraan</option>
+            <option value="sea">Dunia laut</option>
+            <option value="space">Luar angkasa</option>
+            <option value="nature">Alam &amp; taman</option>
+            <option value="shapes">Bentuk &amp; simbol</option>
+            <option value="daily">Benda sehari-hari</option>
+          </select>
+
+          <label for="pages">Jumlah halaman</label>
+          <select id="pages">
+            <option value="1">1 halaman</option>
+            <option value="2">2 halaman</option>
+            <option value="3">3 halaman</option>
+            <option value="5">5 halaman</option>
+          </select>
+
+          <label for="ink">Mode tampilan</label>
+          <select id="ink">
+            <option value="color">Berwarna</option>
+            <option value="gray">Hemat tinta</option>
+          </select>
+
+          <label for="participant">Nama peserta (opsional)</label>
+          <input id="participant" placeholder="Nama peserta" maxlength="55">
+
+          <div class="setting-footer">
+            <button id="generate" class="primary wide">⟳ &nbsp; Buat worksheet baru</button>
+            <p class="field-note">Kombinasi soal baru setiap kali dibuat.</p>
+          </div>
+        </section>
+
+        <section class="preview panel">
+          <div class="preview-head">
+            <div><h2>Pratinjau worksheet</h2><p id="summary"></p></div>
+            <div class="segmented">
+              <button id="modePreview" class="selected">▤ Cetak</button>
+              <button id="modeInteractive">▷ Interaktif</button>
+            </div>
+          </div>
+          <div class="paper-area">
+            <div class="paper-toolbar">
+              <div>
+                <button id="prev" class="small-button" aria-label="Halaman sebelumnya">‹</button>
+                <span id="pageNum"></span>
+                <button id="next" class="small-button" aria-label="Halaman berikutnya">›</button>
+              </div>
+              <span id="paperSize">A4 · Portrait</span>
+            </div>
+            <div id="paper" class="paper"></div>
+          </div>
+          <div class="preview-footer">
+            <button id="key" class="outline">✓ Kunci jawaban</button>
+            <button id="print" class="primary">⎙ Cetak / Simpan PDF</button>
+            <button id="check" class="primary" hidden>✓ Periksa jawaban</button>
+          </div>
+          <div id="feedback" class="feedback" role="status"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VIEW 2: SILABUS 3-5 TAHUN -->
+    <div id="syllabus" class="view" hidden>
+      <section class="page-title">
+        <h1>Silabus Terstruktur Usia 3–5 Tahun</h1>
+        <p>Program 5 minggu (10 sesi per usia) dengan pemanasan gerak 2 menit dan observasi kualitatif <b>MM / BB / M</b>.</p>
+      </section>
+      <div class="warmup-bar">
+        <div>🤸 <b>Pemanasan Gerak Brain Gym (2 Menit):</b> Regangkan jari kedua tangan, tepuk silang lutut kanan-kiri perlahan, lalu tarik napas dalam sebelum mengerjakan sesi.</div>
+        <div class="warmup-controls">
+          <span id="warmupClock" class="warmup-clock">02:00</span>
+          <button id="warmupBtn" class="primary">▶ Mulai</button>
+        </div>
+      </div>
+      <div class="syllabus-top">
+        <div class="syl-tabs" id="sylTabs">
+          <button class="syl-tab active" data-syl="3">🧸 Usia 3 Tahun (Explorer)</button>
+          <button class="syl-tab" data-syl="4">🌱 Usia 4 Tahun (Discovery)</button>
+          <button class="syl-tab" data-syl="5">🎨 Usia 5 Tahun (Adventure)</button>
+        </div>
+        <button id="printObsBtn" class="outline">⎙ Cetak Laporan MM/BB/M</button>
+      </div>
+      <div id="syllabusList" class="syllabus-grid"></div>
+    </div>
+
+    <!-- VIEW 3: KANVAS MOTORIK & LABIRIN -->
+    <div id="canvas" class="view" hidden>
+      <section class="page-title">
+        <h1>Kanvas Motorik, Bilateral &amp; Labirin</h1>
+        <p>Latihan menggambar garis, koordinasi dua tangan (Lazy 8 &amp; cermin), labirin acak terverifikasi, hubungkan titik, dan papan simetri.</p>
+      </section>
+      <div class="canvas-layout">
+        <section class="panel settings">
+          <div class="section-head"><h2>Pilih Aktivitas Kanvas</h2></div>
+          <label for="canvasMode">Template latihan</label>
+          <select id="canvasMode">
+            <option value="trace">Tebalkan Garis (Usia 3 Th)</option>
+            <option value="bilateral">Koordinasi 2 Tangan Cermin (Usia 4 Th)</option>
+            <option value="lazy8">Angka 8 Tidur / Lazy 8 (Usia 5–6 Th)</option>
+            <option value="maze4">Labirin Lebar 4×4 (Usia 3 Th)</option>
+            <option value="maze5">Labirin 5×5 (Usia 3–4 Th)</option>
+            <option value="maze7">Labirin 7×7 (Usia 4–5 Th)</option>
+            <option value="maze9">Labirin Bertingkat 9×9 (Usia 5–6 Th)</option>
+            <option value="dots">Hubungkan Titik 1–10 (Rumah)</option>
+            <option value="symmetry">Papan Simetri Cermin (Interaktif)</option>
+          </select>
+          <div id="canvasDesc" class="field-note"></div>
+          <div class="setting-footer">
+            <button id="newCanvasBtn" class="primary wide">⟳ &nbsp; Acak / Muat Ulang</button>
+            <button id="printCanvasBtn" class="outline wide" style="margin-top:8px">⎙ &nbsp; Cetak Kanvas A4</button>
+          </div>
+        </section>
+        <section class="panel canvas-panel">
+          <div class="canvas-toolbar" id="drawToolbar">
+            <div class="color-dots">
+              <button class="color-dot active" data-color="#28775d" style="background:#28775d" title="Hijau"></button>
+              <button class="color-dot" data-color="#2563eb" style="background:#2563eb" title="Biru"></button>
+              <button class="color-dot" data-color="#dc2626" style="background:#dc2626" title="Merah"></button>
+              <button class="color-dot" data-color="#d97706" style="background:#d97706" title="Oranye"></button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button id="clearCanvasBtn" class="outline quiet">🧹 Bersihkan Coretan</button>
+            </div>
+          </div>
+          <div id="canvasHost">
+            <canvas id="drawCanvas" width="840" height="520"></canvas>
+          </div>
+          <div id="symHost" hidden></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VIEW 4: BANK LATIHAN -->
+    <div id="library" class="view" hidden>
+      <section class="page-title">
+        <h1>Bank Latihan (18 Jenis)</h1>
+        <p>Jelajahi seluruh koleksi latihan kognitif yang dapat dihasilkan ulang tanpa batas.</p>
+      </section>
+      <div class="filter">
+        <label for="filterAge">Kelompok usia</label>
+        <select id="filterAge"><option value="all">Semua usia</option></select>
+      </div>
+      <div id="activityCards" class="activity-grid"></div>
+    </div>
+
+    <!-- VIEW 5: RIWAYAT & LAPORAN -->
+    <div id="history" class="view" hidden>
+      <section class="page-title">
+        <h1>Riwayat Latihan &amp; Observasi</h1>
+        <p>Skor sesi interaktif dan rekap observasi MM / BB / M yang tersimpan aman di perangkat ini.</p>
+      </section>
+      <div id="historyContent" class="panel history-content"></div>
+    </div>
+
+    <!-- VIEW 6: PANDUAN -->
+    <div id="guide" class="view" hidden>
+      <section class="page-title">
+        <h1>Panduan BrainFit Studio v2.0</h1>
+        <p>Cara memaksimalkan Worksheet Studio, Silabus 3–5 Tahun, Kanvas Motorik, dan Mode Offline (PWA).</p>
+      </section>
+      <div class="guide-grid">
+        <article class="panel">
+          <h2>1. Worksheet Studio &amp; Bank Soal</h2>
+          <ol>
+            <li>Pilih kelompok usia (3, 4, 5, 6 tahun, dewasa, atau lansia) dan salah satu dari 18 jenis latihan atau mode Campuran.</li>
+            <li>Atur tingkat kesulitan (1–5), 8 tema ilustrasi, jumlah halaman, serta mode Berwarna atau Hemat Tinta.</li>
+            <li>Pilih mode <b>Interaktif</b> untuk mengerjakan langsung atau <b>Cetak / Simpan PDF</b> untuk lembar A4.</li>
+          </ol>
+        </article>
+        <article class="panel">
+          <h2>2. Observasi Kualitatif (MM / BB / M)</h2>
+          <ul>
+            <li><b>MM (Mulai Mengenal):</b> Anak masih membutuhkan contoh langsung dan bantuan penuh.</li>
+            <li><b>BB (Berkembang dengan Bantuan):</b> Anak paham aturan dasar, sesekali perlu petunjuk ringan.</li>
+            <li><b>M (Mandiri):</b> Anak memahami instruksi singkat dan menyelesaikan latihan dengan percaya diri.</li>
+          </ul>
+        </article>
+        <article class="panel">
+          <h2>3. Mode Offline (PWA) di HP &amp; Tablet</h2>
+          <p>Aplikasi ini dapat dipasang ke layar utama HP/tablet melalui tombol <b>Pasang Aplikasi</b> (Android/Chrome) atau <b>Share → Add to Home Screen</b> (iPad/iPhone Safari). Setelah terbuka sekali, aplikasi tetap berjalan tanpa internet.</p>
+        </article>
+        <article class="panel">
+          <h2>4. Catatan Edukatif &amp; Batasan</h2>
+          <p>BrainFit Studio adalah media stimulasi kognitif dan bermain terstruktur. Aplikasi ini bukan instrumen asesmen klinis dan tidak memuat klaim medis untuk meningkatkan IQ, menyembuhkan gangguan perkembangan, atau mencegah demensia.</p>
+        </article>
+      </div>
+    </div>
+  </main>
 </div>
 
-<div class="modal-bg" id="reportModal" onclick="if(event.target===this) closeReport()">
-  <div class="modal">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <h2 style="margin:0;">📋 Laporan Observasi Perkembangan</h2>
-      <div class="no-print" style="display:flex;gap:8px;">
-        <button class="primary" onclick="window.print()">🖨️ Cetak</button>
-        <button onclick="closeReport()">Tutup</button>
-      </div>
-    </div>
-    <p id="repInfo" style="color:var(--muted);margin:8px 0;"></p>
-    <div id="repBody"></div>
-    <p style="font-size:0.78rem;color:var(--muted);margin-top:14px;">
-      <strong>Keterangan:</strong> MM = Mulai Mengenal • BB = Berkembang dengan Bantuan • M = Mandiri. Catatan ini bersifat observasi edukatif untuk stimulasi bermain, bukan asesmen diagnosis klinis.
-    </p>
+<dialog id="keyDialog">
+  <div class="dialog-head">
+    <h2>Kunci jawaban</h2>
+    <button class="small-button" id="closeKey" aria-label="Tutup">×</button>
   </div>
-</div>
+  <div id="answerKey"></div>
+  <label class="checklabel"><input type="checkbox" id="includeKey" checked> Sertakan kunci pada cetakan</label>
+  <div class="dialog-actions">
+    <button id="printKey" class="primary">⎙ Cetak worksheet &amp; kunci</button>
+  </div>
+</dialog>
 
-<script>
-const SESSIONS = [
-  // USIA 3 TAHUN (10 Sesi)
-  {id:"BG3-01", age:3, wk:"M1 • Sesi 1", lvl:"L1: Introduction", title:"Tebalkan Garis ke Rumah Hewan", skills:"Fine motor, Hand-eye coordination", ins:"Ayo bantu hewan pulang! Tebalkan garis putus-putus dari kiri ke kanan dengan jari atau stylus.", type:"trace3"},
-  {id:"BG3-02", age:3, wk:"M1 • Sesi 2", lvl:"L1: Introduction", title:"Cocokkan Warna & Bentuk Buah", skills:"Visual discrimination, Perception", ins:"Lihat buah di kiri, lalu sentuh buah yang SAMA di sebelah kanan!", type:"quiz", items:[{q:"🍎", opts:["🍌","🍎","🍇"], a:1},{q:"🍌", opts:["🍌","🍊","🍎"], a:0},{q:"🍇", opts:["🍊","🍎","🍇"], a:2},{q:"🍊", opts:["🍊","🍌","🍇"], a:0}]},
-  {id:"BG3-03", age:3, wk:"M2 • Sesi 3", lvl:"L2: Exploration", title:"Hubungkan Pasangan Kendaraan", skills:"Visual perception, Hand-eye", ins:"Pilih kendaraan yang sama persis dengan contoh di kiri!", type:"quiz", items:[{q:"🚗", opts:["⛵","🚗","🚀"], a:1},{q:"🚀", opts:["🚀","🚗","✈️"], a:0},{q:"⛵", opts:["✈️","🚗","⛵"], a:2},{q:"✈️", opts:["⛵","✈️","🚀"], a:1}]},
-  {id:"BG3-04", age:3, wk:"M2 • Sesi 4", lvl:"L2: Exploration", title:"Temukan Hewan Laut yang Sama", skills:"Visual discrimination, Attention", ins:"Cari hewan laut yang sama dengan gambar di sebelah kiri.", type:"quiz", items:[{q:"🐟", opts:["🐳","🐟","🦀"], a:1},{q:"🐳", opts:["🐟","🐙","🐳"], a:2},{q:"🐙", opts:["🐙","🦀","🐟"], a:0},{q:"🦀", opts:["🐳","🦀","🐙"], a:1}]},
-  {id:"BG3-05", age:3, wk:"M3 • Sesi 5", lvl:"L3: Development", title:"Cari Gambar yang Berbeda", skills:"Visual discrimination, Logic", ins:"Satu gambar di setiap baris BERBEDA. Sentuh gambar yang berbeda!", type:"quiz", items:[{q:"Baris 1", opts:["🌸","🌸","🌳","🌸"], a:2},{q:"Baris 2", opts:["☀️","☁️","☀️","☀️"], a:1},{q:"Baris 3", opts:["🍎","🍎","🍎","🚗"], a:3},{q:"Baris 4", opts:["⭐","⭐","🌙","⭐"], a:2}]},
-  {id:"BG3-06", age:3, wk:"M3 • Sesi 6", lvl:"L3: Development", title:"Besar atau Kecil?", skills:"Visual-spatial awareness", ins:"Sentuh benda yang ukurannya PALING BESAR pada setiap baris!", type:"size", mode:"big"},
-  {id:"BG3-07", age:3, wk:"M4 • Sesi 7", lvl:"L4: Challenge", title:"Jalur Roket ke Planet (Labirin 4×4)", skills:"Hand-eye, Spatial awareness", ins:"Bantu roket terbang ke planet! Gambar jalur lebar tanpa menabrak garis.", type:"maze", n:4, s:"🚀", e:"🪐"},
-  {id:"BG3-08", age:3, wk:"M4 • Sesi 8", lvl:"L4: Challenge", title:"Kelompokkan Buah & Hewan", skills:"Logical thinking, Attention", ins:"Sentuh semua gambar yang termasuk BUAH!", type:"quiz", items:[{q:"Mana BUAH?", opts:["🐱","🍎","🐻"], a:1},{q:"Mana BUAH?", opts:["🍌","🐰","🚗"], a:0},{q:"Mana HEWAN?", opts:["🍇","🍊","🐶"], a:2},{q:"Mana HEWAN?", opts:["🐘","🍎","🍌"], a:0}]},
-  {id:"BG3-09", age:3, wk:"M5 • Sesi 9", lvl:"L5: Mastery", title:"Tiru Gerakan Tangan Ceria", skills:"Bilateral coordination, Executive", ins:"Lakukan 4 gerakan tangan ini bersama pendamping, lalu ketuk kartu jika sudah berhasil!", type:"cards", cards:["🖐️ Buka kedua telapak tangan lebar-lebar 3 kali","✊ Kepalkan lalu buka kedua tangan bersamaan","☝️ Angkat kedua jari telunjuk menunjuk ke atas","👏 Tepuk kedua lutut bersamaan sambil berhitung 1–5"]},
-  {id:"BG3-10", age:3, wk:"M5 • Sesi 10", lvl:"L5: Mastery", title:"Labirin Kelinci ke Rumah (5×5)", skills:"Problem solving, Hand-eye", ins:"Bantu kelinci mencari jalan pulang ke rumahnya!", type:"maze", n:5, s:"🐰", e:"🏠"},
-
-  // USIA 4 TAHUN (10 Sesi)
-  {id:"BG4-01", age:4, wk:"M1 • Sesi 1", lvl:"L1: Introduction", title:"Lanjutkan Pola AB, AAB, ABC", skills:"Pattern recognition, Sequential", ins:"Lihat urutan gambar, lalu pilih gambar yang tepat untuk melanjutkannya!", type:"quiz", items:[{q:"🍎 🍌 🍎 🍌 🍎 ?", opts:["🍌","🍊","🍇"], a:0},{q:"⭐ ⭐ ☀️ ⭐ ⭐ ?", opts:["⭐","☀️","☁️"], a:1},{q:"🐟 🐳 🦀 🐟 🐳 ?", opts:["🐟","🐳","🦀"], a:2},{q:"🔵 🔺 🔵 🔺 🔵 ?", opts:["🔵","🔺","🟩"], a:1}]},
-  {id:"BG4-02", age:4, wk:"M1 • Sesi 2", lvl:"L1: Introduction", title:"Cocokkan Gambar & Bayangan", skills:"Visual perception, Discrimination", ins:"Pilih pasangan bentuk yang cocok dengan bayangan gelapnya!", type:"shadow"},
-  {id:"BG4-03", age:4, wk:"M2 • Sesi 3", lvl:"L2: Exploration", title:"Hitung Objek Tersembunyi di Laut", skills:"Visual perception, Attention", ins:"Hitung berapa jumlah ikan (🐟) dan bintang (⭐) di kotak berikut!", type:"count"},
-  {id:"BG4-04", age:4, wk:"M2 • Sesi 4", lvl:"L2: Exploration", title:"Ikuti Arah Panah", skills:"Visual-spatial, Executive function", ins:"Pilih panah yang arahnya SAMA dengan panah contoh di kiri!", type:"quiz", items:[{q:"➡️", opts:["⬆️","➡️","⬅️","⬇️"], a:1},{q:"⬆️", opts:["⬇️","⬅️","⬆️","➡️"], a:2},{q:"⬅️", opts:["⬅️","➡️","⬆️","⬇️"], a:0},{q:"⬇️", opts:["⬆️","➡️","⬅️","⬇️"], a:3}]},
-  {id:"BG4-05", age:4, wk:"M3 • Sesi 5", lvl:"L3: Development", title:"Tebalkan Pola Dua Tangan (Cermin)", skills:"Bilateral coordination, Fine motor", ins:"Gunakan jari tangan kiri dan kanan bersamaan! Ikuti jalur cermin dari titik tengah ke luar.", type:"bilateral"},
-  {id:"BG4-06", age:4, wk:"M3 • Sesi 6", lvl:"L3: Development", title:"Urutkan Ukuran Kecil ke Besar", skills:"Sequential thinking, Discrimination", ins:"Sentuh benda dari yang PALING KECIL terlebih dahulu!", type:"size", mode:"small"},
-  {id:"BG4-07", age:4, wk:"M4 • Sesi 7", lvl:"L4: Challenge", title:"Temukan Perbedaan Luar Angkasa", skills:"Visual discrimination, Attention", ins:"Bandingkan dua baris simbol luar angkasa, lalu pilih simbol yang BERUBAH di baris bawah!", type:"quiz", items:[{q:"Atas: 🚀 🪐 ⭐ ☀️  |  Bawah: 🚀 🪐 🌙 ☀️", opts:["🚀","🪐","🌙","☀️"], a:2},{q:"Atas: 🛸 ⭐ ☄️ 🪐  |  Bawah: 🛸 ☀️ ☄️ 🪐", opts:["🛸","☀️","☄️","🪐"], a:1},{q:"Atas: 🌍 🌙 🚀 ⭐  |  Bawah: 🌍 🌙 ✈️ ⭐", opts:["🌍","🌙","✈️","⭐"], a:2}]},
-  {id:"BG4-08", age:4, wk:"M4 • Sesi 8", lvl:"L4: Challenge", title:"Hubungkan Titik 1–10 (Rumah)", skills:"Fine motor, Sequential thinking", ins:"Tarik garis berurutan dari angka 1 sampai 10 di kanvas untuk membentuk gambar rumah!", type:"dots"},
-  {id:"BG4-09", age:4, wk:"M5 • Sesi 9", lvl:"L5: Mastery", title:"Labirin Taman Bunga (7×7)", skills:"Problem solving, Spatial awareness", ins:"Pilih jalur yang tepat agar beruang sampai ke bunga tanpa masuk jalan buntu!", type:"maze", n:7, s:"🐻", e:"🌸"},
-  {id:"BG4-10", age:4, wk:"M5 • Sesi 10", lvl:"L5: Mastery", title:"Ingat & Cocokkan 4 Buah", skills:"Visual memory, Working memory", ins:"Hafalkan 4 buah selama beberapa detik, tekan 'Sembunyikan', lalu pilih 4 buah yang tadi dilihat!", type:"memory"},
-
-  // USIA 5 TAHUN (10 Sesi)
-  {id:"BG5-01", age:5, wk:"M1 • Sesi 1", lvl:"L1: Introduction", title:"Pola Angka 8 Tidur (Lazy 8)", skills:"Bilateral coordination, Hand-eye", ins:"Ikuti jalur angka 8 tidur dari titik tengah menggunakan jari kiri dan kanan bergantian atau bersamaan!", type:"lazy8"},
-  {id:"BG5-02", age:5, wk:"M1 • Sesi 2", lvl:"L1: Introduction", title:"Lengkapi Gambar Simetris", skills:"Visual-spatial, Fine motor", ins:"Sentuh kotak di sisi KANAN agar menjadi cerminan simetris dari pola biru di sisi KIRI!", type:"symmetry"},
-  {id:"BG5-03", age:5, wk:"M2 • Sesi 3", lvl:"L2: Exploration", title:"Salin Pola Grid 4×4", skills:"Visual-spatial, Attention", ins:"Salin posisi kotak biru dari grid contoh di kiri ke grid kosong di sebelah kanan!", type:"copygrid"},
-  {id:"BG5-04", age:5, wk:"M2 • Sesi 4", lvl:"L2: Exploration", title:"Susun Urutan Cerita", skills:"Sequential & Logical thinking", ins:"Pilih kejadian mana yang terjadi PERTAMA, KEDUA, dan TERAKHIR!", type:"quiz", items:[{q:"Menanam bunga — Mana langkah PERTAMA?", opts:["🌸 Bunga mekar","🌱 Menanam biji","🌳 Tumbuh tinggi"], a:1},{q:"Roket luar angkasa — Mana langkah TERAKHIR?", opts:["🚀 Siap meluncur","☁️ Menembus awan","🪐 Tiba di planet"], a:2},{q:"Mencuci tangan — Mana langkah PERTAMA?", opts:["🧼 Pakai sabun","💧 Basahi tangan","🧻 Keringkan handuk"], a:1}]},
-  {id:"BG5-05", age:5, wk:"M3 • Sesi 5", lvl:"L3: Development", title:"Sudoku Gambar 4×4 Lautan", skills:"Logical thinking, Problem solving", ins:"Ketuk kotak kosong untuk mengganti simbol (🐟 ⭐ ⛵ 🐳). Tidak boleh ada simbol sama di 1 baris, kolom, atau kotak 2×2!", type:"sudoku4"},
-  {id:"BG5-06", age:5, wk:"M3 • Sesi 6", lvl:"L3: Development", title:"Ikuti Kombinasi Arah", skills:"Working memory, Spatial awareness", ins:"Bayangkan mulai dari tengah, ikuti urutan panah, lalu pilih hasil arah akhir yang benar!", type:"quiz", items:[{q:"Jika menghadap ⬆️ lalu belok KANAN 1 kali:", opts:["➡️","⬅️","⬇️"], a:0},{q:"Jika menghadap ➡️ lalu putar BALIK (180°):", opts:["⬆️","⬅️","⬇️"], a:1},{q:"Langkah: 2 langkah ke kanan, lalu 1 langkah ke atas. Arah terakhir:", opts:["⬅️","⬇️","⬆️"], a:2}]},
-  {id:"BG5-07", age:5, wk:"M4 • Sesi 7", lvl:"L4: Challenge", title:"Angka & Simbol Rahasia", skills:"Processing speed, Attention", ins:"Kunci: ⭐=1, 🍎=2, 🐟=3, 🚀=4. Terjemahkan kode simbol berikut!", type:"quiz", items:[{q:"⭐ 🍎 🚀 =", opts:["1-2-4","1-3-4","2-1-4"], a:0},{q:"🐟 ⭐ 🍎 =", opts:["3-2-1","3-1-2","4-1-2"], a:1},{q:"🚀 🐟 ⭐ =", opts:["4-3-1","4-2-1","3-4-1"], a:0}]},
-  {id:"BG5-08", age:5, wk:"M4 • Sesi 8", lvl:"L4: Challenge", title:"Kelompokkan Dua Ciri", skills:"Cognitive flexibility, Logic", ins:"Perhatikan DUA ciri sekaligus (Warna & Bentuk) untuk menjawab!", type:"quiz", items:[{q:"Cari yang BULAT dan MERAH:", opts:["🟦","🔴","🔺","🟢"], a:1},{q:"Cari yang KOTAK dan BIRU:", opts:["🔴","🟨","🟦","🟢"], a:2},{q:"Cari yang BERSUDUT dan KUNING:", opts:["🟡","⭐","🔵","🔴"], a:1}]},
-  {id:"BG5-09", age:5, wk:"M5 • Sesi 9", lvl:"L5: Mastery", title:"Pasangan Bentuk yang Diputar", skills:"Visual-spatial, Problem solving", ins:"Bayangkan panah diputar searah jarum jam 90°. Arah mana yang benar?", type:"quiz", items:[{q:"⬆️ diputar 90° searah jarum jam →", opts:["➡️","⬅️","⬇️"], a:0},{q:"➡️ diputar 90° searah jarum jam →", opts:["⬆️","⬇️","⬅️"], a:1},{q:"⬇️ diputar 90° searah jarum jam →", opts:["➡️","⬆️","⬅️"], a:2}]},
-  {id:"BG5-10", age:5, wk:"M5 • Sesi 10", lvl:"L5: Mastery", title:"Labirin Bertingkat (9×9)", skills:"Problem solving, Executive function", ins:"Tantangan terakhir Usia 5 Tahun! Bantu kucing mencapai bintang di pojok kanan bawah.", type:"maze", n:9, s:"🐱", e:"⭐"},
-];
-
-let state = JSON.parse(localStorage.getItem('bg_kids_pwa_v1') || '{"name":"","age":3,"currentId":"BG3-01","obs":{}}');
-let warmupTimer = null, warmupSec = 120;
-
-function saveState() { localStorage.setItem('bg_kids_pwa_v1', JSON.stringify(state)); }
-function saveProfile() { state.name = document.getElementById('childName').value; saveState(); }
-
-function selectAge(age) {
-  state.age = age;
-  const first = SESSIONS.find(s => s.age === age);
-  if (first) state.currentId = first.id;
-  saveState();
-  renderAll();
-}
-
-function selectSession(id) {
-  state.currentId = id;
-  saveState();
-  renderAll();
-}
-
-function setObs(id, val) {
-  state.obs[id] = val;
-  saveState();
-  renderAll();
-}
-
-function renderAll() {
-  document.getElementById('childName').value = state.name || '';
-  document.querySelectorAll('.age-tab').forEach(b => b.classList.toggle('active', +b.dataset.age === state.age));
-
-  const list = document.getElementById('sessionList');
-  const filtered = SESSIONS.filter(s => s.age === state.age);
-  list.innerHTML = filtered.map(s => {
-    const o = state.obs[s.id] || '';
-    return `<button class="s-item ${s.id===state.currentId?'active':''}" onclick="selectSession('${s.id}')">
-      <div><strong>${s.id} • ${s.title}</strong><span class="s-meta">${s.wk} • ${s.lvl}</span></div>
-      <span class="obs-tag ${o}">${o || '—'}</span>
-    </button>`;
-  }).join('');
-
-  const cur = SESSIONS.find(s => s.id === state.currentId) || filtered[0];
-  renderWorkspace(cur);
-}
-
-function startWarmup() {
-  clearInterval(warmupTimer);
-  warmupSec = 120;
-  const el = document.getElementById('wuClock');
-  warmupTimer = setInterval(() => {
-    warmupSec--;
-    if (el) el.textContent = `${Math.floor(warmupSec/60)}:${String(warmupSec%60).padStart(2,'0')}`;
-    if (warmupSec <= 0) { clearInterval(warmupTimer); if (el) el.textContent = 'Selesai! 🎉'; }
-  }, 1000);
-}
-
-function renderWorkspace(s) {
-  clearInterval(warmupTimer);
-  const o = state.obs[s.id] || '';
-  const ws = document.getElementById('workspace');
-  ws.innerHTML = `
-    <div class="ws-head">
-      <span class="pill online">${s.wk} • ${s.lvl}</span>
-      <div class="ws-title">${s.id} — ${s.title}</div>
-      <div style="font-size:0.84rem;color:var(--muted);"><strong>Kemampuan:</strong> ${s.skills}</div>
-    </div>
-    <div class="warmup-box no-print">
-      <span>🤸 <strong>Pemanasan Gerak (2 Menit):</strong> Regangkan jari, tepuk silang lutut, lalu tarik napas pelan.</span>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <strong id="wuClock">2:00</strong>
-        <button onclick="startWarmup()">▶ Mulai</button>
-      </div>
-    </div>
-    <div class="ins-box"><strong>Instruksi:</strong> ${s.ins}</div>
-    <div id="arena"></div>
-    <div class="obs-panel no-print">
-      <div><strong>Catatan Observasi Pendamping:</strong></div>
-      <div class="obs-btns">
-        <button class="obs-btn ${o==='MM'?'selected':''}" style="background:#fef3c7;color:#92400e;" onclick="setObs('${s.id}','MM')">MM (Mulai Mengenal)</button>
-        <button class="obs-btn ${o==='BB'?'selected':''}" style="background:#e0f2fe;color:#075985;" onclick="setObs('${s.id}','BB')">BB (Dengan Bantuan)</button>
-        <button class="obs-btn ${o==='M'?'selected':''}"  style="background:#dcfce7;color:#166534;" onclick="setObs('${s.id}','M')">M (Mandiri)</button>
-      </div>
-    </div>
-  `;
-  buildArena(s);
-}
-
-function initCanvas(drawBg) {
-  const arena = document.getElementById('arena');
-  arena.innerHTML = `
-    <div class="canvas-tools no-print">
-      <button onclick="cvColor='#2563eb'">🔵 Biru</button>
-      <button onclick="cvColor='#dc2626'">🔴 Merah</button>
-      <button onclick="cvColor='#16a34a'">🟢 Hijau</button>
-      <button onclick="cvColor='#d97706'">🟠 Oranye</button>
-      <button onclick="cvReset()">🧹 Bersihkan</button>
-    </div>
-    <canvas id="cv" width="760" height="460"></canvas>
-  `;
-  const cv = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
-  let down = false;
-  window.cvColor = '#2563eb';
-  window.cvReset = () => {
-    ctx.clearRect(0,0,cv.width,cv.height);
-    ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
-    drawBg(ctx, cv.width, cv.height);
-  };
-  cvReset();
-  const getPos = e => {
-    const r = cv.getBoundingClientRect();
-    const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
-    const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
-    return [x*(cv.width/r.width), y*(cv.height/r.height)];
-  };
-  cv.onpointerdown = e => { down=true; const [x,y]=getPos(e); ctx.beginPath(); ctx.moveTo(x,y); };
-  cv.onpointermove = e => {
-    if (!down) return;
-    const [x,y]=getPos(e);
-    ctx.strokeStyle=window.cvColor; ctx.lineWidth=7; ctx.lineCap='round';
-    ctx.lineTo(x,y); ctx.stroke();
-  };
-  window.onpointerup = () => down=false;
-}
-
-function buildArena(s) {
-  const arena = document.getElementById('arena');
-  if (s.type === 'quiz') {
-    arena.innerHTML = `<div class="quiz-wrap">` + s.items.map((it, idx) => `
-      <div class="quiz-row">
-        <div class="big-emoji">${it.q}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${it.opts.map((op, j) => `<button class="opt-btn" onclick="this.classList.add('${j===it.a?'correct':'wrong'}')">${op}</button>`).join('')}
-        </div>
-      </div>`).join('') + `</div>`;
-  } else if (s.type === 'size') {
-    const rows = [["🍎", [22, 42, 30]], ["🏠", [42, 24, 32]], ["⚽", [30, 22, 44]]];
-    arena.innerHTML = `<div class="quiz-wrap">` + rows.map(([em, szs]) => {
-      const target = s.mode==='big' ? Math.max(...szs) : Math.min(...szs);
-      return `<div class="quiz-row"><strong>Pilih:</strong><div style="display:flex;gap:14px;align-items:center;">` +
-        szs.map(sz => `<button class="opt-btn" style="font-size:${sz}px;" onclick="this.classList.add('${sz===target?'correct':'wrong'}')">${em}</button>`).join('') +
-        `</div></div>`;
-    }).join('') + `</div>`;
-  } else if (s.type === 'shadow') {
-    const rows = [["🐱",["🐻","🐱","🚀"],1], ["🚀",["🚀","🐟","🐰"],0], ["🐟",["🐱","🐟","🐻"],1]];
-    arena.innerHTML = `<div class="quiz-wrap">` + rows.map(([em, ops, ans]) => `
-      <div class="quiz-row">
-        <div class="big-emoji" style="filter:brightness(0);">${em}</div>
-        <div style="display:flex;gap:10px;">
-          ${ops.map((op,j) => `<button class="opt-btn" onclick="this.classList.add('${j===ans?'correct':'wrong'}')">${op}</button>`).join('')}
-        </div>
-      </div>`).join('') + `</div>`;
-  } else if (s.type === 'count') {
-    arena.innerHTML = `
-      <div style="background:#e0f2fe;border-radius:14px;padding:18px;font-size:2.1rem;text-align:center;letter-spacing:14px;line-height:1.8;margin-bottom:12px;">
-        🐟 ⭐ 🐳 🐟 ⛵<br>⭐ 🐟 ⛵ ⭐ 🐟<br>🐳 ⭐ 🐟 ⛵ ⭐
-      </div>
-      <div class="quiz-wrap">
-        <div class="quiz-row"><strong>Berapa jumlah 🐟 (Ikan)?</strong><div>${[4,5,6].map(n=>`<button class="opt-btn" onclick="this.classList.add('${n===5?'correct':'wrong'}')">${n}</button>`).join(' ')}</div></div>
-        <div class="quiz-row"><strong>Berapa jumlah ⭐ (Bintang)?</strong><div>${[4,5,6].map(n=>`<button class="opt-btn" onclick="this.classList.add('${n===5?'correct':'wrong'}')">${n}</button>`).join(' ')}</div></div>
-      </div>`;
-  } else if (s.type === 'cards') {
-    arena.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">` +
-      s.cards.map(c => `<button class="quiz-row" style="flex-direction:column;text-align:center;padding:18px;font-size:1rem;" onclick="this.style.background='#dcfce7';this.style.borderColor='#16a34a';">
-        <div style="font-size:1.15rem;margin-bottom:8px;">${c}</div><span style="font-size:0.82rem;color:var(--muted);">Ketuk jika sudah dicoba ✓</span>
-      </button>`).join('') + `</div>`;
-  } else if (s.type === 'memory') {
-    arena.innerHTML = `
-      <div id="memTop" style="background:#eff6ff;border:2px dashed var(--accent);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px;">
-        <div style="font-size:2.4rem;letter-spacing:16px;margin-bottom:10px;">🍎 🍌 🍇 🍊</div>
-        <button class="primary" onclick="document.getElementById('memTop').style.display='none';document.getElementById('memBot').style.display='block';">🙈 Sembunyikan & Mulai Pilih</button>
-      </div>
-      <div id="memBot" style="display:none;text-align:center;">
-        <p><strong>Ketuk 4 buah yang tadi kamu lihat!</strong></p>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
-          ${["🚗","🍎","🐟","🍊","🍌","⭐","🍇","🏠"].map(em => {
-            const ok = ["🍎","🍌","🍇","🍊"].includes(em);
-            return `<button class="opt-btn" style="font-size:2.2rem;padding:12px 20px;" onclick="this.classList.add('${ok?'correct':'wrong'}')">${em}</button>`;
-          }).join('')}
-        </div>
-      </div>`;
-  } else if (s.type === 'trace3') {
-    initCanvas((ctx,W,H) => {
-      const ys = [75, 185, 295, 400];
-      const L = ['🐱','🐰','🐻','🐟'], R = ['🏠','🌸','🌳','🐳'];
-      ctx.font = '38px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.strokeStyle='#94a3b8'; ctx.lineWidth=4; ctx.setLineDash([12,10]);
-      ys.forEach((y,i) => {
-        ctx.fillText(L[i], 55, y); ctx.fillText(R[i], W-55, y);
-        ctx.beginPath();
-        for (let x=110; x<=W-110; x+=6) {
-          const t=(x-110)/(W-220);
-          const dy = i===0?0 : i===1?-Math.sin(t*Math.PI*2)*32 : i===2?((Math.floor(t*8)%2)?-28:28) : Math.sin(t*Math.PI*4)*26;
-          if (x===110) ctx.moveTo(x,y+dy); else ctx.lineTo(x,y+dy);
-        }
-        ctx.stroke();
-      });
-      ctx.setLineDash([]);
-    });
-  } else if (s.type === 'bilateral' || s.type === 'lazy8') {
-    initCanvas((ctx,W,H) => {
-      ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.moveTo(W/2, 20); ctx.lineTo(W/2, H-20); ctx.stroke();
-      ctx.strokeStyle='#60a5fa'; ctx.lineWidth=5; ctx.setLineDash([12,10]);
-      if (s.type==='lazy8') {
-        ctx.beginPath();
-        for (let k=0; k<=120; k++) {
-          const t=k/120*Math.PI*2;
-          const x=W/2+290*Math.sin(t), y=H/2+130*Math.sin(2*t);
-          if (k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-        }
-        ctx.stroke();
-      } else {
-        [140, 320].forEach(cy => {
-          [-1,1].forEach(side => {
-            ctx.beginPath();
-            for (let k=0; k<=40; k++) {
-              const t=k/40;
-              const x=W/2 + side*(25+t*310), y=cy - Math.sin(t*Math.PI*2)*55;
-              if (k===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-            }
-            ctx.stroke();
-          });
-        });
-      }
-      ctx.setLineDash([]); ctx.fillStyle='#ef4444';
-      ctx.beginPath(); ctx.arc(W/2, H/2, 11, 0, Math.PI*2); ctx.fill();
-    });
-  } else if (s.type === 'dots') {
-    initCanvas((ctx,W,H) => {
-      const pts = [[220,390],[220,210],[160,210],[380,65],[600,210],[540,210],[540,390],[440,390],[440,280],[320,280]];
-      ctx.fillStyle='#2563eb'; ctx.font='bold 22px sans-serif';
-      pts.forEach(([x,y],i) => {
-        ctx.beginPath(); ctx.arc(x,y,8,0,Math.PI*2); ctx.fill();
-        ctx.fillText(String(i+1), x+14, y-8);
-      });
-    });
-  } else if (s.type === 'maze') {
-    initCanvas((ctx,W,H) => {
-      const n = s.n;
-      // Deterministic solvable maze via DFS
-      let seed = n*97 + 13;
-      const rand = () => { seed = (seed*16807)%2147483647; return (seed-1)/2147483646; };
-      const walls = Array.from({length:n},()=>Array.from({length:n},()=>[1,1,1,1]));
-      const vis = Array.from({length:n},()=>Array(n).fill(false));
-      const st = [[0,0]]; vis[0][0]=true;
-      const dirs = [[-1,0,0,2],[0,1,1,3],[1,0,2,0],[0,-1,3,1]];
-      while(st.length){
-        const [r,c] = st[st.length-1];
-        const nb = dirs.map(([dr,dc,d1,d2])=>[r+dr,c+dc,d1,d2]).filter(([nr,nc])=>nr>=0&&nr<n&&nc>=0&&nc<n&&!vis[nr][nc]);
-        if(nb.length){
-          const [nr,nc,d1,d2] = nb[Math.floor(rand()*nb.length)];
-          walls[r][c][d1]=0; walls[nr][nc][d2]=0; vis[nr][nc]=true; st.push([nr,nc]);
-        } else st.pop();
-      }
-      const cell = Math.min((W-60)/n, (H-40)/n);
-      const ox = (W-cell*n)/2, oy = (H-cell*n)/2;
-      ctx.fillStyle='#f8fafc'; ctx.fillRect(ox,oy,cell*n,cell*n);
-      ctx.strokeStyle='#1e293b'; ctx.lineWidth=Math.max(3, cell/14);
-      for(let r=0;r<n;r++) for(let c=0;c<n;c++){
-        const x1=ox+c*cell, y1=oy+r*cell, x2=x1+cell, y2=y1+cell;
-        const [wN,wE,wS,wW]=walls[r][c];
-        ctx.beginPath();
-        if(wN && !(r===0&&c===0)){ctx.moveTo(x1,y1);ctx.lineTo(x2,y1);}
-        if(wE){ctx.moveTo(x2,y1);ctx.lineTo(x2,y2);}
-        if(wS && !(r===n-1&&c===n-1)){ctx.moveTo(x1,y2);ctx.lineTo(x2,y2);}
-        if(wW){ctx.moveTo(x1,y1);ctx.lineTo(x1,y2);}
-        ctx.stroke();
-      }
-      ctx.font=`${Math.floor(cell*0.58)}px sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(s.s, ox+cell/2, oy+cell/2);
-      ctx.fillText(s.e, ox+(n-0.5)*cell, oy+(n-0.5)*cell);
-    });
-  } else if (s.type === 'symmetry' || s.type === 'copygrid') {
-    const isSym = s.type === 'symmetry';
-    const leftPat = isSym ? ['0-2','1-1','1-2','2-0','2-1','2-2','3-1','3-2'] : ['0-0','0-3','1-1','1-2','2-1','2-2','3-0','3-3'];
-    const target = isSym ? leftPat.map(k=>{const[r,c]=k.split('-').map(Number); return `${r}-${2-c}`;}) : leftPat;
-    let userSet = new Set();
-    function renderGrid() {
-      const cols = isSym ? 3 : 4;
-      let leftHTML = `<div style="display:grid;grid-template-columns:repeat(${cols},48px);gap:4px;">`;
-      let rightHTML = `<div style="display:grid;grid-template-columns:repeat(${cols},48px);gap:4px;">`;
-      for(let r=0;r<4;r++) for(let c=0;c<cols;c++){
-        const k=`${r}-${c}`;
-        leftHTML += `<div style="width:48px;height:48px;border-radius:8px;border:2px solid var(--border);background:${leftPat.includes(k)?'var(--accent)':'#fff'}"></div>`;
-        rightHTML += `<button style="width:48px;height:48px;padding:0;border-radius:8px;border:2px solid var(--border);background:${userSet.has(k)?'#16a34a':'#fff'}" onclick="toggleCell('${k}')"></button>`;
-      }
-      leftHTML+='</div>'; rightHTML+='</div>';
-      const ok = userSet.size === target.length && target.every(k=>userSet.has(k));
-      arena.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;">
-        <div><div style="text-align:center;font-weight:700;margin-bottom:6px;">Contoh</div>${leftHTML}</div>
-        <div style="font-size:1.8rem;">${isSym?'🪞':'➡️'}</div>
-        <div><div style="text-align:center;font-weight:700;margin-bottom:6px;">Jawabanmu</div>${rightHTML}</div>
-      </div><p style="text-align:center;font-weight:800;color:#16a34a;margin-top:12px;">${ok?'🎉 Hebat! Pola sudah tepat sekali!':''}</p>`;
-    }
-    window.toggleCell = k => { userSet.has(k)?userSet.delete(k):userSet.add(k); renderGrid(); };
-    renderGrid();
-  } else if (s.type === 'sudoku4') {
-    const syms = ['','🐟','⭐','⛵','🐳'];
-    const puz = [[0,4,2,3],[0,0,4,0],[3,0,1,0],[0,1,3,2]];
-    const sol = [[1,4,2,3],[2,3,4,1],[3,2,1,4],[4,1,3,2]];
-    const cur = puz.map(r=>r.slice());
-    function drawS() {
-      let html = `<div style="display:grid;grid-template-columns:repeat(4,66px);gap:4px;justify-content:center;">`;
-      let done = true;
-      for(let r=0;r<4;r++) for(let c=0;c<4;c++){
-        const fixed = puz[r][c]!==0;
-        if (cur[r][c]!==sol[r][c]) done=false;
-        html += `<button style="width:66px;height:66px;font-size:1.8rem;padding:0;background:${fixed?'#eff6ff':'#fff'};border:2px solid ${fixed?'var(--accent)':'var(--border)'};" ${fixed?'disabled':`onclick="cycleS(${r},${c})"`}>${syms[cur[r][c]]}</button>`;
-      }
-      html += `</div><p style="text-align:center;font-weight:800;color:#16a34a;margin-top:12px;">${done?'🎉 Sempurna! Sudoku 4×4 selesai!':'Ketuk kotak putih untuk mengganti gambar.'}</p>`;
-      arena.innerHTML = html;
-    }
-    window.cycleS = (r,c) => { cur[r][c] = (cur[r][c]%4)+1; drawS(); };
-    drawS();
-  }
-}
-
-function openReport() {
-  document.getElementById('repInfo').textContent = `Nama Anak: ${state.name || '(Belum diisi)'} • Kelompok Usia Aktif: ${state.age} Tahun`;
-  const rows = SESSIONS.filter(s => s.age === state.age).map(s => {
-    const o = state.obs[s.id] || 'Belum dinilai';
-    return `<tr><td><strong>${s.id}</strong></td><td>${s.title}</td><td>${s.skills}</td><td><strong>${o}</strong></td></tr>`;
-  }).join('');
-  document.getElementById('repBody').innerHTML = `<table><thead><tr><th>Kode</th><th>Aktivitas</th><th>Kemampuan</th><th>Observasi</th></tr></thead><tbody>${rows}</tbody></table>`;
-  document.getElementById('reportModal').style.display = 'flex';
-}
-function closeReport() { document.getElementById('reportModal').style.display = 'none'; }
-
-// === PWA: Online/Offline Status, Service Worker & Install Prompt ===
-function updateNet() {
-  const b = document.getElementById('netBadge');
-  b.textContent = navigator.onLine ? 'Online • Siap Offline' : 'Mode Offline Aktif';
-  b.className = 'pill ' + (navigator.onLine ? 'online' : 'offline');
-}
-window.addEventListener('online', updateNet);
-window.addEventListener('offline', updateNet);
-updateNet();
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-
-let deferredPrompt = null;
-const btnInstall = document.getElementById('btnInstall');
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  btnInstall.style.display = 'inline-block';
-});
-btnInstall.addEventListener('click', async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  btnInstall.style.display = 'none';
-});
-
-renderAll();
-</script>
+<div id="printRoot"></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
