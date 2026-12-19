@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrainFit Studio v4.0 — Peta Petualangan (4 Pulau, 10 Level & Literasi)</title>
-  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 4 pulau, 16 pos permainan, 10 level, dan multi-profil." />
+  <title>BrainFit Studio v4.0.1 — Peta Petualangan (4 Pulau, 10 Level & Literasi)</title>
+  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 4 pulau, 18 pos permainan, 10 level, dan multi-profil." />
   <meta name="theme-color" content="#246b59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -155,7 +155,7 @@
         <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border border-emerald-100 shadow-sm">
           <div class="w-9 h-9 rounded-xl bg-[#246b59] text-white flex items-center justify-center font-black text-xl">✳</div>
           <div>
-            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.0</div>
+            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.0.1</div>
             <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">4 Pulau • 10 Level • Literasi</div>
           </div>
         </div>
@@ -183,7 +183,7 @@
       </div>
 
       <div class="text-center text-xs font-extrabold text-emerald-900/70">
-        16 Pos Permainan • 10 Tingkat Kesulitan • Progres tersimpan otomatis di perangkat ini
+        18 Pos Permainan • 10 Tingkat Kesulitan • Progres tersimpan otomatis di perangkat ini
       </div>
     </div>
   </section>
@@ -203,7 +203,7 @@
             </div>
             <div class="flex items-center gap-1 text-xs font-extrabold text-amber-600 mt-0.5">
               <span id="routeStarIcon"></span>
-              <span><span id="routeTotalStars">0</span> / 48 Bintang</span>
+              <span><span id="routeTotalStars">0</span> / 54 Bintang (level aktif)</span>
             </div>
           </div>
         </div>
@@ -568,7 +568,7 @@
     }
 
     // =========================================================================
-    // 2. KONFIGURASI 4 PULAU, 16 POS PERMAINAN & 10 LEVEL KESULITAN
+    // 2. KONFIGURASI 4 PULAU, 18 POS PERMAINAN & 10 LEVEL KESULITAN
     // =========================================================================
     const LEVEL_NAMES = [
       'Pengenalan', 'Eksplorasi Awal', 'Dasar Ceria', 'Tantangan Ringan', 'Pengembangan',
@@ -580,7 +580,7 @@
       { id:'literacy', label:'🔤 Pulau Huruf & Angka', desc:'Menebalkan huruf & angka, pasangan besar-kecil, huruf awal benda, alfabet, dan berhitung.', color:'#0ea5e9', soft:'#e0f2fe' },
       { id:'visual',   label:'👀 Pulau Visual & Memori', desc:'Melatih ketelitian mata, siluet bayangan, dan memori kerja visual.', color:'#8b5cf6', soft:'#ede9fe' },
       { id:'logic',    label:'🧩 Pulau Pola & Logika', desc:'Pengenalan pola, perbandingan ukuran, aritmetika, dan rotasi arah.', color:'#f59e0b', soft:'#fef3c7' },
-      { id:'canvas',   label:'🎨 Pulau Kanvas & Labirin', desc:'Motorik halus menebalkan garis, Lazy 8 dua tangan, dan labirin acak 4×4 s.d. 11×11.', color:'#10b981', soft:'#dcfce7' }
+      { id:'canvas',   label:'🎨 Pulau Kanvas & Labirin', desc:'Motorik halus menebalkan garis, Lazy 8, dan labirin acak 4×4 s.d. 13×13.', color:'#10b981', soft:'#dcfce7' }
     ];
 
     const STATIONS = [
@@ -593,13 +593,15 @@
       { id:'match',        island:'visual',   pos:7, name:'Cari Pasangan',               tag:'Sama Persis',  emblem:'bunny',  type:'quiz',          bg:'#ede9fe', border:'#c4b5fd' },
       { id:'odd',          island:'visual',   pos:8, name:'Temukan yang Berbeda',        tag:'Beda Sendiri', emblem:'fish',   type:'quiz',          bg:'#ffedd5', border:'#fdba74' },
       { id:'shadow',       island:'visual',   pos:9, name:'Cocokkan Bayangan',           tag:'Tebak Siluet', emblem:'car',    type:'quiz',          bg:'#e2e8f0', border:'#94a3b8' },
-      { id:'memory',       island:'visual',   pos:10,name:'Memori Visual',               tag:'Ingat & Tutup',emblem:'bear',   type:'quiz',          bg:'#fae8ff', border:'#e879f9' },
-      { id:'pattern',      island:'logic',    pos:11,name:'Lanjutkan Pola',              tag:'AB / AAB / ABC',emblem:'sun',   type:'quiz',          bg:'#dcfce7', border:'#86efac' },
-      { id:'size',         island:'logic',    pos:12,name:'Besar & Kecil',               tag:'Banding Ukuran',emblem:'tree',  type:'quiz',          bg:'#fef3c7', border:'#fcd34d' },
-      { id:'math_seq',     island:'logic',    pos:13,name:'Urutan Angka & Hitung Cepat', tag:'Logika Angka', emblem:'ball',   type:'quiz',          bg:'#e0e7ff', border:'#a5b4fc' },
-      { id:'rotation',     island:'logic',    pos:14,name:'Rotasi & Arah Panah',         tag:'Putar 90°–180°',emblem:'rocket',type:'quiz',          bg:'#e0f2fe', border:'#7dd3fc' },
-      { id:'trace_lines',  island:'canvas',   pos:15,name:'Tebalkan Garis & Lazy 8',     tag:'Motorik 2 Tangan',emblem:'flower',type:'canvas_lines',bg:'#d1fae5', border:'#6ee7b7' },
-      { id:'maze',         island:'canvas',   pos:16,name:'Labirin Petualangan',         tag:'4×4 s.d. 11×11',emblem:'bunny', type:'canvas_maze', bg:'#fef3c7', border:'#fbbf24' }
+      { id:'memory',       island:'visual',   pos:10,name:'Memori Urutan Gambar',        tag:'Ingat & Tutup',emblem:'bear',   type:'quiz',          bg:'#fae8ff', border:'#e879f9' },
+      { id:'memory_flip',  island:'visual',   pos:11,name:'Buka Kartu Pasangan',         tag:'Kartu Memori', emblem:'star',   type:'memory_flip',   bg:'#e0e7ff', border:'#818cf8' },
+      { id:'memory_pos',   island:'visual',   pos:12,name:'Ingat Posisi Benda',          tag:'Memori Spasial',emblem:'apple', type:'memory_pos',    bg:'#fce7f3', border:'#f472b6' },
+      { id:'pattern',      island:'logic',    pos:13,name:'Lanjutkan Pola',              tag:'AB / AAB / ABC',emblem:'sun',   type:'quiz',          bg:'#dcfce7', border:'#86efac' },
+      { id:'size',         island:'logic',    pos:14,name:'Besar & Kecil',               tag:'Banding Ukuran',emblem:'tree',  type:'quiz',          bg:'#fef3c7', border:'#fcd34d' },
+      { id:'math_seq',     island:'logic',    pos:15,name:'Urutan Angka & Hitung Cepat', tag:'Logika Angka', emblem:'ball',   type:'quiz',          bg:'#e0e7ff', border:'#a5b4fc' },
+      { id:'rotation',     island:'logic',    pos:16,name:'Rotasi & Arah Panah',         tag:'Putar 90°–180°',emblem:'rocket',type:'quiz',          bg:'#e0f2fe', border:'#7dd3fc' },
+      { id:'trace_lines',  island:'canvas',   pos:17,name:'Tebalkan Garis & Lazy 8',     tag:'Motorik halus',emblem:'flower',type:'canvas_lines',bg:'#d1fae5', border:'#6ee7b7' },
+      { id:'maze',         island:'canvas',   pos:18,name:'Labirin Petualangan',         tag:'4×4 s.d. 13×13',emblem:'bunny', type:'canvas_maze', bg:'#fef3c7', border:'#fbbf24' }
     ];
 
     const CHEER_OK = ['✨ Hebat! Benar sekali!', '🌟 Pintar sekali!', '🎉 Keren! Jawabanmu tepat!', '👏 Luar biasa! Mantap!'];
@@ -624,6 +626,10 @@
     };
 
     let session = { stationId:null, questions:[], qIndex:0, answers:{}, memHidden:{}, mistakes:0 };
+    let memState = {
+      cards:[], flipped:[], matched:new Set(), lock:false, peek:false, cols:2, msg:'', timer:null,
+      round:0, totalRounds:3, gridRows:2, gridCols:2, targets:new Set(), found:new Set(), wrongCell:null, phase:'show', icon:'star'
+    };
     let canvasState = {
       strokes:[], activeStroke:null, color:'#246b59', itemIndex:0, items:[],
       tracePts:[], traceZones:[], traceCovered:new Set(), traceProgress:0, tracePrecision:1, traceMsg:'', traceDone:{}, traceAutoLock:false, traceSpoken:'',
@@ -777,36 +783,9 @@
       if (!appData.promptManual) appData.promptMode = ['3','4','5'].includes(p.age) ? 'visual' : 'text';
       playSound('ding'); renderRouteScreen(); showScreen('screenRoute');
     }
-    function exitArenaToRoute() { renderRouteScreen(); showScreen('screenRoute'); }
-
-    function renderProfileScreen() {
-      const grid = document.getElementById('profileCardsGrid');
-      const cards = appData.profiles.map(p => {
-        const active = p.id === appData.activeProfileId;
-        const totalStars = Object.values(p.stars || {}).reduce((a, b) => a + b, 0);
-        return `
-          <div onclick="selectProfile('${p.id}')" class="relative cursor-pointer rounded-3xl p-4 sm:p-5 bg-white/95 backdrop-blur transition-all flex flex-col items-center text-center gap-2
-            ${active ? 'border-[3px] border-[#246b59] bg-[#eef9f4] shadow-lg scale-[1.03]' : 'border-2 border-white shadow-md hover:border-emerald-300'}">
-            ${active ? '<span class="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#246b59] text-white text-xs font-black flex items-center justify-center shadow">✓</span>' : ''}
-            <button onclick="event.stopPropagation(); openProfileModal('${p.id}')" title="Edit profil"
-              class="absolute top-3 left-3 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center">✎</button>
-            <div class="w-20 h-20 rounded-2xl bg-[#f6faf7] border border-emerald-100 flex items-center justify-center mt-2">
-              ${renderSVG(p.avatar, 66)}
-            </div>
-            <div class="font-black text-lg text-slate-800 leading-tight mt-0.5">${p.name}</div>
-            <div class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-[#246b59]">${AGE_LABELS[p.age] || p.age}</div>
-            <div class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-600">
-              ${renderSVG('starFilled', 16)} <span>${totalStars} Bintang</span>
-            </div>
-          </div>`;
-      }).join('');
-
-      const addCard = `
-        <button onclick="openProfileModal(null)" class="rounded-3xl p-5 bg-white/75 backdrop-blur border-2 border-dashed border-emerald-400/70 hover:border-[#246b59] hover:bg-white transition flex flex-col items-center justify-center gap-2 text-[#246b59] min-h-[195px]">
-          <div class="w-14 h-14 rounded-2xl bg-[#e6f4ef] flex items-center justify-center text-3xl font-black">+</div>
-          <div class="font-black text-base">Tambah Profil</div>
-        </button>`;
-      grid.innerHTML = cards + addCard;
+    function exitArenaToRoute() {
+      clearTimeout(memState.timer);
+      renderRouteScreen(); showScreen('screenRoute');
     }
 
     function selectProfile(id) {
@@ -880,7 +859,7 @@
 
     function renderRouteScreen() {
       const p = getActiveProfile();
-      const totalStars = Object.values(p.stars || {}).reduce((a, b) => a + b, 0);
+      const totalStars = STATIONS.reduce((a,g)=>a+Number(p.levelStars?.[g.id]?.[appData.level]||0),0);
       document.getElementById('routeAvatar').innerHTML = renderSVG(p.avatar, 38);
       document.getElementById('routePlayerName').textContent = p.name;
       document.getElementById('routePlayerAge').textContent = AGE_LABELS[p.age] || p.age;
@@ -911,7 +890,7 @@
       document.getElementById('islandTabs').innerHTML = ISLANDS.map(isl => {
         const active = isl.id === appData.activeIsland;
         const islandStations = STATIONS.filter(s => s.island === isl.id);
-        const islandStars = islandStations.reduce((acc, s) => acc + ((p.stars && p.stars[s.id]) ? p.stars[s.id] : 0), 0);
+        const islandStars = islandStations.reduce((acc, s) => acc + Number(p.levelStars?.[s.id]?.[appData.level]||0), 0);
         const maxStars = islandStations.length * 3;
         return `
           <button onclick="selectIsland('${isl.id}')" class="group relative rounded-3xl overflow-hidden border-[3px] text-left transition-all bg-white shadow-sm hover:shadow-lg
@@ -935,7 +914,7 @@
 
       const list = STATIONS.filter(s => s.island === activeIsl.id);
       document.getElementById('routeStationsGrid').innerHTML = list.map((g, idx) => {
-        const earned = (p.stars && p.stars[g.id]) ? p.stars[g.id] : 0;
+        const earned = Number(p.levelStars?.[g.id]?.[appData.level]||0);
         const alignRight = idx % 2 === 1;
         const starsHTML = [1,2,3].map(n => renderSVG(n <= earned ? 'starFilled' : 'starEmpty', 20)).join('');
         return `
@@ -999,183 +978,105 @@
       return { n, walls };
     }
 
+    // v4.0.1: 10 distinct difficulty configurations; all 18 existing stations.
+    const LEVEL_CONFIG = Array.from({length:10},(_,i)=>({
+      level:i+1, choices:2+i, questions:4+Math.floor(i/3),
+      pairs:i+2, flipPreview:5000-i*250,
+      gridRows:[2,2,2,3,3,3,4,4,4,4][i],
+      gridCols:[2,3,4,3,4,4,4,4,5,5][i],
+      targets:i+1, posPreview:5000-i*200,
+      mazeSize:i+4, coverRadius:36-i*1.4, corridorRadius:52-i*1.6,
+      coverage:0.74+i*0.018, precision:0.55+i*0.037, zoneCov:0.50+i*0.035
+    }));
+    const cfg = level => LEVEL_CONFIG[Math.max(0,Math.min(9,Number(level)-1))] || LEVEL_CONFIG[0];
+    const ALPHA='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const PATTERNS=[[0,1],[0,0,1],[0,1,1],[0,1,2],[0,0,1,1],[0,1,2,1],[0,0,1,2],[0,1,2,2],[0,1,2,3],[0,1,0,2,3]];
+    const SIMILAR={apple:['ball','sun','flower'],ball:['apple','sun','star'],cat:['bunny','bear','fish'],bunny:['cat','bear','flower'],bear:['cat','bunny','tree'],fish:['rocket','car','bunny'],rocket:['car','fish','tree'],car:['rocket','fish','ball'],star:['sun','flower','ball'],flower:['star','tree','sun'],tree:['flower','bear','rocket'],sun:['ball','star','apple']};
     function generateQuizSession(stationId, level) {
-      const numQ = level <= 4 ? 4 : level <= 7 ? 5 : 6;
-      const numOpts = level <= 2 ? 2 : level <= 5 ? 3 : 4;
-      const list = [];
-
-      for (let i = 0; i < numQ; i++) {
-        const pool = shuffle(ALL_OBJECTS);
-        let q = { id:stationId, kind:'svg', cue:'', prompt:'', spoken:'', display:[], options:[], answer:'' };
-
-        if (stationId === 'case_match') {
-          q.kind = 'text';
-          const confusables = { b:['d','p','q'], d:['b','p','q'], p:['q','b','d'], q:['p','b','d'], m:['n','u','w'], n:['m','u','h'], i:['l','j','t'], l:['i','t','j'] };
-          const letters = level <= 3 ? ['A','B','C','E','H','M','O','S','T']
-                        : level <= 7 ? 'ABCDEFGHJKLMNPQRSTVWXYZ'.split('')
-                        : ['B','D','P','Q','M','N','I','L','G','R','F','H'];
-          const upper = letters[(i * 3 + rand(letters.length)) % letters.length];
-          const lower = upper.toLowerCase();
-          q.cue = `${upper} ➔ ?`;
-          q.prompt = `Pilih huruf kecil yang berpasangan dengan huruf ${upper}!`;
-          q.spoken = `Ayo cari huruf kecil yang berpasangan dengan huruf ${upper}!`;
-          q.display = [upper];
-          q.answer = lower;
-          let distractors = (level >= 8 && confusables[lower])
-            ? [...confusables[lower]]
-            : shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(c => c !== lower));
-          q.options = shuffle([lower, ...distractors.filter(c => c !== lower).slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'initial_letter') {
-          q.kind = 'initial';
-          const obj = pool[0], meta = OBJECT_META[obj];
-          q.cue = `🔤 ${meta.name} ➔ ?`;
-          q.prompt = `Apa huruf awal dari gambar ${meta.name}?`;
-          q.spoken = `Ini gambar ${meta.name}. Apa huruf awal kata ${meta.name}?`;
-          q.display = [obj];
-          q.answer = meta.initial;
-          const others = shuffle('ABCDEFGHIJKLMNOPRSTU'.split('').filter(c => c !== meta.initial));
-          q.options = shuffle([meta.initial, ...others.slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'alpha_seq') {
-          q.kind = 'text';
-          const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-          if (level <= 4) {
-            const st = rand(level <= 2 ? 6 : 16);
-            q.display = [alpha[st], alpha[st+1], alpha[st+2], '?'];
-            q.answer = alpha[st+3];
-          } else if (level <= 7) {
-            const st = 4 + rand(15);
-            const rev = i % 2 === 1;
-            q.display = rev ? [alpha[st], alpha[st-1], alpha[st-2], '?'] : [alpha[st], alpha[st+1], alpha[st+2], '?'];
-            q.answer = rev ? alpha[st-3] : alpha[st+3];
-          } else {
-            const st = rand(14);
-            q.display = [alpha[st], alpha[st+2], alpha[st+4], '?'];
-            q.answer = alpha[st+6];
+      const c=cfg(level),lv=c.level,list=[];
+      for(let i=0;i<c.questions;i++){
+        const pool=shuffle(ALL_OBJECTS), obj=pool[0], meta=OBJECT_META[obj];
+        const q={id:stationId,kind:'svg',cue:'',prompt:'',spoken:'',display:[],options:[],answer:''};
+        const options=(ans,others,n)=>{q.answer=String(ans);q.options=shuffle([q.answer,...[...new Set(others.map(String))].filter(x=>x!==q.answer).slice(0,n-1)]);};
+        const numberOpts=(ans,n)=>options(ans,shuffle(Array.from({length:24},(_,k)=>Math.max(0,ans-12)+k)).filter(v=>v!==ans),n);
+        const similarity=(id)=>[...(lv>=4?(SIMILAR[id]||[]):[]),...shuffle(pool.filter(x=>x!==id))];
+        const set=(cue,prompt)=>{q.cue=cue;q.prompt=prompt;q.spoken=prompt;};
+        if(stationId==='case_match'){
+          q.kind='text';
+          const letters=['IOT','IOTLCE','ABCEMOST','ABCDEFGHIJKLMNOPQRSTUVWXYZ','ABCDEFGHIJKLMNOPQRSTUVWXYZ','BDPQMNILGHRF','BDPQMNILGHRF','BDPQMNILGHRF','BDPQMNILGHRF','BDPQMNILGHRF'][lv-1].split('');
+          const u=pick(letters),reverse=lv>=5&&(i%2===1||lv>=9),from=reverse?u.toLowerCase():u,to=reverse?u:u.toLowerCase();
+          const conf={B:'DPQR',D:'BPQO',P:'BDQR',Q:'BPDG',M:'NWUH',N:'MHUW',I:'LJT',L:'IJTF'};
+          const ds=[...(lv>=6?(conf[u]||'').split(''):[]),...shuffle(ALPHA)];
+          q.display=[from];set(from+' ➔ ?','Pilih huruf '+(reverse?'besar':'kecil')+' pasangan dari '+from+'!');
+          options(to,ds.map(x=>reverse?x:x.toLowerCase()),Math.min(6,2+Math.floor((lv-1)/2))+(lv===10?1:0));
+        }else if(stationId==='initial_letter'){
+          q.kind='initial';q.display=[obj];
+          set('🔤 Huruf awal?', 'Apa huruf awal dari gambar '+meta.name+'?');
+          if(lv>=6) q.spoken='Dengarkan: '+meta.name+'. Pilih huruf awalnya.';
+          const lower=lv>=8;const ans=lower?meta.initial.toLowerCase():meta.initial;
+          const close=shuffle([...new Set(Object.values(OBJECT_META).map(x=>x.initial))]);
+          const opts=[...(lv>=4?close:[]),...shuffle(ALPHA)].map(x=>lower?x.toLowerCase():x);
+          options(ans,opts,c.choices);
+        }else if(stationId==='alpha_seq'){
+          q.kind='text';
+          const rules=[[1,3,0],[1,4,0],[1,5,0],[-1,4,0],[-1,5,1],[2,4,0],[2,5,1],[-2,5,1],[3,5,1],[-3,6,1]];
+          const [step,len,inside]=rules[lv-1],span=Math.abs(step)*(len-1),base=rand(26-span)+(step<0?span:0);
+          const seq=Array.from({length:len},(_,j)=>ALPHA[base+j*step]),blank=inside?1+rand(len-2):len-1;
+          q.display=seq.map((v,j)=>j===blank?'?':v);set('🔤 Urutan huruf','Huruf apa yang hilang?');
+          options(seq[blank],shuffle(ALPHA),Math.min(6,2+Math.floor((lv-1)/2)));
+        }else if(stationId==='count_num'){
+          q.kind='count';const n=lv+1+rand(lv+1),extras=lv>=5?lv-4:0;
+          q.display=shuffle([...Array(n).fill(obj),...Array.from({length:extras},(_,j)=>pool[1+j%(pool.length-1)])]);
+          set('Hitung: '+meta.name,'Ada berapa '+meta.name+'? Hitung hanya gambar ini.');numberOpts(n,Math.min(6,2+Math.floor((lv-1)/2)));
+        }else if(stationId==='match'||stationId==='shadow'){
+          q.kind=stationId==='shadow'?'shadow':'svg';q.display=[obj];
+          set(stationId==='shadow'?'👤 = ?':'👀 = ?',stationId==='shadow'?'Pilih gambar yang cocok dengan bayangan ini!':'Pilih gambar yang sama persis dengan contoh!');
+          options(obj,similarity(obj),c.choices);
+        }else if(stationId==='odd'){
+          // Each distractor occurs exactly twice. Only one object has no partner.
+          const pairs=lv;
+          q.display=shuffle([obj,...pool.slice(1,pairs+1).flatMap(x=>[x,x])]);
+          set('🔍 Cari yang sendiri','Pilih gambar yang hanya muncul satu kali!');options(obj,pool.slice(1,pairs+1),pairs+1);
+        }else if(stationId==='memory'){
+          q.kind='memory';const len=lv+2,seq=pool.slice(0,len),pos=rand(len);
+          q.display=seq;set('👀 ➔ 🙈 ➔ #'+(pos+1),'Ingat urutannya, tutup gambar, lalu pilih gambar ke-'+(pos+1)+'!');
+          options(seq[pos],lv>=3?shuffle(seq.filter(x=>x!==seq[pos])).concat(pool):pool,Math.min(6,2+Math.floor((lv-1)/2)));
+        }else if(stationId==='pattern'){
+          const pat=PATTERNS[lv-1].map(j=>pool[j]),len=pat.length*2+rand(pat.length);
+          const seq=Array.from({length:len+1},(_,j)=>pat[j%pat.length]),blank=lv>=6?pat.length+rand(len-pat.length+1):len;
+          q.display=seq.map((v,j)=>j===blank?'questionMark':v);set('➡️ Pola ➔ ?','Gambar apa yang hilang dari pola berulang ini?');
+          options(seq[blank],[...shuffle([...new Set(pat)]),...pool],Math.min(6,2+Math.floor((lv-1)/2)));
+        }else if(stationId==='size'){
+          q.kind='size';q.sizeItem=obj;
+          const n=lv<=8?2+Math.floor((lv-1)/2):6,range=92-(lv-1)*5;
+          const sizes=Array.from({length:n},(_,j)=>String(Math.round(38+(range*j)/(n-1))));
+          const target=lv>=7?pick([1,n-2]):i%2===0?n-1:0;
+          const rank=n-target;const desc=target===0?'PALING KECIL':target===n-1?'PALING BESAR':'KE-'+rank+' TERBESAR';
+          set(desc,'Pilih gambar ukuran '+desc+'!');options(sizes[target],sizes,n);
+        }else if(stationId==='math_seq'){
+          q.kind='text';
+          if(i%2===0){
+            const step=[1,2,3,-2,4,-3,5,-5,7,9][lv-1],len=lv>=7?5:4,base=1+rand(lv*3)+(step<0?Math.abs(step)*(len-1):0);
+            const seq=Array.from({length:len},(_,j)=>base+j*step),blank=lv>=8?1+rand(len-2):len-1;
+            q.display=seq.map((v,j)=>j===blank?'?':v);set('🔢 Urutan angka','Angka apa yang hilang?');numberOpts(seq[blank],Math.min(6,2+Math.floor((lv-1)/2)));
+          }else{
+            const op=lv<=2?'+':lv<=5?pick(['+','−']):lv<=8?pick(['+','−','×']):pick(['+','−','×','÷']);
+            const max=4+lv*3;let a=1+rand(max),b=1+rand(lv+2),ans;
+            if(op==='−'&&b>a)[a,b]=[b,a];
+            if(op==='×'){a=2+rand(lv);b=2+rand(lv);}
+            if(op==='÷'){b=2+rand(lv);a=b*(2+rand(lv));}
+            ans=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b;
+            q.display=[a,op,b,'=','?'];set('🔢 Hitung','Berapa hasil dari '+a+' '+op+' '+b+'?');numberOpts(ans,Math.min(6,2+Math.floor((lv-1)/2)));
           }
-          q.cue = 'A B C ➔ ?';
-          q.prompt = 'Huruf apa yang tepat untuk melanjutkan urutan ini?';
-          q.spoken = 'Ayo lihat urutan hurufnya. Huruf apa ya yang selanjutnya?';
-          const others = shuffle(alpha.filter(c => c !== q.answer));
-          q.options = shuffle([q.answer, ...others.slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'count_num') {
-          q.kind = 'count';
-          const maxN = Math.min(15, 2 + Math.ceil(level * 1.3));
-          const n = 1 + rand(maxN);
-          q.cue = '👆 1 2 3 = ?';
-          q.prompt = `Ada berapa banyak ${OBJECT_META[pool[0]].name}?`;
-          q.spoken = `Ayo kita hitung bersama, ada berapa ${OBJECT_META[pool[0]].name} di kotak ini?`;
-          q.display = Array(n).fill(pool[0]);
-          q.answer = String(n);
-          const near = shuffle([n-2, n-1, n+1, n+2, n+3].filter(x => x >= 1 && x !== n).map(String));
-          q.options = shuffle([q.answer, ...near.slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'match') {
-          q.cue = '👀 = ?';
-          q.prompt = 'Pilih gambar yang sama persis dengan contoh!';
-          q.spoken = 'Ayo cari gambar yang sama persis dengan contoh di atas!';
-          q.display = [pool[0]];
-          q.answer = pool[0];
-          q.options = shuffle([pool[0], ...pool.slice(1, numOpts)]);
-        }
-        else if (stationId === 'odd') {
-          const cnt = Math.min(6, 3 + Math.floor(level / 3));
-          q.cue = '🔍 ≠ ?';
-          q.prompt = 'Pilih satu gambar yang berbeda sendiri!';
-          q.spoken = 'Lihat baik-baik, ayo pilih satu gambar yang berbeda sendiri!';
-          q.display = shuffle([...Array(cnt - 1).fill(pool[0]), pool[1]]);
-          q.answer = pool[1];
-          q.options = shuffle([pool[0], pool[1]]);
-        }
-        else if (stationId === 'shadow') {
-          q.kind = 'shadow';
-          q.cue = '👤 = ?';
-          q.prompt = 'Pilih gambar yang cocok dengan bayangan gelap ini!';
-          q.spoken = 'Mana ya gambar yang cocok dengan bayangan gelap ini?';
-          q.display = [pool[0]];
-          q.answer = pool[0];
-          q.options = shuffle([pool[0], ...pool.slice(1, numOpts)]);
-        }
-        else if (stationId === 'memory') {
-          q.kind = 'memory';
-          const len = Math.min(5, 2 + Math.ceil(level / 3));
-          const seq = pool.slice(0, len);
-          const pos = rand(len);
-          q.cue = `👀 ➔ 🙈 ➔ #${pos + 1}`;
-          q.prompt = `Ingat urutannya, tutup gambar, lalu pilih gambar ke-${pos + 1}!`;
-          q.spoken = `Ayo ingat urutan gambarnya dulu. Jika sudah ingat, tekan tombol tutup gambar, lalu pilih gambar nomor ${pos + 1}!`;
-          q.display = seq;
-          q.answer = seq[pos];
-          q.options = shuffle([q.answer, ...pool.filter(x => x !== q.answer).slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'pattern') {
-          const pat = level <= 2 ? [pool[0], pool[1]]
-                    : level <= 5 ? [pool[0], pool[0], pool[1]]
-                    : level <= 8 ? [pool[0], pool[1], pool[2]]
-                    : [pool[0], pool[0], pool[1], pool[1]];
-          const len = pat.length * 2;
-          q.cue = '➡️ ➡️ ?';
-          q.prompt = 'Gambar apa yang berikutnya?';
-          q.spoken = 'Ayo lihat urutannya. Gambar apa ya yang selanjutnya?';
-          q.display = Array.from({ length: len }, (_, k) => pat[k % pat.length]).concat('questionMark');
-          q.answer = pat[len % pat.length];
-          q.options = shuffle([q.answer, ...pool.filter(x => x !== q.answer).slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'size') {
-          q.kind = 'size';
-          const askBig = i % 2 === 0;
-          q.cue = askBig ? '⬆️ Paling Besar' : '⬇️ Paling Kecil';
-          q.prompt = askBig ? 'Pilih gambar yang ukurannya PALING BESAR!' : 'Pilih gambar yang ukurannya PALING KECIL!';
-          q.spoken = askBig ? 'Ayo pilih gambar yang ukurannya paling besar!' : 'Ayo pilih gambar yang ukurannya paling kecil!';
-          q.sizeItem = pool[0];
-          const sizes = level <= 3 ? ['42','92'] : level <= 6 ? ['38','62','94'] : ['34','52','72','96'];
-          q.answer = askBig ? sizes[sizes.length - 1] : sizes[0];
-          q.options = shuffle(sizes);
-        }
-        else if (stationId === 'math_seq') {
-          q.kind = 'text';
-          if (i % 2 === 0) {
-            const step = level <= 3 ? 1 : level <= 6 ? 2 : 2 + rand(4);
-            const st = 1 + rand(level * 2);
-            q.cue = '1 2 3 ➔ ?';
-            q.prompt = 'Angka apa yang berikutnya?';
-            q.spoken = 'Lihat urutan angkanya. Angka berapa ya yang selanjutnya?';
-            q.display = [st, st+step, st+step*2, '?'];
-            q.answer = String(st + step * 3);
-          } else {
-            const max = 2 + level * 2;
-            let a = 1 + rand(max), b = 1 + rand(Math.min(9, max));
-            const isSub = level >= 4 && i % 3 === 1;
-            if (isSub && b > a) [a, b] = [b, a];
-            const ans = isSub ? a - b : a + b;
-            q.cue = isSub ? '➖ Hitung' : '➕ Hitung';
-            q.prompt = `Berapa hasil dari ${a} ${isSub ? '−' : '+'} ${b}?`;
-            q.spoken = `Berapa hasil dari ${a} ${isSub ? 'dikurangi' : 'ditambah'} ${b}?`;
-            q.display = [a, isSub ? '−' : '+', b, '=', '?'];
-            q.answer = String(ans);
-          }
-          const ansNum = Number(q.answer);
-          const near = shuffle([ansNum-2, ansNum-1, ansNum+1, ansNum+2, ansNum+3].filter(x => x >= 0 && x !== ansNum).map(String));
-          q.options = shuffle([q.answer, ...near.slice(0, numOpts - 1)]);
-        }
-        else if (stationId === 'rotation') {
-          q.kind = 'text';
-          const dirs = ['⬆️','➡️','⬇️','⬅️'];
-          const idx = rand(4);
-          const steps = level <= 3 ? 0 : level <= 6 ? 1 : pick([1, 2, 3]);
-          const ans = dirs[(idx + steps) % 4];
-          q.cue = steps === 0 ? '➡️ = ?' : steps === 1 ? '↻ 90°' : steps === 2 ? '↻ 180°' : '↺ 90°';
-          q.prompt = steps === 0 ? 'Pilih panah yang arahnya SAMA!'
-                   : steps === 1 ? 'Jika panah diputar 90° searah jarum jam, jadi ke mana?'
-                   : steps === 2 ? 'Jika panah diputar berbalik arah (180°), jadi ke mana?'
-                   : 'Jika panah diputar 90° berlawanan jarum jam, jadi ke mana?';
-          q.spoken = q.prompt;
-          q.display = [dirs[idx]];
-          q.answer = ans;
-          q.options = shuffle(dirs.slice(0, Math.max(3, numOpts)).includes(ans) ? dirs.slice(0, Math.max(3, numOpts)) : dirs);
-        }
+        }else if(stationId==='rotation'){
+          q.kind='text';const dirs=lv>=7?['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️']:['⬆️','➡️','⬇️','⬅️'];
+          const turns=[[0],[1],[-1],[2],[1,1],[2,-1],[1],[1,-2],[3,2],[-1,3,-2]][lv-1],unit=360/dirs.length,idx=rand(dirs.length);
+          const sum=turns.reduce((a,b)=>a+b,0),ans=dirs[((idx+sum)%dirs.length+dirs.length)%dirs.length];
+          const instruction=turns.map(t=>t===0?'tanpa putaran':(t>0?'↻ ':'↺ ')+Math.abs(t)*unit+'°').join(' lalu ');
+          q.display=[dirs[idx]];set(instruction,'Putar panah: '+instruction+'. Pilih arah akhirnya.');
+          q.spoken='Putar panah '+turns.map(t=>t===0?'tanpa putaran':Math.abs(t)*unit+' derajat '+(t>0?'searah':'berlawanan arah')+' jarum jam').join(', lalu ')+'.';
+          options(ans,shuffle(dirs),dirs.length);
+        }else throw new Error('Pos tidak dikenal: '+stationId);
         list.push(q);
       }
       return list;
@@ -1193,8 +1094,11 @@
       appData.promptManual = true;
       saveData(); syncPromptBtn();
       const st = STATIONS.find(s => s.id === session.stationId);
-      if (st && st.type !== 'quiz') renderCanvasArena(false);
-      else renderArena(false);
+      if (!st) return;
+      if (st.type === 'quiz') renderArena(false);
+      else if (st.type === 'memory_flip') renderMemoryFlipArena(false);
+      else if (st.type === 'memory_pos') renderMemoryPosArena(false);
+      else renderCanvasArena(false);
     }
     function changeArenaLevel(lv) {
       appData.level = Number(lv);
@@ -1205,7 +1109,9 @@
     function startStation(stationId) {
       const st = STATIONS.find(s => s.id === stationId);
       if (!st) return;
+      clearTimeout(memState.timer);
       session.stationId = stationId;
+      session.runId=(session.runId||0)+1;
       session.qIndex = 0;
       session.answers = {};
       session.memHidden = {};
@@ -1218,6 +1124,14 @@
         session.questions = generateQuizSession(stationId, appData.level);
         showScreen('screenArena');
         renderArena(true);
+      } else if (st.type === 'memory_flip') {
+        initMemoryFlip(appData.level);
+        showScreen('screenArena');
+        renderMemoryFlipArena(true);
+      } else if (st.type === 'memory_pos') {
+        initMemoryPos(appData.level);
+        showScreen('screenArena');
+        renderMemoryPosArena(true);
       } else {
         initCanvasStation(st);
         showScreen('screenArena');
@@ -1328,7 +1242,7 @@
     }
     function chooseQuizAnswer(val) {
       const q = session.questions[session.qIndex];
-      if (session.answers[session.qIndex] === q.answer) return;
+      if (!q || !q.options.includes(val) || (q.kind==='memory' && !session.memHidden[session.qIndex]) || session.answers[session.qIndex] === q.answer) return;
       session.answers[session.qIndex] = val;
       if (val === q.answer) {
         playSound('ding'); launchConfetti(16); renderArena(false);
@@ -1337,6 +1251,261 @@
         session.mistakes++; playSound('try'); renderArena(false);
         speak(CHEER_TRY[session.qIndex % CHEER_TRY.length].replace(/[^\w\s!,]/g, ''));
       }
+    }
+
+    // --- A2. GAME MEMORI BARU 1: BUKA KARTU PASANGAN (MEMORY FLIP) ---
+    function initMemoryFlip(level) {
+      clearTimeout(memState.timer);
+      const pairs = cfg(level).pairs;
+      memState.cols = pairs <= 2 ? 2 : pairs === 3 ? 3 : 4;
+      const chosen = shuffle(ALL_OBJECTS).slice(0, pairs);
+      memState.cards = shuffle([...chosen, ...chosen]);
+      memState.flipped = [];
+      memState.matched = new Set();
+      memState.lock = true;
+      memState.peek = true;
+      memState.msg = '👀 Ayo intip dan ingat letak pasangan gambarnya!';
+      memState.timer = setTimeout(() => {
+        memState.peek = false;
+        memState.lock = false;
+        memState.msg = '';
+        if (session.stationId === 'memory_flip') renderMemoryFlipArena(false);
+      }, cfg(level).flipPreview);
+    }
+
+    function peekMemoryFlip() {
+      if (memState.lock || memState.peek) return;
+      clearTimeout(memState.timer);
+      memState.peek = true;
+      memState.lock = true;
+      memState.msg = '👀 Mengintip sebentar... ayo diingat ya!';
+      renderMemoryFlipArena(false);
+      memState.timer = setTimeout(() => {
+        memState.peek = false;
+        memState.lock = false;
+        memState.msg = '';
+        if (session.stationId === 'memory_flip') renderMemoryFlipArena(false);
+      }, 1600);
+    }
+
+    function flipMemoryCard(idx) {
+      if (memState.lock || memState.peek || memState.matched.has(idx) || memState.flipped.includes(idx)) return;
+      memState.flipped.push(idx);
+      memState.msg = '';
+      renderMemoryFlipArena(false);
+
+      if (memState.flipped.length === 2) {
+        const [a, b] = memState.flipped;
+        if (memState.cards[a] === memState.cards[b]) {
+          memState.matched.add(a);
+          memState.matched.add(b);
+          memState.flipped = [];
+          playSound('ding');
+          launchConfetti(16);
+          memState.msg = '✨ Hebat! Kamu menemukan satu pasangan!';
+          renderMemoryFlipArena(false);
+          if (memState.matched.size === memState.cards.length) {
+            memState.lock = true;
+            const runId=session.runId; setTimeout(() => {if(session.runId===runId && session.stationId==='memory_flip' && memState.matched.size===memState.cards.length)finishStationSession();}, 600);
+          } else {
+            speak('Hebat! Cocok!');
+          }
+        } else {
+          session.mistakes++;
+          memState.lock = true;
+          memState.msg = '🌱 Belum sama, ayo ingat letaknya dan coba lagi ya!';
+          playSound('try');
+          renderMemoryFlipArena(false);
+          memState.timer = setTimeout(() => {
+            memState.flipped = [];
+            memState.lock = false;
+            memState.msg = '';
+            if (session.stationId === 'memory_flip') renderMemoryFlipArena(false);
+          }, 900);
+        }
+      }
+    }
+
+    function renderMemoryFlipArena(autoSpeak = false) {
+      const totalPairs = memState.cards.length / 2;
+      const donePairs = memState.matched.size / 2;
+      const spoken = 'Ayo buka dua kartu yang gambarnya sama persis!';
+
+      document.getElementById('arenaProgressDots').innerHTML = Array.from({ length: totalPairs }, (_, i) => `
+        <div class="w-8 h-8 rounded-full flex items-center justify-center border-2 ${i < donePairs ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200 text-slate-400 text-xs font-black'}">
+          ${i < donePairs ? renderSVG('starFilled', 18) : i + 1}
+        </div>`).join('');
+
+      const promptArea = appData.promptMode === 'visual'
+        ? `<span class="px-4 py-2 rounded-full bg-[#e6f4ef] text-[#246b59] font-black text-base border border-emerald-200">🃏 = 🃏 (${donePairs}/${totalPairs})</span>`
+        : `<p class="text-base sm:text-lg font-black text-slate-800">Temukan semua ${totalPairs} pasang kartu yang sama!</p>`;
+
+      const cardSize = memState.cards.length <= 6 ? 78 : memState.cards.length <= 8 ? 68 : 56;
+      const gridColsClass = memState.cols === 2 ? 'grid-cols-2 max-w-sm' : memState.cols === 3 ? 'grid-cols-3 max-w-lg' : 'grid-cols-4 max-w-xl';
+
+      const cardsHTML = memState.cards.map((obj, idx) => {
+        const isMatched = memState.matched.has(idx);
+        const isOpen = memState.peek || isMatched || memState.flipped.includes(idx);
+        return `
+          <button onclick="flipMemoryCard(${idx})" class="aspect-square rounded-3xl border-[3px] flex items-center justify-center p-2.5 transition-all active:scale-95 shadow-sm
+            ${isMatched ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-200' : isOpen ? 'bg-white border-[#246b59] shadow-md scale-[1.02]' : 'bg-gradient-to-br from-[#246b59] to-[#194f41] border-emerald-800 hover:brightness-110'}">
+            ${isOpen ? renderSVG(obj, cardSize) : '<span class="text-3xl sm:text-4xl font-black text-emerald-100/90">?</span>'}
+          </button>`;
+      }).join('');
+
+      const msgHTML = memState.msg
+        ? `<div class="w-full max-w-lg px-4 py-2.5 rounded-2xl text-sm font-extrabold animate-pop ${memState.msg.startsWith('✨') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${memState.msg}</div>`
+        : '';
+
+      document.getElementById('arenaHost').innerHTML = `
+        <div class="bg-white rounded-[2rem] p-5 sm:p-7 border-[3px] border-emerald-100 shadow-md flex flex-col items-center text-center gap-4">
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            ${promptArea}
+            <button id="speakMemBtn" onclick="speak('${spoken}', this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border-2 border-[#246b59] text-[#246b59] font-black text-xs sm:text-sm">
+              ${renderSVG('speaker', 16)} <span>Dengar</span>
+            </button>
+            <button onclick="peekMemoryFlip()" class="px-3.5 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm">
+              👀 Intip Sebentar
+            </button>
+          </div>
+          <div class="grid ${gridColsClass} gap-3 w-full mx-auto py-1">${cardsHTML}</div>
+          ${msgHTML}
+        </div>`;
+
+      if (autoSpeak && userInteracted) setTimeout(() => speak(spoken, document.getElementById('speakMemBtn')), 180);
+    }
+
+    // --- A3. GAME MEMORI BARU 2: INGAT POSISI BENDA (SPATIAL MEMORY GRID) ---
+    function initMemoryPos(level) {
+      memState.round = 0;
+      memState.totalRounds = level <= 4 ? 3 : 4;
+      setupMemoryPosRound(level);
+    }
+
+    function setupMemoryPosRound(level) {
+      clearTimeout(memState.timer);
+      memState.gridRows = cfg(level).gridRows;
+      memState.gridCols = cfg(level).gridCols;
+      const totalCells = memState.gridRows * memState.gridCols;
+      const targetCount = cfg(level).targets;
+      memState.targets = new Set(shuffle(Array.from({ length: totalCells }, (_, i) => i)).slice(0, targetCount));
+      memState.found = new Set();
+      memState.wrongCell = null;
+      memState.icon = pick(ALL_OBJECTS);
+      memState.phase = 'show';
+      memState.msg = `👀 Ingat posisi ${targetCount} ${OBJECT_META[memState.icon].name} di kotak ini ya!`;
+      memState.timer = setTimeout(() => {
+        if (session.stationId === 'memory_pos' && memState.phase === 'show') hideMemoryPosNow();
+      }, cfg(level).posPreview);
+    }
+
+    function hideMemoryPosNow() {
+      clearTimeout(memState.timer);
+      memState.phase = 'guess';
+      memState.msg = '🙈 Kotak sudah ditutup! Ayo ketuk tempat persembunyiannya!';
+      renderMemoryPosArena(false);
+    }
+
+    function peekMemoryPos() {
+      if (memState.phase === 'show') return;
+      clearTimeout(memState.timer);
+      memState.phase = 'show';
+      memState.msg = '👀 Mengintip sebentar... ayo diingat posisinya!';
+      renderMemoryPosArena(false);
+      memState.timer = setTimeout(() => {
+        if (session.stationId === 'memory_pos') hideMemoryPosNow();
+      }, 1800);
+    }
+
+    function guessMemoryPos(cellIdx) {
+      if (memState.phase !== 'guess' || memState.found.has(cellIdx)) return;
+      if (memState.targets.has(cellIdx)) {
+        memState.found.add(cellIdx);
+        memState.wrongCell = null;
+        playSound('ding');
+        launchConfetti(14);
+        if (memState.found.size === memState.targets.size) {
+          memState.phase = 'done';
+          memState.msg = '✨ Hebat sekali! Semua posisi berhasil kamu ingat!';
+          renderMemoryPosArena(false);
+          speak('Hebat sekali! Semua posisi benar!');
+          memState.timer = setTimeout(() => {
+            if (session.stationId !== 'memory_pos') return;
+            if (memState.round < memState.totalRounds - 1) {
+              memState.round++;
+              setupMemoryPosRound(appData.level);
+              renderMemoryPosArena(true);
+            } else {
+              finishStationSession();
+            }
+          }, 1150);
+        } else {
+          memState.msg = `🌟 Ketemu ${memState.found.size} dari ${memState.targets.size}! Ayo cari sisanya!`;
+          renderMemoryPosArena(false);
+        }
+      } else {
+        session.mistakes++;
+        memState.wrongCell = cellIdx;
+        memState.msg = '🌱 Kotak ini kosong, ayo coba ingat kotak lainnya ya!';
+        playSound('try');
+        renderMemoryPosArena(false);
+        setTimeout(() => {
+          memState.wrongCell = null;
+          if (session.stationId === 'memory_pos') renderMemoryPosArena(false);
+        }, 650);
+      }
+    }
+
+    function renderMemoryPosArena(autoSpeak = false) {
+      const targetCount = memState.targets.size;
+      const objName = OBJECT_META[memState.icon].name;
+      const spoken = `Ayo ingat di kotak mana saja ${objName} bersembunyi, lalu ketuk kotaknya setelah ditutup!`;
+
+      document.getElementById('arenaProgressDots').innerHTML = Array.from({ length: memState.totalRounds }, (_, i) => `
+        <div class="w-8 h-8 rounded-full flex items-center justify-center border-2 ${i < memState.round ? 'bg-amber-50 border-amber-400' : i === memState.round ? 'bg-[#e6f4ef] border-[#246b59] text-[#246b59] text-xs font-black scale-110' : 'bg-slate-50 border-slate-200 text-slate-400 text-xs font-black'}">
+          ${i < memState.round ? renderSVG('starFilled', 18) : i + 1}
+        </div>`).join('');
+
+      const promptArea = appData.promptMode === 'visual'
+        ? `<span class="px-4 py-2 rounded-full bg-[#e6f4ef] text-[#246b59] font-black text-base border border-emerald-200">📍 ${targetCount}× ${objName}</span>`
+        : `<p class="text-base sm:text-lg font-black text-slate-800">Ingat letak ${targetCount} ${objName} di dalam kotak!</p>`;
+
+      const totalCells = memState.gridRows * memState.gridCols;
+      const gridColsClass = memState.gridCols === 2 ? 'grid-cols-2 max-w-xs' : memState.gridCols === 3 ? 'grid-cols-3 max-w-md' : memState.gridCols === 4 ? 'grid-cols-4 max-w-lg' : 'grid-cols-5 max-w-xl';
+      const cellsHTML = Array.from({ length: totalCells }, (_, idx) => {
+        const isTarget = memState.targets.has(idx);
+        const isFound = memState.found.has(idx);
+        const isWrong = memState.wrongCell === idx;
+        const showIcon = (memState.phase === 'show' && isTarget) || isFound || (memState.phase === 'done' && isTarget);
+        return `
+          <button onclick="guessMemoryPos(${idx})" class="aspect-square rounded-3xl border-[3px] flex items-center justify-center p-2 transition-all active:scale-95 shadow-sm
+            ${isFound ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200' : showIcon ? 'bg-amber-50 border-amber-400 scale-[1.02]' : isWrong ? 'bg-amber-100 border-amber-400' : 'bg-[#f4faf6] border-emerald-200 hover:border-[#246b59] hover:bg-white'}">
+            ${showIcon ? renderSVG(memState.icon, memState.gridCols === 4 ? 56 : 68) : isWrong ? '<span class="text-2xl font-black text-amber-700">✗</span>' : '<span class="text-2xl font-black text-emerald-700/35">•</span>'}
+          </button>`;
+      }).join('');
+
+      const actionBtn = memState.phase === 'show'
+        ? `<button onclick="hideMemoryPosNow()" class="px-5 py-2 rounded-full bg-[#246b59] hover:bg-[#194f41] text-white font-black text-xs sm:text-sm">🙈 Tutup &amp; Mulai</button>`
+        : `<button onclick="peekMemoryPos()" class="px-4 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm">👀 Intip Lagi</button>`;
+
+      const msgHTML = memState.msg
+        ? `<div class="w-full max-w-lg px-4 py-2.5 rounded-2xl text-sm font-extrabold animate-pop ${memState.msg.startsWith('✨') || memState.msg.startsWith('🌟') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${memState.msg}</div>`
+        : '';
+
+      document.getElementById('arenaHost').innerHTML = `
+        <div class="bg-white rounded-[2rem] p-5 sm:p-7 border-[3px] border-emerald-100 shadow-md flex flex-col items-center text-center gap-4">
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            ${promptArea}
+            <button id="speakPosBtn" onclick="speak('${spoken}', this)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border-2 border-[#246b59] text-[#246b59] font-black text-xs sm:text-sm">
+              ${renderSVG('speaker', 16)} <span>Dengar</span>
+            </button>
+            ${actionBtn}
+          </div>
+          <div class="grid ${gridColsClass} gap-3 w-full mx-auto py-1">${cellsHTML}</div>
+          ${msgHTML}
+        </div>`;
+
+      if (autoSpeak && userInteracted) setTimeout(() => speak(spoken, document.getElementById('speakPosBtn')), 180);
     }
 
     // --- B. KANVAS HURUF, ANGKA, GARIS/LAZY 8 & LABIRIN DFS (4x4 s.d. 11x11) ---
@@ -1350,16 +1519,22 @@
       const lv = appData.level;
 
       if (st.type === 'canvas_letter') {
-        canvasState.items = lv <= 3 ? ['I','L','T','H','E','F']
-                          : lv <= 6 ? ['A','V','O','C','S','B','D']
-                          : lv <= 8 ? ['a','b','c','d','e','m','n','o','s']
-                          : ['A','a','B','b','G','g','K','k','R','r','Z','z'];
+        canvasState.items = [
+          ['I','L','T'], ['H','E','F','L'], ['A','V','W','X','Y'], ['C','O','U','J','S'],
+          ['B','D','P','R','G','Q'], ['K','M','N','Z','S','G'],
+          ['i','l','t','c','o','u'], ['a','b','d','e','g','q','p'], ['f','h','j','k','m','n','r','s','v'],
+          ['A','a','B','b','G','g','K','k','R','r','Z','z']
+        ][lv-1];
       } else if (st.type === 'canvas_number') {
-        canvasState.items = lv <= 3 ? ['1','2','3','4'] : lv <= 6 ? ['5','6','7','8','9'] : ['0','1','2','3','4','5','6','7','8','9'];
+        canvasState.items = [
+          ['1','7'], ['1','4','7'], ['2','3','5'], ['0','6','9'], ['3','5','8'],
+          ['0','2','6','8'], ['1','3','4','5','7'], ['0','2','5','6','8','9'],
+          ['9','8','7','6','5','4','3','2','1','0'], ['0','1','2','3','4','5','6','7','8','9']
+        ][lv-1];
       } else if (st.type === 'canvas_lines') {
-        canvasState.items = ['Garis Lurus', 'Garis Lengkung', 'Garis Zigzag', 'Garis Gelombang', 'Lazy 8 (2 Tangan)'];
+        canvasState.items = ['Garis Lurus', 'Garis Lengkung', 'Garis Zigzag', 'Garis Gelombang', 'Lazy 8'];
       } else if (st.type === 'canvas_maze') {
-        const size = lv <= 2 ? 4 : lv <= 4 ? 5 : lv <= 6 ? 6 : lv <= 8 ? 8 : lv === 9 ? 10 : 11;
+        const size = cfg(lv).mazeSize;
         canvasState.maze = generateMazeDFS(size);
         canvasState.mazePath = [{ r: 0, c: 0 }];
         canvasState.mazeHint = [];
@@ -1420,34 +1595,16 @@
         });
         canvasState.traceZones = Object.values(zonesMap).filter(z => z.length >= 2);
       } else if (st.type === 'canvas_lines') {
-        const idx = canvasState.itemIndex;
-        if (idx === 0) {
-          for (let k = 0; k <= 36; k++) pts.push([90 + (k / 36) * (W - 180), H / 2]);
-        } else if (idx === 1) {
-          for (let k = 0; k <= 44; k++) {
-            const t = k / 44;
-            pts.push([90 + t * (W - 180), H / 2 - Math.abs(Math.sin(t * Math.PI * 3)) * 120 + 50]);
-          }
-        } else if (idx === 2) {
-          for (let seg = 0; seg < 8; seg++) {
-            const x1 = 90 + (seg / 8) * (W - 180), x2 = 90 + ((seg + 1) / 8) * (W - 180);
-            const y1 = H / 2 + (seg % 2 === 0 ? 85 : -85), y2 = H / 2 + ((seg + 1) % 2 === 0 ? 85 : -85);
-            for (let s = 0; s < 5; s++) {
-              const f = s / 5;
-              pts.push([x1 + (x2 - x1) * f, y1 + (y2 - y1) * f]);
-            }
-          }
-          pts.push([W - 90, H / 2 + 85]);
-        } else if (idx === 3) {
-          for (let k = 0; k <= 48; k++) {
-            const t = k / 48;
-            pts.push([90 + t * (W - 180), H / 2 + Math.sin(t * Math.PI * 4) * 90]);
-          }
-        } else {
-          for (let k = 0; k < 56; k++) {
-            const t = (k / 56) * Math.PI * 2;
-            pts.push([W / 2 + 270 * Math.sin(t), H / 2 + 125 * Math.sin(2 * t)]);
-          }
+        const idx=canvasState.itemIndex, lv=appData.level;
+        const count=180,amp=50+lv*5,cycles=1+Math.floor((lv-1)/2);
+        for(let k=0;k<=count;k++){
+          const t=k/count,x=90+t*(W-180);
+          let y=H/2;
+          if(idx===1)y=H/2-Math.abs(Math.sin(t*Math.PI*cycles))*amp;
+          if(idx===2){const seg=t*(2+lv),j=Math.floor(seg),f=seg-j;y=H/2+amp*((j%2===0?1:-1)*(1-2*f));}
+          if(idx===3)y=H/2+Math.sin(t*Math.PI*2*cycles)*amp;
+          if(idx===4){pts.push([W/2+270*Math.sin(t*Math.PI*2),H/2+amp*Math.sin(t*Math.PI*4)]);continue;}
+          pts.push([x,y]);
         }
         const segCount = 5;
         const zones = Array.from({ length: segCount }, () => []);
@@ -1514,9 +1671,9 @@
         return;
       }
 
-      // Radius 30px untuk huruf/angka agar 1 garis rapi di tengah langsung menutup seluruh ketebalan huruf
-      const coverRadius = st.type === 'canvas_lines' ? 30 : 30;
-      const corridorRadius = st.type === 'canvas_lines' ? 44 : 46;
+      // Radius 34px untuk huruf/angka agar selaras dengan spidol tebal (28px) sehingga 1 sapuan rapi langsung menutup banyak titik
+      const coverRadius = cfg(appData.level).coverRadius;
+      const corridorRadius = cfg(appData.level).corridorRadius;
       const coverR2 = coverRadius * coverRadius;
       const corrR2 = corridorRadius * corridorRadius;
 
@@ -1542,7 +1699,7 @@
       canvasState.tracePrecision = precision;
 
       const zones = canvasState.traceZones || [];
-      const minZoneCov = st.type === 'canvas_lines' ? 0.60 : 0.55;
+      const minZoneCov = cfg(appData.level).zoneCov;
       let zonesDone = 0;
       let allZonesCovered = true;
       zones.forEach(z => {
@@ -1560,8 +1717,8 @@
         });
       }
 
-      const neededCov = st.type === 'canvas_lines' ? 0.80 : 0.78;
-      const minPrecision = 0.56;
+      const neededCov = cfg(appData.level).coverage;
+      const minPrecision = cfg(appData.level).precision;
       const zoneRatio = zones.length ? zonesDone / zones.length : 1;
       const isComplete = coverage >= neededCov && allZonesCovered && precision >= minPrecision && reachedEnd;
 
@@ -1593,8 +1750,9 @@
         launchConfetti(26);
         speak(`Hebat! ${curItem} rapi sekali!`);
 
+        const runId=session.runId, completedIndex=canvasState.itemIndex;
         setTimeout(() => {
-          if (!document.getElementById('screenArena').classList.contains('active')) return;
+          if (session.runId!==runId || canvasState.itemIndex!==completedIndex || !document.getElementById('screenArena').classList.contains('active')) return;
           if (isLast) {
             finishStationSession();
           } else {
@@ -1863,6 +2021,7 @@
             <div class="flex items-center gap-2 flex-wrap">${toolbarRight}</div>
           </div>
 
+          ${!isMaze ? `<p class="text-xs text-slate-600 font-bold">Level ${appData.level}: minimal ${Math.round(cfg(appData.level).coverage*100)}% cakupan dan ${Math.round(cfg(appData.level).precision*100)}% ketepatan jalur.</p>` : ''}
           ${traceProgressHTML}
 
           <div class="flex flex-col md:flex-row gap-4 items-stretch">
@@ -2016,39 +2175,12 @@
         ctx.setLineDash([16, 12]);
         ctx.lineCap = 'round';
         ctx.beginPath();
-        if (idx === 0) {
-          ctx.moveTo(90, H / 2); ctx.lineTo(W - 90, H / 2);
-        } else if (idx === 1) {
-          for (let x = 90; x <= W - 90; x += 6) {
-            const t = (x - 90) / (W - 180);
-            const y = H / 2 - Math.abs(Math.sin(t * Math.PI * 3)) * 120 + 50;
-            if (x === 90) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-        } else if (idx === 2) {
-          for (let k = 0; k <= 8; k++) {
-            const x = 90 + (k / 8) * (W - 180);
-            const y = H / 2 + (k % 2 === 0 ? 85 : -85);
-            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-        } else if (idx === 3) {
-          for (let x = 90; x <= W - 90; x += 6) {
-            const t = (x - 90) / (W - 180);
-            const y = H / 2 + Math.sin(t * Math.PI * 4) * 90;
-            if (x === 90) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-        } else {
-          for (let k = 0; k <= 140; k++) {
-            const t = (k / 140) * Math.PI * 2;
-            const x = W / 2 + 270 * Math.sin(t);
-            const y = H / 2 + 125 * Math.sin(2 * t);
-            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          }
-        }
+        canvasState.tracePts.forEach((p,k)=>k===0?ctx.moveTo(p[0],p[1]):ctx.lineTo(p[0],p[1]));
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = '#ef4444';
         ctx.beginPath();
-        ctx.arc(idx === 4 ? W / 2 : 90, idx === 2 ? H / 2 + 85 : H / 2, 12, 0, Math.PI * 2);
+        const first=canvasState.tracePts[0]; if(first) ctx.arc(first[0],first[1],12,0,Math.PI*2);
         ctx.fill();
         if (idx < 4 && canvasState.tracePts.length) {
           const endPt = canvasState.tracePts[canvasState.tracePts.length - 1];
@@ -2136,7 +2268,7 @@
         ? [...canvasState.strokes, canvasState.activeStroke]
         : canvasState.strokes;
       ctx.save();
-      ctx.lineWidth = 10;
+      ctx.lineWidth = (st.type === 'canvas_letter' || st.type === 'canvas_number') ? 28 : 16;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.setLineDash([]);
@@ -2159,9 +2291,18 @@
     function finishStationSession() {
       const p = getActiveProfile();
       const st = STATIONS.find(s => s.id === session.stationId);
+      if(st.type==='quiz' && !session.questions.every((q,i)=>session.answers[i]===q.answer)) {
+        session.qIndex=session.questions.findIndex((q,i)=>session.answers[i]!==q.answer);renderArena(true);return;
+      }
+      if(st.type.startsWith('canvas_') && st.type!=='canvas_maze' && !canvasState.items.every((_,i)=>canvasState.traceDone[i])) {
+        canvasState.itemIndex=canvasState.items.findIndex((_,i)=>!canvasState.traceDone[i]); canvasState.strokes=[];buildTraceGuide(st);renderCanvasArena(true);return;
+      }
       const earned = session.mistakes === 0 ? 3 : session.mistakes <= 2 ? 2 : 1;
       if (!p.stars) p.stars = {};
       p.stars[session.stationId] = Math.max(p.stars[session.stationId] || 0, earned);
+      p.levelStars ||= {};
+      p.levelStars[session.stationId] ||= {};
+      p.levelStars[session.stationId][appData.level] = Math.max(p.levelStars[session.stationId][appData.level] || 0, earned);
       saveData();
 
       document.getElementById('celTrophyHost').innerHTML = renderSVG('trophy', 84);
