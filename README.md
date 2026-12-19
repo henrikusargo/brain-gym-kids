@@ -1,8 +1,8 @@
-# BrainFit Studio v2.1 — Kids to Adults (PWA Edition)
+# BrainFit Studio v2.3 — Kids to Adults (PWA Edition)
 
 Versi gabungan **BrainFit Studio v1.0** + **Silabus Terstruktur 3–5 Tahun (MM/BB/M)** + **Kanvas Motorik & Labirin Interaktif** + **PWA (Mode Offline & Installable)** — 100% statis (HTML/CSS/JS) tanpa backend, database, atau API key.
 
-## Pembaruan Utama v2.1
+## Pembaruan Utama v2.3
 1. **Bank Soal Diperluas (12 → 18 Jenis Latihan & 6 → 8 Tema):**
    - Tambahan 6 latihan acak baru: *Cocokkan Bayangan*, *Besar & Kecil*, *Kelompokkan Benda*, *Rotasi Arah*, *Kode Rahasia*, dan *Tantangan Stroop*.
    - Tambahan 2 tema baru: *Luar Angkasa* dan *Alam & Taman*.
@@ -18,7 +18,11 @@ Versi gabungan **BrainFit Studio v1.0** + **Silabus Terstruktur 3–5 Tahun (MM/
 2. Unggah **semua file** (`index.html`, `style.css`, `engine.js`, `app.js`, `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`) ke folder root repository GitHub Anda (`Add file → Upload files → Commit changes`).
 3. Tunggu 1–2 menit, lalu buka alamat GitHub Pages Anda.
 
-## Pembaruan v2.1 (Kontrol Mulai Ulang, Batal & Undo)
+## Pembaruan v2.3 (Kontrol Mulai Ulang, Batal & Undo)
 - **Worksheet Studio (Interaktif):** Klik ulang jawaban yang dipilih atau klik tombol `× Batal` per soal untuk membatalkan pilihan; tersedia tombol `↺ Mulai ulang` (mengosongkan halaman saat ini) dan `⟳ Soal baru` di bagian bawah lembar.
 - **Silabus 3–5 Tahun:** Klik ulang status `MM`/`BB`/`M` atau klik `×` untuk membatalkan status observasi, tombol `↺ Reset Observasi` per usia, serta tombol `↺ Reset` pada timer pemanasan 2 menit.
 - **Kanvas & Labirin:** Tombol `↩ Batalkan (Undo)` untuk menghapus goresan terakhir tanpa menghapus seluruh gambar, `↺ Mulai Ulang Coretan`, dan tombol `↺ Mulai Ulang Papan` pada papan simetri.
+
+## Pembaruan v2.3 (Perayaan Misi Berhasil, Confetti & Suara Ceria)
+- **Pop-up Apresiasi & Bintang:** Muncul otomatis saat menyelesaikan halaman di Worksheet Studio, menyelesaikan Papan Simetri, menandai status `M` (Mandiri) di Silabus 3–5 Tahun, atau menekan tombol `⭐ Misi Selesai!` di Kanvas Motorik & Labirin.
+- **Efek Confetti & Suara Ceria:** Dilengkapi animasi confetti warna-warni dan nada perayaan lembut (Web Audio API tanpa file audio tambahan) beserta tombol `🔊 Suara: ON/OFF` di bar atas.

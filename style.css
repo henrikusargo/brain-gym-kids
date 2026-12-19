@@ -71,3 +71,19 @@
 .syl-top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sym-actions{display:flex;justify-content:center;gap:10px;margin-top:8px}
 @media print{.qclear,.obs-clear,.sym-actions{display:none!important}}
+
+
+/* === v2.2 Celebration Modal, Confetti & Sound Toggle === */
+.celebrate-dialog{max-width:440px;text-align:center;border-radius:20px;padding:28px 24px;overflow:hidden;position:relative}
+.cel-emoji{font-size:62px;line-height:1;margin-bottom:10px;animation:celBounce .65s ease}
+.cel-stars{font-size:28px;letter-spacing:6px;margin:4px 0 12px}
+.cel-title{font-size:24px;font-weight:800;color:#244d46;margin:0 0 8px}
+.cel-msg{font-size:15px;line-height:1.55;color:#4f635b;margin:0 0 20px}
+.cel-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti-piece{position:absolute;top:-16px;width:10px;height:14px;border-radius:3px;opacity:.95;animation:confettiFall linear forwards}
+@keyframes celBounce{0%{transform:scale(.4)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+.btn-celebrate{background:#d97706;color:#fff;border:1px solid #d97706}
+.btn-celebrate:hover{background:#b45309}
+@media print{.confetti-layer,.btn-celebrate{display:none!important}}

@@ -12,6 +12,105 @@ const levelNames=['Pengenalan','Eksplorasi','Pengembangan','Tantangan','Mahir'];
 let state={age:'5',level:1,theme:'animals',activity:'pattern',pages:1,ink:'color',participant:'',mode:'preview',page:0,sheets:[],answers:{},mem:{},checked:false,sylAge:'3'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// === CELEBRATION, CONFETTI & CHEERFUL SOUND (WEB AUDIO API) ===
+let soundOn = localStorage.getItem('brainfit-sound') !== 'off';
+function syncSoundBtn(){
+  const b=$('soundBtn');
+  if(b) b.textContent=soundOn?'🔊 Suara: ON':'🔇 Suara: OFF';
+}
+if($('soundBtn')){
+  $('soundBtn').onclick=()=>{
+    soundOn=!soundOn;
+    localStorage.setItem('brainfit-sound',soundOn?'on':'off');
+    syncSoundBtn();
+    if(soundOn) playCheerSound('short');
+  };
+  syncSoundBtn();
+}
+
+let sharedAudioCtx = null;
+function unlockAudio(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!sharedAudioCtx) sharedAudioCtx = new AC();
+    if(sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+    return sharedAudioCtx;
+  }catch{ return null; }
+}
+['pointerdown','touchstart','keydown'].forEach(ev => {
+  window.addEventListener(ev, unlockAudio, {once:true, passive:true});
+});
+
+function playCheerSound(kind='win'){
+  if(!soundOn) return;
+  try{
+    const ctx = unlockAudio();
+    if(!ctx) return;
+    const notes = kind==='win'
+      ? [523.25, 659.25, 783.99, 1046.5]
+      : kind==='try'
+      ? [392.0, 440.0, 523.25]
+      : [587.33, 880.0];
+    const base = ctx.currentTime + 0.02;
+    notes.forEach((freq, idx)=>{
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, base + idx*0.11);
+      const t = base + idx*0.11;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.28, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.32);
+    });
+  }catch{}
+}
+
+function launchConfetti(count=46){
+  const layer=document.createElement('div');
+  layer.className='confetti-layer';
+  const colors=['#28775d','#f59e0b','#ef4444','#3b82f6','#a855f7','#10b981','#ec4899'];
+  for(let i=0;i<count;i++){
+    const el=document.createElement('span');
+    el.className='confetti-piece';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=colors[i%colors.length];
+    el.style.animationDuration=(1.8+Math.random()*1.4)+'s';
+    el.style.animationDelay=(Math.random()*0.35)+'s';
+    el.style.transform='rotate('+(Math.random()*360)+'deg)';
+    layer.appendChild(el);
+  }
+  document.body.appendChild(layer);
+  setTimeout(()=>layer.remove(),3600);
+}
+
+function showCelebration({emoji='🎉',stars='⭐⭐⭐',title='Kamu Hebat!',msg='Misi berhasil diselesaikan!',confetti=true,sound='win',extraBtn=null}){
+  $('celEmoji').textContent=emoji;
+  $('celStars').textContent=stars;
+  $('celTitle').textContent=title;
+  $('celMsg').textContent=msg;
+  const actions=$('celActions');
+  actions.innerHTML='';
+  if(extraBtn){
+    const eb=document.createElement('button');
+    eb.className='outline';
+    eb.textContent=extraBtn.label;
+    eb.onclick=()=>{$('celebrateDialog').close();extraBtn.onClick();};
+    actions.appendChild(eb);
+  }
+  const cb=document.createElement('button');
+  cb.className='primary';
+  cb.textContent='Lanjutkan';
+  cb.onclick=()=>$('celebrateDialog').close();
+  actions.appendChild(cb);
+  if(confetti) launchConfetti();
+  playCheerSound(sound);
+  if($('celebrateDialog').open) $('celebrateDialog').close();
+  $('celebrateDialog').showModal();
+}
+
+
 // === SILABUS 3-5 TAHUN (30 SESI TERSTRUKTUR) ===
 const SYLLABUS=[
   // USIA 3 TAHUN
@@ -121,7 +220,7 @@ function question(q,p,i,interactive){
 
 function paper(p,interactive=false){
   let list=state.sheets[p];
-  return '<div class="paper-brand">✳ BrainFit Studio <span>'+esc(AGE[state.age].name)+' • LEVEL '+state.level+'</span></div><h3>'+esc(title())+'</h3><p class="paper-instruction">'+(interactive?'Pilih jawaban yang benar (klik ulang pilihan atau tombol "× Batal" untuk membatalkan).':'Lingkari jawaban yang benar. Untuk soal memori, tutup gambar sebelum menjawab.')+'</p><div class="name-line"><span>Nama: '+(state.participant?esc(state.participant):'__________________')+'</span><span>Tanggal: ______________</span></div><div class="questions">'+list.map((q,i)=>question(q,p,i,interactive)).join('')+'</div><div class="paper-foot"><span>BrainFit Studio v2.1 · Latihan keterampilan kognitif</span><span>'+(p+1)+' / '+state.sheets.length+'</span></div>';
+  return '<div class="paper-brand">✳ BrainFit Studio <span>'+esc(AGE[state.age].name)+' • LEVEL '+state.level+'</span></div><h3>'+esc(title())+'</h3><p class="paper-instruction">'+(interactive?'Pilih jawaban yang benar (klik ulang pilihan atau tombol "× Batal" untuk membatalkan).':'Lingkari jawaban yang benar. Untuk soal memori, tutup gambar sebelum menjawab.')+'</p><div class="name-line"><span>Nama: '+(state.participant?esc(state.participant):'__________________')+'</span><span>Tanggal: ______________</span></div><div class="questions">'+list.map((q,i)=>question(q,p,i,interactive)).join('')+'</div><div class="paper-foot"><span>BrainFit Studio v2.3 · Latihan keterampilan kognitif</span><span>'+(p+1)+' / '+state.sheets.length+'</span></div>';
 }
 
 function render(){
@@ -157,10 +256,21 @@ function switchView(view){
 function readObs(){try{return JSON.parse(localStorage.getItem('brainfit-obs')||'{}')}catch{return {}}}
 function saveObs(code,val){
   const obs=readObs();
-  if(!val||obs[code]===val) delete obs[code];
+  const wasSame=obs[code]===val;
+  if(!val||wasSame) delete obs[code];
   else obs[code]=val;
   localStorage.setItem('brainfit-obs',JSON.stringify(obs));
   renderSyllabus();
+  if(val==='M'&&!wasSame){
+    const s=SYLLABUS.find(x=>x.code===code);
+    const who=state.participant?state.participant+' ':'Anak ';
+    showCelebration({
+      emoji:'🌟',stars:'⭐⭐⭐',
+      title:'Misi Sesi '+code+' Mandiri!',
+      msg:'Luar biasa! '+who+'telah menyelesaikan "'+(s?s.title:code)+'" secara mandiri.',
+      confetti:true,sound:'win'
+    });
+  }
 }
 
 function renderSyllabus(){
@@ -205,7 +315,7 @@ $('printObsBtn').onclick=()=>{
   const obs=readObs();
   const list=SYLLABUS.filter(s=>s.age===state.sylAge);
   const rows=list.map(s=>'<tr><td><b>'+s.code+'</b></td><td>'+esc(s.wk)+'</td><td>'+esc(s.title)+'</td><td>'+esc(s.skill)+'</td><td><b>'+(obs[s.code]||'—')+'</b></td></tr>').join('');
-  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v2.1 <span>SILABUS USIA '+state.sylAge+' TAHUN</span></div><h3>Laporan Observasi Perkembangan (MM / BB / M)</h3><div class="name-line"><span>Nama Anak: '+(state.participant?esc(state.participant):'__________________')+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><table class="obs-table"><thead><tr><th>Kode</th><th>Sesi</th><th>Aktivitas</th><th>Kemampuan</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="paper-instruction" style="margin-top:14px"><b>Keterangan:</b> MM = Mulai Mengenal · BB = Berkembang dengan Bantuan · M = Mandiri. Catatan ini bersifat observasi edukatif, bukan asesmen diagnosis klinis.</p></section>';
+  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v2.3 <span>SILABUS USIA '+state.sylAge+' TAHUN</span></div><h3>Laporan Observasi Perkembangan (MM / BB / M)</h3><div class="name-line"><span>Nama Anak: '+(state.participant?esc(state.participant):'__________________')+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><table class="obs-table"><thead><tr><th>Kode</th><th>Sesi</th><th>Aktivitas</th><th>Kemampuan</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="paper-instruction" style="margin-top:14px"><b>Keterangan:</b> MM = Mulai Mengenal · BB = Berkembang dengan Bantuan · M = Mandiri. Catatan ini bersifat observasi edukatif, bukan asesmen diagnosis klinis.</p></section>';
   window.print();
 };
 
@@ -334,6 +444,7 @@ function renderSymmetryBoard(){
   lHTML+='</div>';rHTML+='</div>';
   const ok=symUser.size===target.length&&target.every(k=>symUser.has(k));
   $('symHost').innerHTML='<div class="sym-wrap"><div><p style="text-align:center;font-weight:700;margin:0 0 8px">Contoh Kiri</p>'+lHTML+'</div><div style="font-size:28px">🪞</div><div><p style="text-align:center;font-weight:700;margin:0 0 8px">Cermin Kanan</p>'+rHTML+'</div></div><p style="text-align:center;font-weight:700;color:#246b59">'+(ok?'🎉 Sempurna! Pola simetris berhasil dibuat!':'Ketuk kotak di sisi kanan untuk memilih atau membatalkan.')+'</p><div class="sym-actions"><button class="outline quiet" data-sym-reset="1">↺ Mulai Ulang Papan</button></div>';
+  return ok;
 }
 
 function initCanvasView(){
@@ -364,11 +475,22 @@ $('canvasMode').onchange=()=>renderCanvasTemplate(true);
 $('newCanvasBtn').onclick=()=>renderCanvasTemplate(true);
 $('undoCanvasBtn').onclick=()=>{if(strokes.length){strokes.pop();renderCanvasTemplate(false);}};
 $('clearCanvasBtn').onclick=()=>{strokes=[];renderCanvasTemplate(false);};
+$('finishCanvasBtn').onclick=()=>{
+  const who=state.participant?state.participant+', ':'';
+  const label=$('canvasMode').selectedOptions[0].text;
+  showCelebration({
+    emoji:'🎉',stars:'⭐⭐⭐',
+    title:'Yeay, '+who+'Misi Berhasil!',
+    msg:'Hebat sekali! Kamu sudah menyelesaikan latihan "'+label+'" dengan penuh fokus.',
+    confetti:true,sound:'win',
+    extraBtn:{label:'⟳ Buat Baru / Ulangi',onClick:()=>renderCanvasTemplate(true)}
+  });
+};
 $('printCanvasBtn').onclick=()=>{
   const mode=$('canvasMode').value;
   if(mode==='symmetry'){window.print();return;}
   const dataUrl=$('drawCanvas').toDataURL('image/png');
-  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v2.1 <span>KANVAS MOTORIK &amp; LABIRIN</span></div><h3>'+esc($('canvasMode').selectedOptions[0].text)+'</h3><p class="paper-instruction">'+esc(CANVAS_DESC[mode]||'')+'</p><div class="name-line"><span>Nama: '+(state.participant?esc(state.participant):'__________________')+'</span><span>Tanggal: ______________</span></div><img src="'+dataUrl+'" style="width:100%;border:1px solid #d5e0d9;border-radius:8px;margin-top:8px"></section>';
+  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v2.3 <span>KANVAS MOTORIK &amp; LABIRIN</span></div><h3>'+esc($('canvasMode').selectedOptions[0].text)+'</h3><p class="paper-instruction">'+esc(CANVAS_DESC[mode]||'')+'</p><div class="name-line"><span>Nama: '+(state.participant?esc(state.participant):'__________________')+'</span><span>Tanggal: ______________</span></div><img src="'+dataUrl+'" style="width:100%;border:1px solid #d5e0d9;border-radius:8px;margin-top:8px"></section>';
   window.print();
 };
 
@@ -422,7 +544,19 @@ document.addEventListener('click',e=>{
     return;
   }
   if(b.dataset.sym){
-    const k=b.dataset.sym;symUser.has(k)?symUser.delete(k):symUser.add(k);renderSymmetryBoard();return;
+    const k=b.dataset.sym;symUser.has(k)?symUser.delete(k):symUser.add(k);
+    const done=renderSymmetryBoard();
+    if(done){
+      const who=state.participant?state.participant+', ':'';
+      showCelebration({
+        emoji:'🪞',stars:'⭐⭐⭐',
+        title:'Sempurna, '+who+'Kamu Hebat!',
+        msg:'Pola simetris cermin berhasil diselesaikan dengan tepat sekali!',
+        confetti:true,sound:'win',
+        extraBtn:{label:'↺ Ulangi Papan',onClick:()=>{symUser.clear();renderSymmetryBoard();}}
+      });
+    }
+    return;
   }
   if(b.dataset.symReset){
     symUser.clear();renderSymmetryBoard();return;
@@ -459,7 +593,36 @@ $('check').onclick=()=>{
   let score=list.filter((q,i)=>state.answers[state.page+'-'+i]===q.answer).length;
   if(!state.checked)saveHistory(score,list.length);
   state.checked=true;render();
+  const who=state.participant?state.participant+', ':'';
+  const ratio=score/list.length;
   $('feedback').textContent='Hasil halaman '+(state.page+1)+': '+score+' dari '+list.length+' benar. '+(score===list.length?'Hebat!':'Terus berlatih, tidak perlu terburu-buru.');
+  if(score===list.length){
+    showCelebration({
+      emoji:'🏆',stars:'⭐⭐⭐',
+      title:'Wah, '+who+'Kamu Hebat Sekali!',
+      msg:'Misi selesai sempurna! Semua '+list.length+' soal berhasil dijawab dengan benar.',
+      confetti:true,sound:'win',
+      extraBtn:state.page<state.sheets.length-1
+        ?{label:'Halaman Berikutnya ›',onClick:()=>{state.page++;state.checked=false;$('feedback').textContent='';render();}}
+        :{label:'⟳ Main Soal Baru',onClick:build}
+    });
+  }else if(ratio>=0.6){
+    showCelebration({
+      emoji:'🌟',stars:'⭐⭐',
+      title:'Keren, '+who+'Kamu Berhasil!',
+      msg:'Kamu menjawab '+score+' dari '+list.length+' soal dengan benar. Usaha yang bagus sekali!',
+      confetti:true,sound:'win',
+      extraBtn:{label:'↺ Coba Lagi',onClick:resetCurrentPage}
+    });
+  }else{
+    showCelebration({
+      emoji:'💪',stars:'⭐',
+      title:'Semangat, '+who+'Bagus Sudah Mencoba!',
+      msg:'Kamu sudah menyelesaikan '+score+' dari '+list.length+' soal. Yuk coba lagi pelan-pelan, pasti bisa!',
+      confetti:false,sound:'try',
+      extraBtn:{label:'↺ Mulai Ulang',onClick:resetCurrentPage}
+    });
+  }
 };
 $('key').onclick=()=>{$('answerKey').innerHTML=keys();$('keyDialog').showModal();};
 $('closeKey').onclick=()=>$('keyDialog').close();

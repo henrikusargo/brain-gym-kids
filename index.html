@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BrainFit Studio">
-  <title>BrainFit Studio v2.1 — Kids to Adults</title>
+  <title>BrainFit Studio v2.3 — Kids to Adults</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -35,7 +35,7 @@
         <b>Belajar tanpa tekanan</b>
         <p>Luangkan waktu, nikmati proses, dan gunakan pemanasan gerak 2 menit sebelum mulai.</p>
       </div>
-      <div class="version">BrainFit Studio <span>v2.1 PWA</span></div>
+      <div class="version">BrainFit Studio <span>v2.3 PWA</span></div>
     </div>
   </aside>
 
@@ -47,6 +47,7 @@
       </div>
       <div class="topbar-right">
         <span id="netStatus" class="status-pill">Online • Siap Offline</span>
+        <button id="soundBtn" class="outline quiet" title="Nyalakan atau matikan efek suara perayaan">🔊 Suara: ON</button>
         <button id="installBtn" class="quiet install-btn">📲 Pasang Aplikasi</button>
         <button class="outline quiet" data-view="guide">ⓘ Panduan</button>
       </div>
@@ -218,6 +219,7 @@
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
               <button id="undoCanvasBtn" class="outline quiet" disabled title="Batalkan goresan terakhir">↩ Batalkan (Undo)</button>
               <button id="clearCanvasBtn" class="outline quiet" title="Hapus semua coretan dan mulai ulang">↺ Mulai Ulang Coretan</button>
+              <button id="finishCanvasBtn" class="quiet btn-celebrate" title="Rayakan keberhasilan setelah menyelesaikan jalur atau labirin">⭐ Misi Selesai!</button>
             </div>
           </div>
           <div id="canvasHost">
@@ -253,7 +255,7 @@
     <!-- VIEW 6: PANDUAN -->
     <div id="guide" class="view" hidden>
       <section class="page-title">
-        <h1>Panduan BrainFit Studio v2.1</h1>
+        <h1>Panduan BrainFit Studio v2.3</h1>
         <p>Cara memaksimalkan Worksheet Studio, Silabus 3–5 Tahun, Kanvas Motorik, dan Mode Offline (PWA).</p>
       </section>
       <div class="guide-grid">
@@ -295,6 +297,16 @@
   <label class="checklabel"><input type="checkbox" id="includeKey" checked> Sertakan kunci pada cetakan</label>
   <div class="dialog-actions">
     <button id="printKey" class="primary">⎙ Cetak worksheet &amp; kunci</button>
+  </div>
+</dialog>
+
+<dialog id="celebrateDialog" class="celebrate-dialog">
+  <div id="celEmoji" class="cel-emoji">🎉</div>
+  <div id="celStars" class="cel-stars">⭐⭐⭐</div>
+  <h2 id="celTitle" class="cel-title">Kamu Hebat!</h2>
+  <p id="celMsg" class="cel-msg">Misi berhasil diselesaikan dengan sangat baik!</p>
+  <div id="celActions" class="cel-actions">
+    <button id="celClose" class="primary">Lanjutkan</button>
   </div>
 </dialog>
 

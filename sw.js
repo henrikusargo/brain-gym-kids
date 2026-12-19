@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brainfit-studio-v2.1';
+const CACHE_NAME = 'brainfit-studio-v2.3';
 const ASSETS = [
   './',
   './index.html',
@@ -24,19 +24,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-First: selalu ambil pembaruan terbaru saat online, tetap jalan offline saat tanpa internet
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          if (!res || res.status !== 200 || res.type !== 'basic') return res;
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
   );
 });
