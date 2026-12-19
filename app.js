@@ -10,12 +10,49 @@ const ages=[
 ];
 const levelNames=['Pengenalan','Eksplorasi','Pengembangan','Tantangan','Mahir'];
 const AVATARS=['🧸','🦊','🐰','🦁','🐼','🦄','🚀','🌟','🐱','🐶','🧠','🌿'];
-let selectedNewAvatar='🦊';
+const CHEER_OK=['✨ Hebat! Benar!','🌟 Pintar sekali!','🎉 Keren! Tepat!','👏 Mantap! Benar!','💫 Luar biasa!','🏆 Tepat sekali!','🥳 Bagus banget!','🌈 Cerdas!'];
+const CHEER_TRY=['💪 Hampir tepat, coba pilihan lain yuk!','🌱 Belum pas, ayo coba lagi pelan-pelan!','🔎 Coba perhatikan lagi, pasti bisa!'];
 
-let state={age:'5',level:1,theme:'animals',activity:'pattern',pages:1,ink:'color',mode:'preview',page:0,sheets:[],answers:{},mem:{},checked:false,sylAge:'3'};
+let selectedAvatar='🦊';
+let editingProfileId=null;
+
+// Default mode = 'interactive' so kids can immediately play on a wide canvas
+let state={age:'5',level:1,theme:'animals',activity:'pattern',pages:1,ink:'color',mode:'interactive',page:0,sheets:[],answers:{},mem:{},checked:false,pageCelebrated:{},sylAge:'3'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// === MULTI-USER PROFILE STORE (2+ PEMAIN BERGANTIAN) ===
+// === DRAWER & FULL-SCREEN FOCUS MODE ===
+function openDrawer(){$('sidebar').classList.add('open');$('drawerBackdrop').classList.add('open');}
+function closeDrawer(){$('sidebar').classList.remove('open');$('drawerBackdrop').classList.remove('open');}
+$('menu').onclick=openDrawer;
+$('closeDrawer').onclick=closeDrawer;
+$('drawerBackdrop').onclick=closeDrawer;
+
+function setFocusMode(on){
+  document.body.classList.toggle('focus-mode',on);
+  try{
+    if(on && document.documentElement.requestFullscreen && !document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(()=>{});
+    }else if(!on && document.fullscreenElement && document.exitFullscreen){
+      document.exitFullscreen().catch(()=>{});
+    }
+  }catch{}
+}
+$('focusBtn').onclick=()=>setFocusMode(!document.body.classList.contains('focus-mode'));
+$('exitFocusBtn').onclick=()=>setFocusMode(false);
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement && document.body.classList.contains('focus-mode')){
+    document.body.classList.remove('focus-mode');
+  }
+});
+
+$('toggleMoreBtn').onclick=()=>{
+  const el=$('moreSettings');
+  el.hidden=!el.hidden;
+  $('toggleMoreBtn').classList.toggle('primary',!el.hidden);
+  $('toggleMoreBtn').classList.toggle('outline',el.hidden);
+};
+
+// === MULTI-USER PROFILE STORE (TAMBAH, GANTI & EDIT PROFIL) ===
 const PROFILES_KEY='brainfit-profiles-v3';
 const ACTIVE_KEY='brainfit-active-profile-v3';
 
@@ -23,12 +60,10 @@ function loadProfiles(){
   try{
     let list=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');
     if(!Array.isArray(list)||!list.length){
-      // Default 2 starter profiles so turn-taking works out of the box (user can rename/add/delete anytime)
       list=[
         {id:'p1',name:'Pemain 1',avatar:'🧸',age:'5',level:1,theme:'animals'},
         {id:'p2',name:'Pemain 2',avatar:'🦊',age:'4',level:1,theme:'animals'}
       ];
-      // Migrate legacy v2.4 observations & history into Pemain 1 if present
       try{
         const oldObs=localStorage.getItem('brainfit-obs');
         if(oldObs && !localStorage.getItem('brainfit-obs-p1')) localStorage.setItem('brainfit-obs-p1',oldObs);
@@ -54,9 +89,7 @@ function saveProfiles(){
   localStorage.setItem(PROFILES_KEY,JSON.stringify(profiles));
   localStorage.setItem(ACTIVE_KEY,activeProfileId);
 }
-function getActiveProfile(){
-  return profiles.find(p=>p.id===activeProfileId)||profiles[0];
-}
+function getActiveProfile(){return profiles.find(p=>p.id===activeProfileId)||profiles[0];}
 function getNextProfile(){
   if(profiles.length<2) return null;
   const idx=profiles.findIndex(p=>p.id===activeProfileId);
@@ -65,11 +98,8 @@ function getNextProfile(){
 function syncActiveProfilePrefs(){
   const p=getActiveProfile();
   if(!p) return;
-  p.age=state.age;
-  p.level=state.level;
-  p.theme=state.theme;
-  saveProfiles();
-  renderProfileUI();
+  p.age=state.age;p.level=state.level;p.theme=state.theme;
+  saveProfiles();renderProfileUI();
 }
 function switchProfile(id, announce=false){
   const p=profiles.find(x=>x.id===id);
@@ -87,22 +117,17 @@ function switchProfile(id, announce=false){
   if(!$('history').hidden) renderHistory();
   if(announce){
     $('feedback').textContent='Giliran '+p.avatar+' '+p.name+' ('+AGE[p.age].name+')!';
-    playCheerSound('short');
+    playCheerSound('ding');
   }
 }
-function nextTurn(){
-  const next=getNextProfile();
-  if(!next) return;
-  switchProfile(next.id,true);
-}
+function nextTurn(){const next=getNextProfile();if(next) switchProfile(next.id,true);}
 
 function renderProfileUI(){
   const p=getActiveProfile();
   $('activeAvatar').textContent=p.avatar;
   $('activeName').textContent=p.name;
   $('activeAgeTag').textContent='('+AGE[p.age].name+')';
-  const nextBtn=$('nextTurnBtn');
-  const next=getNextProfile();
+  const nextBtn=$('nextTurnBtn'),next=getNextProfile();
   if(next){
     nextBtn.hidden=false;
     nextBtn.title='Ganti giliran ke '+next.name;
@@ -114,30 +139,56 @@ function renderProfileUI(){
   if(sylNote) sylNote.textContent='Pemain aktif: '+p.avatar+' '+p.name+' · Observasi MM / BB / M tersimpan terpisah per pemain.';
 }
 
+function resetProfileForm(){
+  editingProfileId=null;
+  $('profileFormTitle').textContent='+ Tambah Pemain Baru';
+  $('cancelEditBtn').hidden=true;
+  $('saveProfileBtn').textContent='+ Tambah & Jadikan Pemain Aktif';
+  $('profName').value='';
+  $('profAge').value='5';
+  $('profLevel').value='1';
+  $('profTheme').value='animals';
+  selectedAvatar='🦊';
+}
+
+function startEditProfile(id){
+  const p=profiles.find(x=>x.id===id);
+  if(!p) return;
+  editingProfileId=p.id;
+  $('profileFormTitle').textContent='✏️ Edit Profil: '+p.name;
+  $('cancelEditBtn').hidden=false;
+  $('saveProfileBtn').textContent='✓ Simpan Perubahan Profil';
+  $('profName').value=p.name;
+  $('profAge').value=p.age||'5';
+  $('profLevel').value=String(p.level||1);
+  $('profTheme').value=p.theme||'animals';
+  selectedAvatar=p.avatar||'🧸';
+  renderProfileDialog();
+  $('profName').focus();
+}
+
 function renderProfileDialog(){
   const listEl=$('profileList');
   listEl.innerHTML=profiles.map(p=>{
     const isAct=p.id===activeProfileId;
+    const isEd=p.id===editingProfileId;
     const obsCount=Object.keys(readObs(p.id)).length;
     const histCount=readHistory().filter(h=>h.profileId===p.id).length;
-    const delBtn=profiles.length>1?'<button class="btn-danger quiet" data-del-profile="'+p.id+'" title="Hapus profil ini">Hapus</button>':'';
-    return '<div class="profile-item '+(isAct?'active':'')+'"><button class="profile-main" data-pick-profile="'+p.id+'"><span class="profile-ava-lg">'+p.avatar+'</span><span><b>'+esc(p.name)+(isAct?' · Aktif':'')+'</b><small>'+AGE[p.age].name+' · '+histCount+' skor · '+obsCount+' sesi silabus</small></span></button><div style="display:flex;gap:6px;align-items:center">'+(isAct?'<span class="status-pill">Giliran Ini</span>':'<button class="outline quiet" data-pick-profile="'+p.id+'">Pilih</button>')+delBtn+'</div></div>';
+    const delBtn=profiles.length>1?'<button class="btn-danger quiet" data-del-profile="'+p.id+'" title="Hapus profil">Hapus</button>':'';
+    return '<div class="profile-item '+(isAct?'active ':'')+(isEd?'editing':'')+'"><button class="profile-main" data-pick-profile="'+p.id+'"><span class="profile-ava-lg">'+p.avatar+'</span><span><b>'+esc(p.name)+(isAct?' · Aktif':'')+'</b><small>'+AGE[p.age].name+' · Lv '+(p.level||1)+' · '+histCount+' skor · '+obsCount+' silabus</small></span></button><div class="profile-btns">'+(isAct?'':'<button class="outline quiet" data-pick-profile="'+p.id+'">Pilih</button>')+'<button class="outline quiet" data-edit-profile="'+p.id+'" title="Ubah nama, avatar, usia, level, atau tema">✏️ Edit</button>'+delBtn+'</div></div>';
   }).join('');
-  $('avatarPicker').innerHTML=AVATARS.map(a=>'<button type="button" class="ava-opt '+(a===selectedNewAvatar?'selected':'')+'" data-ava="'+a+'">'+a+'</button>').join('');
+  $('avatarPicker').innerHTML=AVATARS.map(a=>'<button type="button" class="ava-opt '+(a===selectedAvatar?'selected':'')+'" data-ava="'+a+'">'+a+'</button>').join('');
 }
 
-// === CELEBRATION, CONFETTI & CHEERFUL SOUND (BALANCED WEB AUDIO API) ===
+// === CELEBRATION, MINI-CONFETTI & BALANCED AUDIO (WEB AUDIO API) ===
 let soundOn = localStorage.getItem('brainfit-sound') !== 'off';
-function syncSoundBtn(){
-  const b=$('soundBtn');
-  if(b) b.textContent=soundOn?'🔊 ON':'🔇 OFF';
-}
+function syncSoundBtn(){const b=$('soundBtn');if(b) b.textContent=soundOn?'🔊 ON':'🔇 OFF';}
 if($('soundBtn')){
   $('soundBtn').onclick=()=>{
     soundOn=!soundOn;
     localStorage.setItem('brainfit-sound',soundOn?'on':'off');
     syncSoundBtn();
-    if(soundOn) playCheerSound('short');
+    if(soundOn) playCheerSound('ding');
   };
   syncSoundBtn();
 }
@@ -171,33 +222,35 @@ async function playCheerSound(kind='win'){
 
     const notes = kind==='win'
       ? [{f:523.25,d:0.16},{f:659.25,d:0.16},{f:783.99,d:0.16},{f:1046.5,d:0.36}]
-      : kind==='try'
-      ? [{f:523.25,d:0.18},{f:587.33,d:0.18},{f:659.25,d:0.30}]
-      : [{f:659.25,d:0.14},{f:880.0,d:0.24}];
+      : kind==='ding'
+      ? [{f:659.25,d:0.11},{f:880.0,d:0.20}]
+      : kind==='nudge'
+      ? [{f:392.0,d:0.12},{f:349.23,d:0.16}]
+      : [{f:523.25,d:0.16},{f:587.33,d:0.16},{f:659.25,d:0.26}];
 
-    let cursor = ctx.currentTime + 0.04;
+    let cursor = ctx.currentTime + 0.03;
     notes.forEach(({f, d}) => {
-      const vol = f < 600 ? 0.36 : f < 850 ? 0.30 : 0.24;
+      const vol = f < 500 ? 0.32 : f < 650 ? 0.34 : f < 850 ? 0.28 : 0.23;
       const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
       osc1.type = 'triangle'; osc1.frequency.setValueAtTime(f, cursor);
       osc2.type = 'sine'; osc2.frequency.setValueAtTime(f * 2, cursor);
       const g1 = ctx.createGain(), g2 = ctx.createGain();
       g1.gain.setValueAtTime(0.0001, cursor);
-      g1.gain.linearRampToValueAtTime(vol, cursor + 0.02);
-      g1.gain.exponentialRampToValueAtTime(0.0001, cursor + d + 0.14);
+      g1.gain.linearRampToValueAtTime(vol, cursor + 0.018);
+      g1.gain.exponentialRampToValueAtTime(0.0001, cursor + d + 0.12);
       g2.gain.setValueAtTime(0.0001, cursor);
-      g2.gain.linearRampToValueAtTime(vol * 0.25, cursor + 0.02);
-      g2.gain.exponentialRampToValueAtTime(0.0001, cursor + d + 0.10);
+      g2.gain.linearRampToValueAtTime(vol * 0.22, cursor + 0.018);
+      g2.gain.exponentialRampToValueAtTime(0.0001, cursor + d + 0.09);
       osc1.connect(g1); g1.connect(comp);
       osc2.connect(g2); g2.connect(comp);
-      osc1.start(cursor); osc1.stop(cursor + d + 0.16);
-      osc2.start(cursor); osc2.stop(cursor + d + 0.12);
+      osc1.start(cursor); osc1.stop(cursor + d + 0.14);
+      osc2.start(cursor); osc2.stop(cursor + d + 0.11);
       cursor += d * 0.78;
     });
   }catch{}
 }
 
-function launchConfetti(count=52){
+function launchConfetti(count=50){
   const layer=document.createElement('div');
   layer.className='confetti-layer';
   const colors=['#28775d','#f59e0b','#ef4444','#3b82f6','#a855f7','#10b981','#ec4899'];
@@ -206,13 +259,13 @@ function launchConfetti(count=52){
     el.className='confetti-piece';
     el.style.left=Math.random()*100+'vw';
     el.style.background=colors[i%colors.length];
-    el.style.animationDuration=(1.8+Math.random()*1.4)+'s';
-    el.style.animationDelay=(Math.random()*0.35)+'s';
+    el.style.animationDuration=(1.5+Math.random()*1.2)+'s';
+    el.style.animationDelay=(Math.random()*0.25)+'s';
     el.style.transform='rotate('+(Math.random()*360)+'deg)';
     layer.appendChild(el);
   }
   document.body.appendChild(layer);
-  setTimeout(()=>layer.remove(),3600);
+  setTimeout(()=>layer.remove(),3200);
 }
 
 function showCelebration({emoji='🎉',stars='⭐⭐⭐',title='Kamu Hebat!',msg='Misi berhasil diselesaikan!',confetti=true,sound='win',primaryBtn=null,extraBtn=null,showTurnBtn=true}){
@@ -252,23 +305,15 @@ function showCelebration({emoji='🎉',stars='⭐⭐⭐',title='Kamu Hebat!',msg
 
 function advanceStudioNext(){
   if(state.page < state.sheets.length - 1){
-    state.page++;
-    state.checked=false;
-    $('feedback').textContent='';
-    render();
-    return;
+    state.page++;state.checked=false;$('feedback').textContent='';render();return;
   }
   if(state.level < 5){
-    state.level++;
-    state.mode='interactive';
-    syncActiveProfilePrefs();
-    settingsNotes();
-    build();
+    state.level++;state.mode='interactive';
+    syncActiveProfilePrefs();settingsNotes();build();
     $('feedback').textContent='Selamat naik ke Level '+state.level+' ('+levelNames[state.level-1]+')!';
     return;
   }
-  state.mode='interactive';
-  build();
+  state.mode='interactive';build();
   $('feedback').textContent='Level 5 (Mahir) — kombinasi soal baru siap dikerjakan!';
 }
 
@@ -282,15 +327,9 @@ function launchSyllabusCode(code){
   const s=SYLLABUS.find(x=>x.code===code);
   if(!s) return;
   if(s.launch.type==='canvas'){
-    $('canvasMode').value=s.launch.mode;
-    switchView('canvas');
-    renderCanvasTemplate(true);
+    $('canvasMode').value=s.launch.mode;switchView('canvas');renderCanvasTemplate(true);
   }else{
-    state.age=s.launch.age;
-    state.activity=s.launch.activity;
-    state.theme=s.launch.theme;
-    state.level=s.launch.level;
-    state.mode='interactive';
+    state.age=s.launch.age;state.activity=s.launch.activity;state.theme=s.launch.theme;state.level=s.launch.level;state.mode='interactive';
     syncAge();build();switchView('studio');
   }
 }
@@ -331,10 +370,10 @@ const SYLLABUS=[
 
 // === WORKSHEET STUDIO ===
 function syncAge(){
-  $('ages').innerHTML=ages.map(([id,icon,sub,color])=>'<button class="age-card '+(state.age===id?'selected':'')+'" data-age="'+id+'"><span class="age-icon" style="background:'+color+'">'+icon+'</span><span><b>'+AGE[id].name+'</b><small>'+sub+'</small></span></button>').join('');
+  $('ageSelect').value=state.age;
   let available=ACTIVITIES.filter(a=>a.ages.includes(state.age));
   if(state.activity!=='mix'&&!available.some(a=>a.id===state.activity))state.activity='mix';
-  $('activity').innerHTML='<option value="mix">Campuran latihan</option>'+available.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');
+  $('activity').innerHTML='<option value="mix">🎲 Campuran latihan</option>'+available.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join('');
   $('activity').value=state.activity;
   $('theme').value=state.theme;
   settingsNotes();
@@ -343,8 +382,7 @@ function syncAge(){
 function settingsNotes(){
   let a=ACTIVITIES.find(a=>a.id===$('activity').value);
   $('activityDesc').textContent=a?a.desc:'Variasi beberapa keterampilan dalam satu lembar.';
-  $('levels').innerHTML=levelNames.map((name,i)=>'<button class="level '+(state.level===i+1?'selected':'')+'" data-level="'+(i+1)+'" title="'+name+'">'+(i+1)+'</button>').join('');
-  $('levelDesc').textContent=levelNames[state.level-1]+' · Level '+state.level+'/5';
+  $('levels').innerHTML='<span class="lbl">Lv</span>'+levelNames.map((name,i)=>'<button class="level '+(state.level===i+1?'selected':'')+'" data-level="'+(i+1)+'" title="Level '+(i+1)+': '+name+'">'+(i+1)+'</button>').join('');
 }
 
 function build(){
@@ -352,7 +390,7 @@ function build(){
   state.theme=$('theme').value;
   state.pages=Number($('pages').value);
   state.ink=$('ink').value;
-  state.page=0;state.answers={};state.mem={};state.checked=false;
+  state.page=0;state.answers={};state.mem={};state.checked=false;state.pageCelebrated={};
   state.sheets=generate(state);
   $('feedback').textContent='';
   render();
@@ -362,8 +400,9 @@ function resetCurrentPage(){
   const prefix=state.page+'-';
   Object.keys(state.answers).forEach(k=>{if(k.startsWith(prefix))delete state.answers[k];});
   Object.keys(state.mem).forEach(k=>{if(k.startsWith(prefix))delete state.mem[k];});
+  delete state.pageCelebrated[state.page];
   state.checked=false;
-  $('feedback').textContent='Pilihan di halaman '+(state.page+1)+' telah dikosongkan. Silakan mulai ulang!';
+  $('feedback').textContent='Halaman '+(state.page+1)+' siap diulangi!';
   render();
 }
 
@@ -371,7 +410,11 @@ function title(){return state.activity==='mix'?'Campuran Latihan':ACTIVITIES.fin
 
 function question(q,p,i,interactive){
   const key=p+'-'+i,selected=state.answers[key],memory=q.kind==='memory',hidden=interactive&&memory&&state.mem[key]===true,locked=interactive&&memory&&!hidden;
-  const clearBtn=interactive&&selected!==undefined?'<button class="qclear" data-clear-q="'+key+'" title="Batalkan pilihan">× Batal</button>':'';
+  const hasAns=interactive&&selected!==undefined;
+  const isRight=hasAns&&selected===q.answer;
+  const isWrong=hasAns&&selected!==q.answer;
+  const cardCls='question'+(isRight?' q-done':isWrong?' q-try':'');
+  const clearBtn=hasAns?'<button class="qclear" data-clear-q="'+key+'" title="Batalkan pilihan">× Batal</button>':'';
   const grid=q.grid?'<div class="qgrid '+q.kind+'" style="grid-template-columns:repeat('+q.size+',1fr)">'+q.grid.map((v,j)=>'<span class="cell '+(j===q.start?'start':'')+' '+(v==='?'?'blank':'')+'">'+esc(v)+'</span>').join('')+'</div>':'';
   let display='';
   if(q.display.length){
@@ -380,35 +423,45 @@ function question(q,p,i,interactive){
     else display='<div class="symbols '+q.kind+(hidden?' hidden-memory':'')+'">'+(hidden?'Gambar ditutup':q.display.map(v=>'<span>'+esc(v)+'</span>').join(''))+'</div>';
   }
   const memoryButton=interactive&&memory?'<button class="memory-action" data-memory="'+key+'">'+(hidden?'Lihat kembali (reset)':'Sudah ingat — tutup gambar')+'</button>':'';
-  const sizePx={'Sangat Kecil':15,'Kecil':20,'Sedang':28,'Besar':38};
+  const sizePx={'Sangat Kecil':16,'Kecil':22,'Sedang':30,'Besar':40};
   const options=q.options.map((v,j)=>{
     let cl='option '+(q.kind==='mirror'||q.kind==='stroop'?'long ':'')+(q.kind==='size'?'size-opt ':'');
     let labelHTML=q.kind==='size'?'<span style="font-size:'+(sizePx[v]||24)+'px;line-height:1.1">'+esc(q.sizeIcon)+'</span><small>'+esc(v)+'</small>':esc(v);
     if(interactive){
-      if(selected===v)cl+=' chosen';
-      if(state.checked&&p===state.page){if(v===q.answer)cl+=' correct';else if(v===selected)cl+=' wrong';}
+      if(selected===v) cl+= (v===q.answer?' correct':' wrong');
+      else if(state.checked&&p===state.page&&v===q.answer) cl+=' correct';
       return '<button class="'+cl+'" data-question="'+key+'" data-option="'+j+'" '+(locked?'disabled':'')+' aria-pressed="'+(selected===v)+'">'+labelHTML+'</button>';
     }
     return '<span class="'+cl+' print-option">'+labelHTML+'</span>';
   }).join('');
-  return '<article class="question"><div class="qhead"><p class="qprompt"><span class="qnum">'+(i+1)+'</span><span>'+esc(q.prompt)+'</span></p>'+clearBtn+'</div>'+grid+display+memoryButton+'<div class="options">'+options+'</div></article>';
+
+  // Instant appreciation pill right inside the question card!
+  const cheerHTML=isRight
+    ?'<div class="q-cheer ok">'+CHEER_OK[(p*7+i)%CHEER_OK.length]+'</div>'
+    :isWrong
+    ?'<div class="q-cheer try">'+CHEER_TRY[(p*3+i)%CHEER_TRY.length]+'</div>'
+    :'';
+
+  return '<article class="'+cardCls+'"><div class="qhead"><p class="qprompt"><span class="qnum">'+(i+1)+'</span><span>'+esc(q.prompt)+'</span></p>'+clearBtn+'</div>'+grid+display+memoryButton+'<div class="options">'+options+'</div>'+cheerHTML+'</article>';
 }
 
 function paper(p,interactive=false){
   let list=state.sheets[p];
   const prof=getActiveProfile();
-  return '<div class="paper-brand">✳ BrainFit Studio <span>'+esc(AGE[state.age].name)+' • LEVEL '+state.level+'</span></div><h3>'+esc(title())+'</h3><p class="paper-instruction">'+(interactive?'Pilih jawaban yang benar (klik ulang atau "× Batal" untuk membatalkan).':'Lingkari jawaban yang benar. Untuk soal memori, tutup gambar sebelum menjawab.')+'</p><div class="name-line"><span>Peserta: '+esc(prof.avatar+' '+prof.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><div class="questions">'+list.map((q,i)=>question(q,p,i,interactive)).join('')+'</div><div class="paper-foot"><span>BrainFit Studio v3.0 · Multi-Player</span><span>'+(p+1)+' / '+state.sheets.length+'</span></div>';
+  return '<div class="paper-brand">✳ BrainFit Studio <span>'+esc(AGE[state.age].name)+' • LEVEL '+state.level+'</span></div><h3>'+esc(title())+'</h3><p class="paper-instruction">'+(interactive?'Pilih jawaban yang benar — setiap jawaban langsung mendapat apresiasi!':'Lingkari jawaban yang benar. Untuk soal memori, tutup gambar sebelum menjawab.')+'</p><div class="name-line"><span>Peserta: '+esc(prof.avatar+' '+prof.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><div class="questions">'+list.map((q,i)=>question(q,p,i,interactive)).join('')+'</div><div class="paper-foot"><span>BrainFit Studio v3.1 · Full-Screen Multi-Player</span><span>'+(p+1)+' / '+state.sheets.length+'</span></div>';
 }
 
 function render(){
   let interactive=state.mode==='interactive';
   const prof=getActiveProfile();
+  const list=state.sheets[state.page]||[];
+  const correctNow=list.filter((q,i)=>state.answers[state.page+'-'+i]===q.answer).length;
   $('previewTitle').textContent=title();
-  $('summary').textContent=prof.avatar+' '+prof.name+' · '+AGE[state.age].name+' · Lv '+state.level+' · '+state.sheets.length+' hal ('+state.sheets.flat().length+' soal)';
+  $('summary').textContent=prof.avatar+' '+prof.name+' · '+AGE[state.age].name+' · Level '+state.level+' ('+levelNames[state.level-1]+')'+(interactive?' · Benar '+correctNow+'/'+list.length:'');
   $('pageNum').textContent=(state.page+1)+' / '+state.sheets.length;
   $('prev').disabled=state.page===0;
   $('next').disabled=state.page===state.sheets.length-1;
-  $('paper').className='paper '+state.ink+' '+state.age;
+  $('paper').className='paper '+(interactive?'':'print-mode ')+state.ink+' '+state.age;
   $('paper').innerHTML=paper(state.page,interactive);
   $('modePreview').classList.toggle('selected',!interactive);
   $('modeInteractive').classList.toggle('selected',interactive);
@@ -416,14 +469,56 @@ function render(){
   $('resetPage').hidden=!interactive;
   $('newSet').hidden=!interactive;
   $('print').hidden=interactive;
-  $('paperSize').textContent=interactive?'Mode Interaktif':'A4 · Portrait';
+}
+
+function triggerPageCompletionCelebration(){
+  const list=state.sheets[state.page];
+  const score=list.filter((q,i)=>state.answers[state.page+'-'+i]===q.answer).length;
+  if(!state.pageCelebrated[state.page]){
+    saveHistory(score,list.length);
+    state.pageCelebrated[state.page]=true;
+  }
+  state.checked=true;
+  const p=getActiveProfile(),ratio=score/list.length;
+  const nextLabel = state.page < state.sheets.length - 1
+    ? 'Lanjut Hal '+(state.page+2)+' ›'
+    : state.level < 5
+    ? 'Lanjut Level '+(state.level+1)+' ›'
+    : '⟳ Soal Baru (Lv 5)';
+  if(score===list.length){
+    showCelebration({
+      emoji:'🏆',stars:'⭐⭐⭐',
+      title:'Wah, '+p.name+', Hebat Sekali!',
+      msg:'Semua '+list.length+' soal di halaman ini berhasil dijawab dengan benar!',
+      confetti:true,sound:'win',
+      extraBtn:{label:'Tutup',onClick:null},
+      primaryBtn:{label:nextLabel,onClick:advanceStudioNext}
+    });
+  }else if(ratio>=0.6){
+    showCelebration({
+      emoji:'🌟',stars:'⭐⭐',
+      title:'Keren, '+p.name+', Kamu Berhasil!',
+      msg:'Kamu menjawab '+score+' dari '+list.length+' soal dengan benar.',
+      confetti:true,sound:'win',
+      extraBtn:{label:'↺ Coba Lagi',onClick:resetCurrentPage},
+      primaryBtn:{label:nextLabel,onClick:advanceStudioNext}
+    });
+  }else{
+    showCelebration({
+      emoji:'💪',stars:'⭐',
+      title:'Semangat, '+p.name+'!',
+      msg:'Kamu sudah menyelesaikan '+score+' dari '+list.length+' soal. Yuk coba lagi pelan-pelan!',
+      confetti:false,sound:'try',
+      extraBtn:{label:'Tutup',onClick:null},
+      primaryBtn:{label:'↺ Mulai Ulang',onClick:resetCurrentPage}
+    });
+  }
 }
 
 function switchView(view){
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==view);
-  document.querySelectorAll('.nav').forEach(v=>v.classList.toggle('active',v.dataset.view===view));
-  $('crumb').textContent=({studio:'Worksheet Studio',syllabus:'Silabus 3–5 Tahun',canvas:'Kanvas & Labirin',library:'Bank Latihan',history:'Riwayat & Laporan',guide:'Panduan'})[view]||view;
-  document.querySelector('.sidebar').classList.remove('open');
+  document.querySelectorAll('.nav,.qtab').forEach(v=>v.classList.toggle('active',v.dataset.view===view));
+  closeDrawer();
   if(view==='history')renderHistory();
   if(view==='library')renderLibrary();
   if(view==='syllabus')renderSyllabus();
@@ -434,16 +529,13 @@ function switchView(view){
 // === SILABUS & OBSERVASI PER PROFIL ===
 function readObs(pid=activeProfileId){try{return JSON.parse(localStorage.getItem('brainfit-obs-'+pid)||'{}')}catch{return {}}}
 function saveObs(code,val){
-  const pid=activeProfileId;
-  const obs=readObs(pid);
-  const wasSame=obs[code]===val;
+  const pid=activeProfileId,obs=readObs(pid),wasSame=obs[code]===val;
   if(!val||wasSame) delete obs[code];
   else obs[code]=val;
   localStorage.setItem('brainfit-obs-'+pid,JSON.stringify(obs));
   renderSyllabus();
   if(val==='M'&&!wasSame){
-    const idx=SYLLABUS.findIndex(x=>x.code===code);
-    const s=SYLLABUS[idx];
+    const idx=SYLLABUS.findIndex(x=>x.code===code),s=SYLLABUS[idx];
     const nextS=idx>=0&&idx<SYLLABUS.length-1?SYLLABUS[idx+1]:null;
     const p=getActiveProfile();
     showCelebration({
@@ -477,13 +569,10 @@ $('warmupBtn').onclick=()=>{
   wuInterval=setInterval(()=>{
     wuSec--;
     $('warmupClock').textContent=formatWu(wuSec);
-    if(wuSec<=0){clearInterval(wuInterval);wuInterval=null;$('warmupClock').textContent='Selesai!';$('warmupBtn').textContent='⟳ Ulang';}
+    if(wuSec<=0){clearInterval(wuInterval);wuInterval=null;$('warmupClock').textContent='Selesai!';$('warmupBtn').textContent='⟳ Ulang';playCheerSound('win');}
   },1000);
 };
-$('warmupResetBtn').onclick=()=>{
-  if(wuInterval){clearInterval(wuInterval);wuInterval=null;}
-  wuSec=120;$('warmupClock').textContent='02:00';$('warmupBtn').textContent='▶ Mulai';
-};
+$('warmupResetBtn').onclick=()=>{if(wuInterval){clearInterval(wuInterval);wuInterval=null;}wuSec=120;$('warmupClock').textContent='02:00';$('warmupBtn').textContent='▶ Mulai';};
 $('resetObsBtn').onclick=()=>{
   const p=getActiveProfile();
   if(!confirm('Kosongkan catatan observasi Usia '+state.sylAge+' Th untuk '+p.name+'?'))return;
@@ -496,7 +585,7 @@ $('printObsBtn').onclick=()=>{
   const p=getActiveProfile(),obs=readObs(p.id);
   const list=SYLLABUS.filter(s=>s.age===state.sylAge);
   const rows=list.map(s=>'<tr><td><b>'+s.code+'</b></td><td>'+esc(s.wk)+'</td><td>'+esc(s.title)+'</td><td>'+esc(s.skill)+'</td><td><b>'+(obs[s.code]||'—')+'</b></td></tr>').join('');
-  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.0 <span>SILABUS USIA '+state.sylAge+' TAHUN</span></div><h3>Laporan Observasi Perkembangan (MM / BB / M)</h3><div class="name-line"><span>Nama Anak: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><table class="obs-table"><thead><tr><th>Kode</th><th>Sesi</th><th>Aktivitas</th><th>Kemampuan</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="paper-instruction" style="margin-top:12px"><b>Keterangan:</b> MM = Mulai Mengenal · BB = Berkembang dengan Bantuan · M = Mandiri. Catatan ini bersifat observasi edukatif, bukan asesmen diagnosis klinis.</p></section>';
+  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.1 <span>SILABUS USIA '+state.sylAge+' TAHUN</span></div><h3>Laporan Observasi Perkembangan (MM / BB / M)</h3><div class="name-line"><span>Nama Anak: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><table class="obs-table"><thead><tr><th>Kode</th><th>Sesi</th><th>Aktivitas</th><th>Kemampuan</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="paper-instruction" style="margin-top:12px"><b>Keterangan:</b> MM = Mulai Mengenal · BB = Berkembang dengan Bantuan · M = Mandiri. Catatan ini bersifat observasi edukatif, bukan asesmen diagnosis klinis.</p></section>';
   window.print();
 };
 
@@ -505,15 +594,15 @@ let canvasInited=false,drawColor='#28775d',currentMaze=null,symUser=new Set();
 let strokes=[],activeStroke=null;
 
 const CANVAS_DESC={
-  trace:'Tebalkan 4 jenis jalur (lurus, lengkung, zigzag, gelombang) dari kiri ke kanan.',
-  bilateral:'Pegang dua jari/stylus (kiri & kanan), ikuti pola cermin dari titik tengah ke luar bersamaan.',
-  lazy8:'Ikuti jalur angka 8 tidur (Lazy 8) mulai dari titik merah di tengah secara perlahan.',
-  maze4:'Labirin jalur lebar 4×4. Tarik garis dari Roket ke Planet tanpa menabrak dinding.',
-  maze5:'Labirin 5×5 dengan beberapa belokan. Bantu Kelinci pulang ke Rumah.',
-  maze7:'Labirin 7×7 dengan persimpangan dan jalan buntu. Bantu Beruang menuju Bunga.',
-  maze9:'Labirin bertingkat 9×9. Bantu Kucing menemukan Bintang di pojok kanan bawah.',
-  dots:'Hubungkan titik dari angka 1 sampai 10 secara berurutan untuk membentuk gambar rumah.',
-  symmetry:'Ketuk kotak di sisi kanan agar menjadi cerminan simetris dari pola hijau di sisi kiri!'
+  trace:'Tebalkan 4 jalur (lurus, lengkung, zigzag, gelombang) dari kiri ke kanan.',
+  bilateral:'Gunakan tangan kiri & kanan bersamaan mengikuti pola cermin dari titik tengah.',
+  lazy8:'Ikuti jalur angka 8 tidur (Lazy 8) mulai dari titik merah di tengah.',
+  maze4:'Labirin lebar 4×4: tarik garis dari Roket ke Planet.',
+  maze5:'Labirin 5×5: bantu Kelinci pulang ke Rumah.',
+  maze7:'Labirin 7×7: bantu Beruang menemukan Bunga.',
+  maze9:'Labirin bertingkat 9×9: bantu Kucing menuju Bintang.',
+  dots:'Hubungkan titik dari angka 1 sampai 10 secara berurutan.',
+  symmetry:'Ketuk kotak kanan agar simetris dengan contoh kiri!'
 };
 
 function syncUndoBtn(){const btn=$('undoCanvasBtn');if(btn) btn.disabled=strokes.length===0;}
@@ -540,7 +629,7 @@ function drawMazeCanvas(ctx,W,H,n,startEmoji,endEmoji){
 }
 
 function replayStrokes(ctx){
-  ctx.setLineDash([]);ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.setLineDash([]);ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';
   strokes.forEach(st=>{
     if(!st.pts.length)return;
     ctx.strokeStyle=st.color;ctx.beginPath();ctx.moveTo(st.pts[0][0],st.pts[0][1]);
@@ -563,15 +652,15 @@ function renderCanvasTemplate(regenerateMaze=false){
   const cv=$('drawCanvas'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
   ctx.clearRect(0,0,W,H);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);ctx.setLineDash([]);
   if(mode==='trace'){
-    const ys=[75,190,310,425],L=['🐱','🐰','🐻','🐟'],R=['🏠','🌸','🌳','🐳'];
-    ctx.font='40px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.strokeStyle='#94a3b8';ctx.lineWidth=5;ctx.setLineDash([14,12]);
+    const ys=[85,220,360,495],L=['🐱','🐰','🐻','🐟'],R=['🏠','🌸','🌳','🐳'];
+    ctx.font='44px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.strokeStyle='#94a3b8';ctx.lineWidth=5;ctx.setLineDash([16,12]);
     ys.forEach((y,i)=>{
-      ctx.fillText(L[i],65,y);ctx.fillText(R[i],W-65,y);ctx.beginPath();
-      for(let x=125;x<=W-125;x+=6){
-        const t=(x-125)/(W-250);
-        const dy=i===0?0:i===1?-Math.sin(t*Math.PI*2)*34:i===2?((Math.floor(t*8)%2)?-30:30):Math.sin(t*Math.PI*4)*28;
-        if(x===125)ctx.moveTo(x,y+dy);else ctx.lineTo(x,y+dy);
+      ctx.fillText(L[i],75,y);ctx.fillText(R[i],W-75,y);ctx.beginPath();
+      for(let x=145;x<=W-145;x+=6){
+        const t=(x-145)/(W-290);
+        const dy=i===0?0:i===1?-Math.sin(t*Math.PI*2)*40:i===2?((Math.floor(t*8)%2)?-34:34):Math.sin(t*Math.PI*4)*32;
+        if(x===145)ctx.moveTo(x,y+dy);else ctx.lineTo(x,y+dy);
       }
       ctx.stroke();
     });
@@ -581,20 +670,20 @@ function renderCanvasTemplate(regenerateMaze=false){
     ctx.strokeStyle='#69b8a4';ctx.lineWidth=6;ctx.setLineDash([14,10]);
     if(mode==='lazy8'){
       ctx.beginPath();
-      for(let k=0;k<=120;k++){const t=k/120*Math.PI*2;const x=W/2+320*Math.sin(t),y=H/2+145*Math.sin(2*t);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+      for(let k=0;k<=120;k++){const t=k/120*Math.PI*2;const x=W/2+410*Math.sin(t),y=H/2+170*Math.sin(2*t);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
       ctx.stroke();
     }else{
-      [150,350].forEach(cy=>[-1,1].forEach(side=>{
+      [175,405].forEach(cy=>[-1,1].forEach(side=>{
         ctx.beginPath();
-        for(let k=0;k<=40;k++){const t=k/40;const x=W/2+side*(30+t*340),y=cy-Math.sin(t*Math.PI*2)*60;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+        for(let k=0;k<=40;k++){const t=k/40;const x=W/2+side*(35+t*430),y=cy-Math.sin(t*Math.PI*2)*72;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
         ctx.stroke();
       }));
     }
-    ctx.setLineDash([]);ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(W/2,H/2,12,0,Math.PI*2);ctx.fill();
+    ctx.setLineDash([]);ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(W/2,H/2,13,0,Math.PI*2);ctx.fill();
   }else if(mode==='dots'){
-    const pts=[[250,425],[250,225],[180,225],[420,65],[660,225],[590,225],[590,425],[485,425],[485,305],[355,305]];
-    ctx.fillStyle='#244d46';ctx.font='bold 24px sans-serif';
-    pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();ctx.fillText(String(i+1),x+16,y-10);});
+    const pts=[[320,495],[320,260],[230,260],[530,75],[830,260],[740,260],[740,495],[610,495],[610,355],[450,355]];
+    ctx.fillStyle='#244d46';ctx.font='bold 26px sans-serif';
+    pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.fillText(String(i+1),x+18,y-10);});
   }else if(mode.startsWith('maze')){
     const cfg={maze4:[4,'🚀','🪐'],maze5:[5,'🐰','🏠'],maze7:[7,'🐻','🌸'],maze9:[9,'🐱','⭐']}[mode];
     drawMazeCanvas(ctx,W,H,cfg[0],cfg[1],cfg[2]);
@@ -605,8 +694,8 @@ function renderCanvasTemplate(regenerateMaze=false){
 function renderSymmetryBoard(){
   const leftPat=['0-2','1-1','1-2','2-0','2-1','2-2','3-1','3-2','4-2'];
   const target=leftPat.map(k=>{const[r,c]=k.split('-').map(Number);return r+'-'+(2-c);});
-  let lHTML='<div class="sym-grid" style="grid-template-columns:repeat(3,46px)">';
-  let rHTML='<div class="sym-grid" style="grid-template-columns:repeat(3,46px)">';
+  let lHTML='<div class="sym-grid" style="grid-template-columns:repeat(3,52px)">';
+  let rHTML='<div class="sym-grid" style="grid-template-columns:repeat(3,52px)">';
   for(let r=0;r<5;r++)for(let c=0;c<3;c++){
     const k=r+'-'+c;
     lHTML+='<div class="sym-cell '+(leftPat.includes(k)?'filled':'')+'"></div>';
@@ -614,7 +703,7 @@ function renderSymmetryBoard(){
   }
   lHTML+='</div>';rHTML+='</div>';
   const ok=symUser.size===target.length&&target.every(k=>symUser.has(k));
-  $('symHost').innerHTML='<div class="sym-wrap"><div><p style="text-align:center;font-weight:700;margin:0 0 6px">Contoh Kiri</p>'+lHTML+'</div><div style="font-size:26px">🪞</div><div><p style="text-align:center;font-weight:700;margin:0 0 6px">Cermin Kanan</p>'+rHTML+'</div></div><p style="text-align:center;font-weight:700;color:#246b59;margin:6px 0">'+(ok?'🎉 Sempurna! Pola simetris berhasil dibuat!':'Ketuk kotak di sisi kanan untuk memilih atau membatalkan.')+'</p><div class="sym-actions"><button class="outline quiet" data-sym-reset="1">↺ Mulai Ulang Papan</button></div>';
+  $('symHost').innerHTML='<div class="sym-wrap"><div><p style="text-align:center;font-weight:700;margin:0 0 6px">Contoh Kiri</p>'+lHTML+'</div><div style="font-size:28px">🪞</div><div><p style="text-align:center;font-weight:700;margin:0 0 6px">Cermin Kanan</p>'+rHTML+'</div></div><p style="text-align:center;font-weight:700;color:#246b59;margin:6px 0">'+(ok?'🎉 Sempurna! Pola simetris berhasil dibuat!':'Ketuk kotak di sisi kanan untuk memilih atau membatalkan.')+'</p><div class="sym-actions"><button class="outline quiet" data-sym-reset="1">↺ Mulai Ulang Papan</button></div>';
   return ok;
 }
 
@@ -624,7 +713,7 @@ function initCanvasView(){
     const pos=e=>{const r=cv.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;return[x*(cv.width/r.width),y*(cv.height/r.height)];};
     cv.onpointerdown=e=>{
       const p=pos(e);activeStroke={color:drawColor,pts:[p]};
-      ctx.setLineDash([]);ctx.strokeStyle=drawColor;ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.setLineDash([]);ctx.strokeStyle=drawColor;ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';
       ctx.beginPath();ctx.moveTo(p[0],p[1]);
     };
     cv.onpointermove=e=>{if(!activeStroke)return;const p=pos(e);activeStroke.pts.push(p);ctx.lineTo(p[0],p[1]);ctx.stroke();};
@@ -654,11 +743,11 @@ $('printCanvasBtn').onclick=()=>{
   const mode=$('canvasMode').value;
   if(mode==='symmetry'){window.print();return;}
   const p=getActiveProfile(),dataUrl=$('drawCanvas').toDataURL('image/png');
-  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.0 <span>KANVAS MOTORIK &amp; LABIRIN</span></div><h3>'+esc($('canvasMode').selectedOptions[0].text)+'</h3><p class="paper-instruction">'+esc(CANVAS_DESC[mode]||'')+'</p><div class="name-line"><span>Peserta: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><img src="'+dataUrl+'" style="width:100%;border:1px solid #d5e0d9;border-radius:8px;margin-top:8px"></section>';
+  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.1 <span>KANVAS MOTORIK &amp; LABIRIN</span></div><h3>'+esc($('canvasMode').selectedOptions[0].text)+'</h3><p class="paper-instruction">'+esc(CANVAS_DESC[mode]||'')+'</p><div class="name-line"><span>Peserta: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><img src="'+dataUrl+'" style="width:100%;border:1px solid #d5e0d9;border-radius:8px;margin-top:8px"></section>';
   window.print();
 };
 
-// === KEYS, PRINT, HISTORY (PER PROFILE / ALL), LIBRARY ===
+// === KEYS, PRINT, HISTORY, LIBRARY ===
 function keys(){return state.sheets.map((s,p)=>'<div class="key-page"><b>Halaman '+(p+1)+'</b><div class="key-items">'+s.map((q,i)=>'<span>'+(i+1)+'. '+esc(q.answer)+'</span>').join('')+'</div></div>').join('');}
 function printSheet(include){
   $('printRoot').innerHTML=state.sheets.map((s,p)=>'<section class="paper '+state.ink+' '+state.age+'">'+paper(p,false)+'</section>').join('')+(include?'<section class="paper '+state.ink+'"><div class="paper-brand">✳ BrainFit Studio</div><h3>Kunci jawaban</h3>'+keys()+'</section>':'');
@@ -682,10 +771,10 @@ function renderHistory(){
   let allH=readHistory();
   let h=scope==='all'?allH:allH.filter(r=>r.profileId===p.id);
   const obsCount=Object.keys(readObs(p.id)).length;
-  let obsBanner='<div class="history-row" style="background:#f0f8f2;padding:10px 12px;border-radius:10px;margin-bottom:12px"><div><b>Rekap Silabus '+esc(p.avatar+' '+p.name)+'</b><br><small>'+obsCount+' dari 30 sesi sudah dicatat (MM / BB / M)</small></div><button class="outline quiet" data-view="syllabus">Buka Silabus</button></div>';
+  let obsBanner='<div class="history-row" style="background:#f0f8f2;padding:10px 12px;border-radius:10px;margin-bottom:10px"><div><b>Rekap Silabus '+esc(p.avatar+' '+p.name)+'</b><br><small>'+obsCount+' dari 30 sesi sudah dicatat (MM / BB / M)</small></div><button class="outline quiet" data-view="syllabus">Buka Silabus</button></div>';
   $('historyContent').innerHTML=obsBanner+(h.length
-    ?h.map(r=>'<div class="history-row"><div>'+(scope==='all'?'<span class="player-tag">'+esc((r.profileAvatar||'👤')+' '+(r.profileName||'Pemain'))+'</span>':'')+'<b>'+esc(r.name)+'</b><br><small>'+esc(r.age)+' · Level '+r.level+' · Hal '+r.page+' · '+new Date(r.date).toLocaleDateString('id-ID')+'</small></div><strong>'+r.score+' / '+r.total+'</strong></div>').join('')+'<button id="clearHistory" class="outline quiet" style="margin-top:14px">'+(scope==='all'?'Hapus semua riwayat':'Hapus riwayat '+esc(p.name))+'</button>'
-    :'<p style="color:var(--muted);margin:8px 0 12px">Belum ada riwayat skor untuk tampilan ini. Kerjakan satu halaman di mode Interaktif lalu klik Periksa jawaban.</p><button class="primary quiet" data-view="studio">Mulai latihan</button>');
+    ?h.map(r=>'<div class="history-row"><div>'+(scope==='all'?'<span class="player-tag">'+esc((r.profileAvatar||'👤')+' '+(r.profileName||'Pemain'))+'</span>':'')+'<b>'+esc(r.name)+'</b><br><small>'+esc(r.age)+' · Level '+r.level+' · Hal '+r.page+' · '+new Date(r.date).toLocaleDateString('id-ID')+'</small></div><strong>'+r.score+' / '+r.total+'</strong></div>').join('')+'<button id="clearHistory" class="outline quiet" style="margin-top:12px">'+(scope==='all'?'Hapus semua riwayat':'Hapus riwayat '+esc(p.name))+'</button>'
+    :'<p style="color:var(--muted);margin:8px 0 12px">Belum ada riwayat skor. Selesaikan satu halaman di mode Main untuk menyimpan hasil otomatis.</p><button class="primary quiet" data-view="studio">Mulai latihan</button>');
   let c=$('clearHistory');
   if(c)c.onclick=()=>{
     if(scope==='all'){
@@ -700,43 +789,72 @@ function renderHistory(){
 }
 function renderLibrary(){
   let filter=$('filterAge').value;
-  $('activityCards').innerHTML=ACTIVITIES.filter(a=>filter==='all'||a.ages.includes(filter)).map(a=>'<button class="activity-card" data-launch="'+a.id+'"><span class="activity-icon" style="background:'+a.color+'">'+a.icon+'</span><small>'+a.skill+'</small><h2>'+a.name+'</h2><p>'+a.desc+'</p><span class="launch">Buat latihan ›</span></button>').join('');
+  $('activityCards').innerHTML=ACTIVITIES.filter(a=>filter==='all'||a.ages.includes(filter)).map(a=>'<button class="activity-card" data-launch="'+a.id+'"><span class="activity-icon" style="background:'+a.color+'">'+a.icon+'</span><small>'+a.skill+'</small><h2>'+a.name+'</h2><p>'+a.desc+'</p><span class="launch">Mainkan ›</span></button>').join('');
 }
 
 $('filterAge').innerHTML+=[...ages].map(([a])=>'<option value="'+a+'">'+AGE[a].name+'</option>').join('');
 $('historyScope').onchange=renderHistory;
 
-// === PROFILE DIALOG EVENTS ===
-function openProfileModal(){renderProfileDialog();$('profileDialog').showModal();}
+// === PROFILE MODAL (ADD + EDIT + DELETE) ===
+function openProfileModal(){resetProfileForm();renderProfileDialog();$('profileDialog').showModal();}
 $('openProfilesBtn').onclick=openProfileModal;
-$('navProfiles').onclick=()=>{document.querySelector('.sidebar').classList.remove('open');openProfileModal();};
-$('closeProfile').onclick=()=>$('profileDialog').close();
+$('navProfiles').onclick=()=>{closeDrawer();openProfileModal();};
+$('closeProfile').onclick=()=>{resetProfileForm();$('profileDialog').close();};
+$('cancelEditBtn').onclick=()=>{resetProfileForm();renderProfileDialog();};
 $('nextTurnBtn').onclick=nextTurn;
 
-$('addProfileBtn').onclick=()=>{
-  const name=$('newProfileName').value.trim();
-  const age=$('newProfileAge').value;
-  if(!name){$('newProfileName').focus();return;}
-  const id='p'+Date.now();
-  const theme=['adult','senior'].includes(age)?'shapes':'animals';
-  profiles.push({id,name,avatar:selectedNewAvatar,age,level:1,theme});
-  $('newProfileName').value='';
-  switchProfile(id,true);
-  renderProfileDialog();
-  $('profileDialog').close();
+$('saveProfileBtn').onclick=()=>{
+  const name=$('profName').value.trim();
+  const age=$('profAge').value;
+  const level=Number($('profLevel').value)||1;
+  const theme=$('profTheme').value||'animals';
+  if(!name){$('profName').focus();return;}
+
+  if(editingProfileId){
+    // Save edits to existing profile
+    const p=profiles.find(x=>x.id===editingProfileId);
+    if(p){
+      p.name=name;p.age=age;p.level=level;p.theme=theme;p.avatar=selectedAvatar;
+      saveProfiles();
+      // Sync updated name/avatar in existing history entries for this profile
+      try{
+        const hist=readHistory().map(h=>h.profileId===p.id?{...h,profileName:p.name,profileAvatar:p.avatar}:h);
+        localStorage.setItem('brainfit-history',JSON.stringify(hist));
+      }catch{}
+      if(p.id===activeProfileId){
+        switchProfile(p.id,false);
+        $('feedback').textContent='Profil '+p.avatar+' '+p.name+' berhasil diperbarui!';
+      }else{
+        renderProfileUI();
+      }
+    }
+    resetProfileForm();
+    renderProfileDialog();
+    playCheerSound('ding');
+  }else{
+    // Add new profile
+    const id='p'+Date.now();
+    profiles.push({id,name,avatar:selectedAvatar,age,level,theme});
+    resetProfileForm();
+    switchProfile(id,true);
+    renderProfileDialog();
+    $('profileDialog').close();
+  }
 };
 
 // === GLOBAL CLICK DELEGATION ===
 document.addEventListener('click',e=>{
   let b=e.target.closest('button');if(!b)return;
   if(b.dataset.view){switchView(b.dataset.view);return;}
-  if(b.dataset.pickProfile){switchProfile(b.dataset.pickProfile,true);$('profileDialog').close();return;}
+  if(b.dataset.pickProfile){switchProfile(b.dataset.pickProfile,true);resetProfileForm();$('profileDialog').close();return;}
+  if(b.dataset.editProfile){startEditProfile(b.dataset.editProfile);return;}
   if(b.dataset.delProfile){
     if(profiles.length<=1)return;
     const target=profiles.find(x=>x.id===b.dataset.delProfile);
     if(!target||!confirm('Hapus profil "'+target.name+'" beserta catatan observasinya?'))return;
     profiles=profiles.filter(x=>x.id!==target.id);
     localStorage.removeItem('brainfit-obs-'+target.id);
+    if(editingProfileId===target.id) resetProfileForm();
     if(activeProfileId===target.id) activeProfileId=profiles[0].id;
     saveProfiles();
     switchProfile(activeProfileId,false);
@@ -744,14 +862,9 @@ document.addEventListener('click',e=>{
     return;
   }
   if(b.dataset.ava){
-    selectedNewAvatar=b.dataset.ava;
+    selectedAvatar=b.dataset.ava;
     document.querySelectorAll('.ava-opt').forEach(x=>x.classList.toggle('selected',x===b));
     return;
-  }
-  if(b.dataset.age){
-    state.age=b.dataset.age;
-    state.theme=['adult','senior'].includes(state.age)?'shapes':'animals';
-    syncActiveProfilePrefs();syncAge();build();return;
   }
   if(b.dataset.level){
     state.level=Number(b.dataset.level);
@@ -763,6 +876,7 @@ document.addEventListener('click',e=>{
     if(filter!=='all')state.age=filter;
     if(!a.ages.includes(state.age))state.age=a.ages[0];
     state.activity=a.id;state.theme=['adult','senior'].includes(state.age)?'shapes':'animals';
+    state.mode='interactive';
     syncActiveProfilePrefs();syncAge();build();switchView('studio');return;
   }
   if(b.dataset.syl){state.sylAge=b.dataset.syl;renderSyllabus();return;}
@@ -793,15 +907,40 @@ document.addEventListener('click',e=>{
   if(b.dataset.symReset){symUser.clear();renderSymmetryBoard();return;}
   if(b.dataset.clearQ){delete state.answers[b.dataset.clearQ];state.checked=false;$('feedback').textContent='';render();return;}
   if(b.dataset.memory){let k=b.dataset.memory;state.mem[k]=!state.mem[k];delete state.answers[k];state.checked=false;$('feedback').textContent='';render();return;}
+
+  // === INSTANT APPRECIATION ON EVERY ANSWER CHOICE ===
   if(b.dataset.question){
     let [p,i]=b.dataset.question.split('-').map(Number);
-    let val=state.sheets[p][i].options[Number(b.dataset.option)];
-    if(state.answers[b.dataset.question]===val) delete state.answers[b.dataset.question];
-    else state.answers[b.dataset.question]=val;
-    state.checked=false;$('feedback').textContent='';render();
+    let q=state.sheets[p][i];
+    let val=q.options[Number(b.dataset.option)];
+    if(state.answers[b.dataset.question]===val){
+      delete state.answers[b.dataset.question];
+      state.checked=false;$('feedback').textContent='';render();
+      return;
+    }
+    state.answers[b.dataset.question]=val;
+    const isCorrect=(val===q.answer);
+    state.checked=false;
+    render();
+    if(isCorrect){
+      playCheerSound('ding');
+      launchConfetti(14);
+      const list=state.sheets[p];
+      const allRight=list.every((item,idx)=>state.answers[p+'-'+idx]===item.answer);
+      if(allRight && !state.pageCelebrated[p]){
+        setTimeout(()=>triggerPageCompletionCelebration(),420);
+      }
+    }else{
+      playCheerSound('nudge');
+    }
   }
 });
 
+$('ageSelect').onchange=()=>{
+  state.age=$('ageSelect').value;
+  state.theme=['adult','senior'].includes(state.age)?'shapes':'animals';
+  syncActiveProfilePrefs();syncAge();build();
+};
 $('activity').onchange=()=>{settingsNotes();build();};
 $('theme').onchange=()=>{state.theme=$('theme').value;syncActiveProfilePrefs();build();};
 $('pages').onchange=build;
@@ -816,50 +955,12 @@ $('modeInteractive').onclick=()=>{state.mode='interactive';render();};
 $('check').onclick=()=>{
   let list=state.sheets[state.page],answered=list.filter((q,i)=>state.answers[state.page+'-'+i]!==undefined).length;
   if(answered<list.length){$('feedback').textContent='Jawab semua soal terlebih dahulu ('+answered+'/'+list.length+').';return;}
-  let score=list.filter((q,i)=>state.answers[state.page+'-'+i]===q.answer).length;
-  if(!state.checked)saveHistory(score,list.length);
-  state.checked=true;render();
-  const p=getActiveProfile(),ratio=score/list.length;
-  $('feedback').textContent='Hasil '+p.name+' (Hal '+(state.page+1)+'): '+score+'/'+list.length+' benar.';
-  const nextLabel = state.page < state.sheets.length - 1
-    ? 'Lanjut Hal '+(state.page+2)+' ›'
-    : state.level < 5
-    ? 'Lanjut Level '+(state.level+1)+' ›'
-    : '⟳ Soal Baru (Lv 5)';
-  if(score===list.length){
-    showCelebration({
-      emoji:'🏆',stars:'⭐⭐⭐',
-      title:'Wah, '+p.name+', Hebat Sekali!',
-      msg:'Misi selesai sempurna! Semua '+list.length+' soal berhasil dijawab dengan benar.',
-      confetti:true,sound:'win',
-      extraBtn:{label:'Tutup',onClick:null},
-      primaryBtn:{label:nextLabel,onClick:advanceStudioNext}
-    });
-  }else if(ratio>=0.6){
-    showCelebration({
-      emoji:'🌟',stars:'⭐⭐',
-      title:'Keren, '+p.name+', Kamu Berhasil!',
-      msg:'Kamu menjawab '+score+' dari '+list.length+' soal dengan benar.',
-      confetti:true,sound:'win',
-      extraBtn:{label:'↺ Coba Lagi',onClick:resetCurrentPage},
-      primaryBtn:{label:nextLabel,onClick:advanceStudioNext}
-    });
-  }else{
-    showCelebration({
-      emoji:'💪',stars:'⭐',
-      title:'Semangat, '+p.name+'!',
-      msg:'Kamu sudah menyelesaikan '+score+' dari '+list.length+' soal. Yuk coba lagi pelan-pelan!',
-      confetti:false,sound:'try',
-      extraBtn:{label:'Tutup',onClick:null},
-      primaryBtn:{label:'↺ Mulai Ulang',onClick:resetCurrentPage}
-    });
-  }
+  triggerPageCompletionCelebration();
 };
 $('key').onclick=()=>{$('answerKey').innerHTML=keys();$('keyDialog').showModal();};
 $('closeKey').onclick=()=>$('keyDialog').close();
 $('print').onclick=()=>printSheet(false);
 $('printKey').onclick=()=>{let include=$('includeKey').checked;$('keyDialog').close();printSheet(include);};
-$('menu').onclick=()=>document.querySelector('.sidebar').classList.toggle('open');
 $('filterAge').onchange=renderLibrary;
 
 // === PWA: SERVICE WORKER, OFFLINE BADGE & INSTALL PROMPT ===

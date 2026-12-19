@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brainfit-studio-v3.0';
+const CACHE_NAME = 'brainfit-studio-v3.1';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-First: selalu ambil pembaruan terbaru saat online, tetap jalan offline saat tanpa internet
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
