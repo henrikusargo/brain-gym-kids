@@ -336,3 +336,55 @@ dialog::backdrop{background:rgba(20,52,41,.42)}
   .paper[class~="3"] .symbols{font-size:25pt}
   .paper[class~="3"] .option{font-size:21pt}
 }
+
+
+/* === v3.2 Single-Question Play Stage & Visual/Voice Instructions (Usia 3–5 Tahun) === */
+.single-stage{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:6px 4px}
+.q-progress-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;flex-wrap:wrap}
+.q-dots{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.q-dot{width:34px;height:34px;border-radius:999px;border:2px solid #d5e0d9;background:#f7faf8;color:#52665c;font-weight:800;font-size:13px;display:grid;place-items:center;padding:0;transition:.15s}
+.q-dot.current{border-color:#28775d;background:#e4f4ec;color:#1b5244;transform:scale(1.1);box-shadow:0 0 0 3px rgba(40,119,93,.15)}
+.q-dot.done{border-color:#16a34a;background:#dcfce7;color:#15803d}
+.q-dot.try{border-color:#f59e0b;background:#fef3c7;color:#b45309}
+.q-step-label{font-size:12.5px;font-weight:750;color:#41544d}
+
+.single-card{background:#fff;border:2px solid #dce6e0;border-radius:18px;padding:22px 24px 20px;box-shadow:0 6px 24px rgba(24,58,46,.07);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;transition:border-color .2s,background .2s}
+.single-card.q-done{border-color:#34a86e;background:#f4fcf7}
+.single-card.q-try{border-color:#f2b45a;background:#fffdf7}
+
+.prompt-header{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.speak-btn{display:inline-flex;align-items:center;gap:7px;border:2px solid #28775d;background:#e8f5ef;color:#1b5244;border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:800;box-shadow:0 2px 6px rgba(40,119,93,.12);transition:.15s}
+.speak-btn:hover{background:#d7eee3}
+.speak-btn:active{transform:scale(.95)}
+.speak-btn.speaking{background:#28775d;color:#fff;animation:speakPulse 1s infinite}
+@keyframes speakPulse{0%,100%{box-shadow:0 0 0 0 rgba(40,119,93,.45)}50%{box-shadow:0 0 0 8px rgba(40,119,93,0)}}
+
+.visual-cue-pill{display:inline-flex;align-items:center;gap:8px;background:#f4f8f5;border:1.5px dashed #b9d2c4;border-radius:999px;padding:7px 16px;font-size:22px;line-height:1.1;color:#244d46;font-weight:800}
+.single-prompt-text{font-size:18px;font-weight:700;color:#1f302c;margin:0;line-height:1.35}
+
+.single-card .symbols{width:100%;padding:18px 14px;min-height:86px;font-size:48px;gap:12px;border-radius:14px;background:#f5f9f6;margin:0}
+.single-card .symbols.text{font-size:38px;gap:14px}
+.single-card .symbols.scan{font-size:34px;gap:9px}
+.single-card .symbols.stroop span{font-size:48px}
+.single-card .symbols.memory.hidden-memory{font-size:18px;padding:24px}
+.single-card .qgrid{width:min(100%,240px);gap:4px;margin:0 auto}
+.single-card .cell{font-size:24px;border-radius:6px}
+.single-card .memory-action{max-width:340px;font-size:14.5px;font-weight:700;padding:10px 16px;border-radius:10px}
+
+.single-card .options{gap:14px;width:100%;justify-content:center;margin-top:4px}
+.single-card .option{min-width:86px;min-height:76px;padding:12px 18px;font-size:40px;border-radius:14px;border-width:2px;box-shadow:0 3px 8px rgba(24,58,46,.06)}
+.single-card .option.long{font-size:20px;min-height:56px;max-width:340px}
+.single-card .option.size-opt{min-width:94px;min-height:86px;padding:10px 14px}
+.single-card .option.size-opt.visual-only small{display:none}
+.single-card .q-cheer{width:100%;max-width:560px;font-size:16px;padding:11px 16px;border-radius:12px;margin:2px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+
+.single-nav-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px dashed #dde7e1;flex-wrap:wrap}
+.next-big-btn{padding:10px 20px;font-size:15px;font-weight:800;border-radius:10px}
+
+@media(max-width:600px){
+  .single-card{padding:16px 12px}
+  .single-card .symbols{font-size:38px;padding:14px 8px}
+  .single-card .option{min-width:70px;min-height:64px;font-size:32px;padding:8px 12px}
+  .visual-cue-pill{font-size:18px;padding:5px 12px}
+  .single-prompt-text{font-size:15.5px}
+}

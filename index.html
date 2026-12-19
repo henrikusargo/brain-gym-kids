@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BrainFit Studio">
-  <title>BrainFit Studio v3.1 — Full-Screen Multi-Player</title>
+  <title>BrainFit Studio v3.2 — Full-Screen Multi-Player</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -41,7 +41,7 @@
         <b>Area Bermain Luas</b>
         <p>Gunakan tombol <b>⛶ Fokus</b> di kanan atas untuk tampilan hampir layar penuh!</p>
       </div>
-      <div class="version">BrainFit Studio <span>v3.1 PWA</span></div>
+      <div class="version">BrainFit Studio <span>v3.2 PWA</span></div>
     </div>
   </aside>
 
@@ -88,6 +88,7 @@
           </select>
           <select id="activity" class="bar-select" aria-label="Jenis latihan" title="Jenis latihan"></select>
           <div id="levels" class="levels-inline" aria-label="Tingkat kesulitan"></div>
+          <button id="promptModeBtn" class="outline quiet" title="Ganti tampilan instruksi: Gambar & Suara (untuk anak belum bisa baca) atau Teks">🖼️ Gambar &amp; Suara</button>
         </div>
         <div class="bar-group">
           <button id="toggleMoreBtn" class="outline quiet" title="Atur tema, jumlah halaman, dan mode tinta">⚙ Pengaturan</button>
@@ -128,6 +129,13 @@
           <select id="ink">
             <option value="color">Berwarna</option>
             <option value="gray">Hemat tinta</option>
+          </select>
+        </div>
+        <div class="more-item">
+          <label for="playLayout">Tampilan Main:</label>
+          <select id="playLayout">
+            <option value="single">1 Soal / Layar (Fokus)</option>
+            <option value="grid">Semua Soal Sekaligus</option>
           </select>
         </div>
         <div id="activityDesc" style="font-size:12px;color:var(--muted)"></div>
@@ -269,7 +277,7 @@
     <div id="guide" class="view" hidden>
       <div class="view-head">
         <div>
-          <h1>Panduan BrainFit Studio v3.1</h1>
+          <h1>Panduan BrainFit Studio v3.2</h1>
           <p>Area bermain luas, apresiasi langsung tiap soal, serta kelola &amp; edit multi-profil pemain.</p>
         </div>
       </div>
@@ -279,8 +287,8 @@
           <p>Menu navigasi kini tersembunyi rapi di tombol <b>☰ Menu</b>, dan pengaturan tambahan ada di tombol <b>⚙ Pengaturan</b> sehingga lembar latihan hampir selebar layar. Klik <b>⛶ Fokus</b> di kanan atas untuk masuk ke tampilan layar penuh.</p>
         </article>
         <article class="panel">
-          <h2>2. Apresiasi Langsung Setiap Menjawab</h2>
-          <p>Pada mode <b>▷ Main</b>, setiap jawaban benar langsung diberi ucapan apresiasi (<i>Hebat!</i>, <i>Pintar!</i>), suara lonceng ceria, dan kilau confetti mini. Jika belum tepat, anak diberi semangat untuk mencoba pilihan lain tanpa tekanan.</p>
+          <h2>2. Mode Gambar &amp; Suara + 1 Soal per Layar</h2>
+          <p>Khusus anak usia 3–5 tahun yang belum bisa membaca, mode <b>🖼️ Gambar &amp; Suara</b> aktif otomatis dengan petunjuk visual dan suara Bahasa Indonesia (<b>🔊 Dengar</b>). Setiap soal tampil <b>1 soal per layar</b> agar fokus, dengan pujian hangat saat benar dan ajakan <i>"Ayo coba lagi!"</i> yang menyemangati saat belum pas.</p>
         </article>
         <article class="panel">
           <h2>3. Kelola &amp; Edit Profil (2+ Pemain)</h2>

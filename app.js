@@ -10,15 +10,123 @@ const ages=[
 ];
 const levelNames=['Pengenalan','Eksplorasi','Pengembangan','Tantangan','Mahir'];
 const AVATARS=['🧸','🦊','🐰','🦁','🐼','🦄','🚀','🌟','🐱','🐶','🧠','🌿'];
-const CHEER_OK=['✨ Hebat! Benar!','🌟 Pintar sekali!','🎉 Keren! Tepat!','👏 Mantap! Benar!','💫 Luar biasa!','🏆 Tepat sekali!','🥳 Bagus banget!','🌈 Cerdas!'];
-const CHEER_TRY=['💪 Hampir tepat, coba pilihan lain yuk!','🌱 Belum pas, ayo coba lagi pelan-pelan!','🔎 Coba perhatikan lagi, pasti bisa!'];
+const CHEER_OK=['✨ Hebat! Benar sekali!','🌟 Pintar sekali!','🎉 Keren! Jawabanmu tepat!','👏 Mantap! Benar!','💫 Luar biasa!','🏆 Tepat sekali!','🥳 Bagus banget!','🌈 Cerdas sekali!'];
+const CHEER_OK_VOICE=['Hebat! Benar sekali!','Pintar sekali!','Keren! Jawabanmu tepat!','Mantap! Benar!','Luar biasa!','Bagus banget!'];
+const CHEER_TRY=['🌱 Hampir tepat! Ayo coba pilih gambar yang lain ya, kamu pasti bisa!','💪 Belum pas, ayo coba lagi pelan-pelan!','🔎 Yuk lihat sekali lagi, coba pilihan lainnya ya!'];
+const CHEER_TRY_VOICE=['Hampir tepat! Ayo coba pilih gambar yang lain ya, kamu pasti bisa!','Belum pas, ayo coba lagi pelan-pelan!','Yuk coba pilihan yang lain, kamu pasti bisa!'];
 
 let selectedAvatar='🦊';
 let editingProfileId=null;
+let hasUserInteracted=false;
+['pointerdown','touchstart','keydown'].forEach(ev=>{
+  window.addEventListener(ev,()=>{hasUserInteracted=true;},{once:true,passive:true});
+});
 
-// Default mode = 'interactive' so kids can immediately play on a wide canvas
-let state={age:'5',level:1,theme:'animals',activity:'pattern',pages:1,ink:'color',mode:'interactive',page:0,sheets:[],answers:{},mem:{},checked:false,pageCelebrated:{},sylAge:'3'};
+// Default: mode='interactive', playLayout='single' (1 soal per layar), promptMode='visual' (otomatis untuk usia 3-5)
+let state={
+  age:'3',level:1,theme:'animals',activity:'pattern',pages:1,ink:'color',
+  mode:'interactive',playLayout:'single',promptMode:'visual',promptModeManual:false,
+  page:0,qIndex:0,sheets:[],answers:{},mem:{},checked:false,pageCelebrated:{},sylAge:'3'
+};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// === VOICE INSTRUCTIONS (WEB SPEECH API BAHASA INDONESIA) ===
+let indoVoice=null;
+function loadIndoVoice(){
+  try{
+    if(!('speechSynthesis' in window)) return;
+    const vs=window.speechSynthesis.getVoices();
+    indoVoice=vs.find(v=>/^id/i.test(v.lang))||vs.find(v=>/indones/i.test(v.name))||null;
+  }catch{}
+}
+if('speechSynthesis' in window){
+  loadIndoVoice();
+  window.speechSynthesis.onvoiceschanged=loadIndoVoice;
+}
+
+function stopSpeech(){
+  try{if('speechSynthesis' in window) window.speechSynthesis.cancel();}catch{}
+}
+
+function speakIndonesian(text, btnEl=null){
+  if(!soundOn || !text) return;
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='id-ID';
+    if(indoVoice) u.voice=indoVoice;
+    u.rate=0.92;
+    u.pitch=1.08;
+    u.volume=1;
+    if(btnEl){
+      btnEl.classList.add('speaking');
+      u.onend=()=>btnEl.classList.remove('speaking');
+      u.onerror=()=>btnEl.classList.remove('speaking');
+    }
+    window.speechSynthesis.speak(u);
+  }catch{}
+}
+
+// === VISUAL CUES & KID-FRIENDLY SPOKEN PROMPTS (NON-READER FRIENDLY) ===
+function getVisualCue(q){
+  switch(q.id){
+    case 'match':     return '👀 = ❓';
+    case 'odd':       return '🔍 ≠ ❓';
+    case 'pattern':   return '➡️ ➡️ ❓';
+    case 'shadow':    return '👤 = ❓';
+    case 'size':      return q.prompt.includes('BESAR') ? '🔎 ⬆️ (BESAR)' : '🔎 ⬇️ (KECIL)';
+    case 'category':  return '🧺 ➔ ❓';
+    case 'count':     return '👆 1️⃣2️⃣3️⃣ = ❓';
+    case 'scan':      return '🔍 '+(q.display.length?q.prompt.replace('Berapa banyak ','').replace('?',''):'🎯')+' = 1️⃣2️⃣3️⃣';
+    case 'memory':    return '👀 ➔ 🙈 ➔ ❓';
+    case 'direction': return '🚩 ➡️ 🏁';
+    case 'rotation':  return '🔄 ➔ ❓';
+    case 'cipher':    return '🔑 ➔ 🔢';
+    case 'sequence':  return '1️⃣ 2️⃣ ➔ ❓';
+    case 'math':      return '➕ ➖ = ❓';
+    case 'mirror':    return '🪞 ⬅️ ❓';
+    case 'sudoku':    return '▦ 1–4 ❓';
+    case 'switch':    return '⇄ 👆 ❓';
+    case 'stroop':    return q.prompt.includes('WARNA') ? '🎨 ➔ ❓' : '🔤 ➔ ❓';
+    default:          return '👀 ➔ ❓';
+  }
+}
+
+function getSpokenInstruction(q){
+  switch(q.id){
+    case 'match':     return 'Ayo cari gambar yang sama persis dengan contoh di atas!';
+    case 'odd':       return 'Lihat baik-baik, ayo pilih satu gambar yang berbeda sendiri!';
+    case 'pattern':   return 'Ayo lihat urutannya. Gambar apa ya yang selanjutnya?';
+    case 'shadow':    return 'Mana ya gambar yang cocok dengan bayangan gelap ini?';
+    case 'size':      return q.prompt.includes('BESAR')
+                        ? 'Ayo pilih gambar yang ukurannya paling besar!'
+                        : 'Ayo pilih gambar yang ukurannya paling kecil!';
+    case 'category':  return q.prompt.replace('!','').replace('Pilih gambar yang termasuk kategori','Ayo pilih gambar yang termasuk')+'!';
+    case 'count':     return 'Ayo kita hitung bersama, ada berapa gambar di kotak ini?';
+    case 'scan':      return 'Ayo hitung, ada berapa banyak gambar yang dicari di kotak ini?';
+    case 'memory':    return 'Ayo ingat urutan gambarnya dulu. Jika sudah ingat, tekan tombol tutup gambar, lalu jawab ya!';
+    case 'direction': return 'Mulai dari kotak yang ditandai, lalu ikuti arah panahnya sampai tujuan!';
+    case 'rotation':  return q.prompt;
+    case 'cipher':    return 'Lihat kunci gambar dan angkanya, lalu pilih kode angka yang tepat!';
+    case 'sequence':  return 'Lihat urutan angkanya. Angka berapa ya yang berikutnya?';
+    case 'math':      return 'Ayo hitung dan pilih hasil yang benar!';
+    case 'mirror':    return 'Pilih urutan gambar yang dibalik dari kanan ke kiri!';
+    case 'sudoku':    return 'Angka berapa yang tepat untuk mengisi tanda tanya?';
+    case 'switch':    return q.prompt;
+    case 'stroop':    return q.prompt;
+    default:          return q.prompt;
+  }
+}
+
+function syncPromptModeBtn(){
+  const b=$('promptModeBtn');
+  if(!b) return;
+  const isVis=state.promptMode==='visual';
+  b.textContent=isVis?'🖼️ Gambar & Suara':'Aa Teks + Suara';
+  b.classList.toggle('primary',isVis);
+  b.classList.toggle('outline',!isVis);
+}
 
 // === DRAWER & FULL-SCREEN FOCUS MODE ===
 function openDrawer(){$('sidebar').classList.add('open');$('drawerBackdrop').classList.add('open');}
@@ -52,6 +160,13 @@ $('toggleMoreBtn').onclick=()=>{
   $('toggleMoreBtn').classList.toggle('outline',el.hidden);
 };
 
+$('promptModeBtn').onclick=()=>{
+  state.promptMode=state.promptMode==='visual'?'text':'visual';
+  state.promptModeManual=true;
+  syncPromptModeBtn();
+  render();
+};
+
 // === MULTI-USER PROFILE STORE (TAMBAH, GANTI & EDIT PROFIL) ===
 const PROFILES_KEY='brainfit-profiles-v3';
 const ACTIVE_KEY='brainfit-active-profile-v3';
@@ -61,8 +176,8 @@ function loadProfiles(){
     let list=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');
     if(!Array.isArray(list)||!list.length){
       list=[
-        {id:'p1',name:'Pemain 1',avatar:'🧸',age:'5',level:1,theme:'animals'},
-        {id:'p2',name:'Pemain 2',avatar:'🦊',age:'4',level:1,theme:'animals'}
+        {id:'p1',name:'Pemain 1',avatar:'🧸',age:'3',level:1,theme:'animals'},
+        {id:'p2',name:'Pemain 2',avatar:'🦊',age:'5',level:1,theme:'animals'}
       ];
       try{
         const oldObs=localStorage.getItem('brainfit-obs');
@@ -77,7 +192,7 @@ function loadProfiles(){
     }
     return list;
   }catch{
-    return [{id:'p1',name:'Pemain 1',avatar:'🧸',age:'5',level:1,theme:'animals'}];
+    return [{id:'p1',name:'Pemain 1',avatar:'🧸',age:'3',level:1,theme:'animals'}];
   }
 }
 
@@ -101,13 +216,21 @@ function syncActiveProfilePrefs(){
   p.age=state.age;p.level=state.level;p.theme=state.theme;
   saveProfiles();renderProfileUI();
 }
+function autoApplyPromptModeForAge(){
+  if(!state.promptModeManual){
+    state.promptMode=['3','4','5'].includes(state.age)?'visual':'text';
+  }
+  syncPromptModeBtn();
+}
 function switchProfile(id, announce=false){
   const p=profiles.find(x=>x.id===id);
   if(!p) return;
   activeProfileId=p.id;
-  state.age=p.age||'5';
+  state.age=p.age||'3';
   state.level=p.level||1;
   state.theme=p.theme||(['adult','senior'].includes(state.age)?'shapes':'animals');
+  state.promptModeManual=false;
+  autoApplyPromptModeForAge();
   if(['3','4','5'].includes(state.age)) state.sylAge=state.age;
   saveProfiles();
   renderProfileUI();
@@ -118,6 +241,7 @@ function switchProfile(id, announce=false){
   if(announce){
     $('feedback').textContent='Giliran '+p.avatar+' '+p.name+' ('+AGE[p.age].name+')!';
     playCheerSound('ding');
+    speakIndonesian('Sekarang giliran '+p.name+'!');
   }
 }
 function nextTurn(){const next=getNextProfile();if(next) switchProfile(next.id,true);}
@@ -145,7 +269,7 @@ function resetProfileForm(){
   $('cancelEditBtn').hidden=true;
   $('saveProfileBtn').textContent='+ Tambah & Jadikan Pemain Aktif';
   $('profName').value='';
-  $('profAge').value='5';
+  $('profAge').value='3';
   $('profLevel').value='1';
   $('profTheme').value='animals';
   selectedAvatar='🦊';
@@ -159,7 +283,7 @@ function startEditProfile(id){
   $('cancelEditBtn').hidden=false;
   $('saveProfileBtn').textContent='✓ Simpan Perubahan Profil';
   $('profName').value=p.name;
-  $('profAge').value=p.age||'5';
+  $('profAge').value=p.age||'3';
   $('profLevel').value=String(p.level||1);
   $('profTheme').value=p.theme||'animals';
   selectedAvatar=p.avatar||'🧸';
@@ -189,6 +313,7 @@ if($('soundBtn')){
     localStorage.setItem('brainfit-sound',soundOn?'on':'off');
     syncSoundBtn();
     if(soundOn) playCheerSound('ding');
+    else stopSpeech();
   };
   syncSoundBtn();
 }
@@ -225,12 +350,12 @@ async function playCheerSound(kind='win'){
       : kind==='ding'
       ? [{f:659.25,d:0.11},{f:880.0,d:0.20}]
       : kind==='nudge'
-      ? [{f:392.0,d:0.12},{f:349.23,d:0.16}]
+      ? [{f:440.0,d:0.12},{f:493.88,d:0.16}]
       : [{f:523.25,d:0.16},{f:587.33,d:0.16},{f:659.25,d:0.26}];
 
     let cursor = ctx.currentTime + 0.03;
     notes.forEach(({f, d}) => {
-      const vol = f < 500 ? 0.32 : f < 650 ? 0.34 : f < 850 ? 0.28 : 0.23;
+      const vol = f < 500 ? 0.30 : f < 650 ? 0.34 : f < 850 ? 0.28 : 0.23;
       const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
       osc1.type = 'triangle'; osc1.frequency.setValueAtTime(f, cursor);
       osc2.type = 'sine'; osc2.frequency.setValueAtTime(f * 2, cursor);
@@ -305,15 +430,15 @@ function showCelebration({emoji='🎉',stars='⭐⭐⭐',title='Kamu Hebat!',msg
 
 function advanceStudioNext(){
   if(state.page < state.sheets.length - 1){
-    state.page++;state.checked=false;$('feedback').textContent='';render();return;
+    state.page++;state.qIndex=0;state.checked=false;$('feedback').textContent='';render(true);return;
   }
   if(state.level < 5){
     state.level++;state.mode='interactive';
-    syncActiveProfilePrefs();settingsNotes();build();
+    syncActiveProfilePrefs();settingsNotes();build(true);
     $('feedback').textContent='Selamat naik ke Level '+state.level+' ('+levelNames[state.level-1]+')!';
     return;
   }
-  state.mode='interactive';build();
+  state.mode='interactive';build(true);
   $('feedback').textContent='Level 5 (Mahir) — kombinasi soal baru siap dikerjakan!';
 }
 
@@ -330,7 +455,8 @@ function launchSyllabusCode(code){
     $('canvasMode').value=s.launch.mode;switchView('canvas');renderCanvasTemplate(true);
   }else{
     state.age=s.launch.age;state.activity=s.launch.activity;state.theme=s.launch.theme;state.level=s.launch.level;state.mode='interactive';
-    syncAge();build();switchView('studio');
+    autoApplyPromptModeForAge();
+    syncAge();build(true);switchView('studio');
   }
 }
 
@@ -385,15 +511,15 @@ function settingsNotes(){
   $('levels').innerHTML='<span class="lbl">Lv</span>'+levelNames.map((name,i)=>'<button class="level '+(state.level===i+1?'selected':'')+'" data-level="'+(i+1)+'" title="Level '+(i+1)+': '+name+'">'+(i+1)+'</button>').join('');
 }
 
-function build(){
+function build(autoSpeak=false){
   state.activity=$('activity').value;
   state.theme=$('theme').value;
   state.pages=Number($('pages').value);
   state.ink=$('ink').value;
-  state.page=0;state.answers={};state.mem={};state.checked=false;state.pageCelebrated={};
+  state.page=0;state.qIndex=0;state.answers={};state.mem={};state.checked=false;state.pageCelebrated={};
   state.sheets=generate(state);
   $('feedback').textContent='';
-  render();
+  render(autoSpeak);
 }
 
 function resetCurrentPage(){
@@ -401,32 +527,29 @@ function resetCurrentPage(){
   Object.keys(state.answers).forEach(k=>{if(k.startsWith(prefix))delete state.answers[k];});
   Object.keys(state.mem).forEach(k=>{if(k.startsWith(prefix))delete state.mem[k];});
   delete state.pageCelebrated[state.page];
+  state.qIndex=0;
   state.checked=false;
-  $('feedback').textContent='Halaman '+(state.page+1)+' siap diulangi!';
-  render();
+  $('feedback').textContent='Halaman '+(state.page+1)+' siap diulangi dari Soal 1!';
+  render(true);
 }
 
 function title(){return state.activity==='mix'?'Campuran Latihan':ACTIVITIES.find(a=>a.id===state.activity).name;}
 
-function question(q,p,i,interactive){
+// Render option buttons helper (used by both Single-Question & Grid/Print views)
+function renderQuestionInner(q,p,i,interactive,isVisualOnly){
   const key=p+'-'+i,selected=state.answers[key],memory=q.kind==='memory',hidden=interactive&&memory&&state.mem[key]===true,locked=interactive&&memory&&!hidden;
-  const hasAns=interactive&&selected!==undefined;
-  const isRight=hasAns&&selected===q.answer;
-  const isWrong=hasAns&&selected!==q.answer;
-  const cardCls='question'+(isRight?' q-done':isWrong?' q-try':'');
-  const clearBtn=hasAns?'<button class="qclear" data-clear-q="'+key+'" title="Batalkan pilihan">× Batal</button>':'';
   const grid=q.grid?'<div class="qgrid '+q.kind+'" style="grid-template-columns:repeat('+q.size+',1fr)">'+q.grid.map((v,j)=>'<span class="cell '+(j===q.start?'start':'')+' '+(v==='?'?'blank':'')+'">'+esc(v)+'</span>').join('')+'</div>':'';
   let display='';
   if(q.display.length){
     if(q.kind==='stroop') display='<div class="symbols stroop"><span style="color:'+q.stroopColor+'">'+esc(q.display[0])+'</span></div>';
     else if(q.kind==='size') display='';
-    else display='<div class="symbols '+q.kind+(hidden?' hidden-memory':'')+'">'+(hidden?'Gambar ditutup':q.display.map(v=>'<span>'+esc(v)+'</span>').join(''))+'</div>';
+    else display='<div class="symbols '+q.kind+(hidden?' hidden-memory':'')+'">'+(hidden?'🙈 Gambar ditutup':q.display.map(v=>'<span>'+esc(v)+'</span>').join(''))+'</div>';
   }
-  const memoryButton=interactive&&memory?'<button class="memory-action" data-memory="'+key+'">'+(hidden?'Lihat kembali (reset)':'Sudah ingat — tutup gambar')+'</button>':'';
-  const sizePx={'Sangat Kecil':16,'Kecil':22,'Sedang':30,'Besar':40};
+  const memoryButton=interactive&&memory?'<button class="memory-action" data-memory="'+key+'">'+(hidden?'👀 Lihat kembali':'🙈 Sudah ingat — tutup gambar')+'</button>':'';
+  const sizePx=interactive&&state.playLayout==='single'?{'Sangat Kecil':20,'Kecil':28,'Sedang':42,'Besar':58}:{'Sangat Kecil':16,'Kecil':22,'Sedang':30,'Besar':40};
   const options=q.options.map((v,j)=>{
-    let cl='option '+(q.kind==='mirror'||q.kind==='stroop'?'long ':'')+(q.kind==='size'?'size-opt ':'');
-    let labelHTML=q.kind==='size'?'<span style="font-size:'+(sizePx[v]||24)+'px;line-height:1.1">'+esc(q.sizeIcon)+'</span><small>'+esc(v)+'</small>':esc(v);
+    let cl='option '+(q.kind==='mirror'||q.kind==='stroop'?'long ':'')+(q.kind==='size'?'size-opt '+(isVisualOnly?'visual-only ':''):'');
+    let labelHTML=q.kind==='size'?'<span style="font-size:'+(sizePx[v]||28)+'px;line-height:1.1">'+esc(q.sizeIcon)+'</span><small>'+esc(v)+'</small>':esc(v);
     if(interactive){
       if(selected===v) cl+= (v===q.answer?' correct':' wrong');
       else if(state.checked&&p===state.page&&v===q.answer) cl+=' correct';
@@ -434,41 +557,119 @@ function question(q,p,i,interactive){
     }
     return '<span class="'+cl+' print-option">'+labelHTML+'</span>';
   }).join('');
+  return {grid,display,memoryButton,options,selected};
+}
 
-  // Instant appreciation pill right inside the question card!
+// === SINGLE-QUESTION PLAY STAGE (1 HALAMAN = 1 SOAL FOKUS) ===
+function renderSingleQuestionStage(p){
+  const list=state.sheets[p]||[];
+  if(!list.length) return '';
+  if(state.qIndex>=list.length) state.qIndex=0;
+  const i=state.qIndex,q=list[i],key=p+'-'+i;
+  const isVis=state.promptMode==='visual';
+  const {grid,display,memoryButton,options,selected}=renderQuestionInner(q,p,i,true,isVis);
+  const hasAns=selected!==undefined;
+  const isRight=hasAns&&selected===q.answer;
+  const isWrong=hasAns&&selected!==q.answer;
+  const cardCls='single-card'+(isRight?' q-done':isWrong?' q-try':'');
+
+  // Visual progress dots
+  const dotsHTML=list.map((item,idx)=>{
+    const ans=state.answers[p+'-'+idx];
+    const st=ans===undefined?'':(ans===item.answer?'done':'try');
+    const lbl=st==='done'?'⭐':(idx+1);
+    return '<button class="q-dot '+(idx===i?'current ':'')+st+'" data-jump-q="'+idx+'" title="Soal '+(idx+1)+'">'+lbl+'</button>';
+  }).join('');
+
+  // Prompt area: Visual + Voice for 3-5 yo (non-readers), or Text + Voice
+  const promptHTML=isVis
+    ?'<div class="prompt-header"><span class="visual-cue-pill" title="'+esc(q.prompt)+'">'+getVisualCue(q)+'</span><button id="speakQBtn" class="speak-btn" data-speak-q="'+key+'">🔊 Dengar Soal</button></div>'
+    :'<div class="prompt-header"><p class="single-prompt-text">'+esc(q.prompt)+'</p><button id="speakQBtn" class="speak-btn" data-speak-q="'+key+'">🔊</button></div>';
+
+  // Encouraging instant feedback banner
   const cheerHTML=isRight
     ?'<div class="q-cheer ok">'+CHEER_OK[(p*7+i)%CHEER_OK.length]+'</div>'
     :isWrong
     ?'<div class="q-cheer try">'+CHEER_TRY[(p*3+i)%CHEER_TRY.length]+'</div>'
     :'';
 
-  return '<article class="'+cardCls+'"><div class="qhead"><p class="qprompt"><span class="qnum">'+(i+1)+'</span><span>'+esc(q.prompt)+'</span></p>'+clearBtn+'</div>'+grid+display+memoryButton+'<div class="options">'+options+'</div>'+cheerHTML+'</article>';
+  const isLastQ=(i===list.length-1);
+  const nextBtnHTML=isRight
+    ?(isLastQ
+      ?'<button class="primary next-big-btn" data-finish-page="1">🎉 Selesai &amp; Rayakan!</button>'
+      :'<button class="primary next-big-btn" data-next-q="1">Lanjut Soal '+(i+2)+' ➡️</button>')
+    :'<button class="outline quiet" data-next-q="1" '+(isLastQ?'disabled':'')+'>Berikutnya ›</button>';
+
+  const clearBtn=hasAns?'<button class="outline quiet" data-clear-q="'+key+'">↺ Ulangi Soal Ini</button>':'<span></span>';
+
+  return '<div class="single-stage">'
+    +'<div class="q-progress-bar"><div class="q-dots">'+dotsHTML+'</div><span class="q-step-label">Soal '+(i+1)+' dari '+list.length+'</span></div>'
+    +'<article class="'+cardCls+'">'
+      +promptHTML+grid+display+memoryButton
+      +'<div class="options">'+options+'</div>'
+      +cheerHTML
+      +'<div class="single-nav-row">'
+        +'<button class="outline quiet" data-prev-q="1" '+(i===0?'disabled':'')+'>‹ Sebelumnya</button>'
+        +clearBtn
+        +nextBtnHTML
+      +'</div>'
+    +'</article>'
+  +'</div>';
+}
+
+// === MULTI-QUESTION GRID (UNTUK CETAK A4 & MODE SEMUA SOAL) ===
+function questionCardGrid(q,p,i,interactive){
+  const key=p+'-'+i,isVis=interactive&&state.promptMode==='visual';
+  const {grid,display,memoryButton,options,selected}=renderQuestionInner(q,p,i,interactive,isVis);
+  const hasAns=interactive&&selected!==undefined;
+  const isRight=hasAns&&selected===q.answer;
+  const isWrong=hasAns&&selected!==q.answer;
+  const cardCls='question'+(isRight?' q-done':isWrong?' q-try':'');
+  const clearBtn=hasAns?'<button class="qclear" data-clear-q="'+key+'">× Batal</button>':'';
+  const speakMini=interactive?'<button class="qclear" data-speak-q="'+key+'" title="Dengar instruksi">🔊</button>':'';
+  const headText=isVis?getVisualCue(q):esc(q.prompt);
+  const cheerHTML=isRight
+    ?'<div class="q-cheer ok">'+CHEER_OK[(p*7+i)%CHEER_OK.length]+'</div>'
+    :isWrong
+    ?'<div class="q-cheer try">'+CHEER_TRY[(p*3+i)%CHEER_TRY.length]+'</div>'
+    :'';
+  return '<article class="'+cardCls+'"><div class="qhead"><p class="qprompt"><span class="qnum">'+(i+1)+'</span><span>'+headText+'</span></p><div style="display:flex;gap:4px">'+speakMini+clearBtn+'</div></div>'+grid+display+memoryButton+'<div class="options">'+options+'</div>'+cheerHTML+'</article>';
 }
 
 function paper(p,interactive=false){
   let list=state.sheets[p];
   const prof=getActiveProfile();
-  return '<div class="paper-brand">✳ BrainFit Studio <span>'+esc(AGE[state.age].name)+' • LEVEL '+state.level+'</span></div><h3>'+esc(title())+'</h3><p class="paper-instruction">'+(interactive?'Pilih jawaban yang benar — setiap jawaban langsung mendapat apresiasi!':'Lingkari jawaban yang benar. Untuk soal memori, tutup gambar sebelum menjawab.')+'</p><div class="name-line"><span>Peserta: '+esc(prof.avatar+' '+prof.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><div class="questions">'+list.map((q,i)=>question(q,p,i,interactive)).join('')+'</div><div class="paper-foot"><span>BrainFit Studio v3.1 · Full-Screen Multi-Player</span><span>'+(p+1)+' / '+state.sheets.length+'</span></div>';
+  return '<div class="paper-brand">✳ BrainFit Studio <span>'+esc(AGE[state.age].name)+' • LEVEL '+state.level+'</span></div><h3>'+esc(title())+'</h3><p class="paper-instruction">'+(interactive?'Pilih jawaban yang benar — setiap jawaban langsung mendapat apresiasi!':'Lingkari jawaban yang benar. Untuk soal memori, tutup gambar sebelum menjawab.')+'</p><div class="name-line"><span>Peserta: '+esc(prof.avatar+' '+prof.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><div class="questions">'+list.map((q,i)=>questionCardGrid(q,p,i,interactive)).join('')+'</div><div class="paper-foot"><span>BrainFit Studio v3.2 · Kids to Adults</span><span>'+(p+1)+' / '+state.sheets.length+'</span></div>';
 }
 
-function render(){
+function render(autoSpeak=false){
   let interactive=state.mode==='interactive';
   const prof=getActiveProfile();
   const list=state.sheets[state.page]||[];
   const correctNow=list.filter((q,i)=>state.answers[state.page+'-'+i]===q.answer).length;
   $('previewTitle').textContent=title();
-  $('summary').textContent=prof.avatar+' '+prof.name+' · '+AGE[state.age].name+' · Level '+state.level+' ('+levelNames[state.level-1]+')'+(interactive?' · Benar '+correctNow+'/'+list.length:'');
+  $('summary').textContent=prof.avatar+' '+prof.name+' · '+AGE[state.age].name+' · Lv '+state.level+' ('+levelNames[state.level-1]+')'+(interactive?' · ⭐ '+correctNow+'/'+list.length:'');
   $('pageNum').textContent=(state.page+1)+' / '+state.sheets.length;
   $('prev').disabled=state.page===0;
   $('next').disabled=state.page===state.sheets.length-1;
-  $('paper').className='paper '+(interactive?'':'print-mode ')+state.ink+' '+state.age;
-  $('paper').innerHTML=paper(state.page,interactive);
   $('modePreview').classList.toggle('selected',!interactive);
   $('modeInteractive').classList.toggle('selected',interactive);
-  $('check').hidden=!interactive;
+  $('check').hidden=!interactive || state.playLayout==='single';
   $('resetPage').hidden=!interactive;
   $('newSet').hidden=!interactive;
   $('print').hidden=interactive;
+
+  const paperEl=$('paper');
+  if(interactive && state.playLayout==='single'){
+    paperEl.className='single-host '+state.ink+' '+state.age;
+    paperEl.innerHTML=renderSingleQuestionStage(state.page);
+    if(autoSpeak && hasUserInteracted && state.promptMode==='visual' && list[state.qIndex]){
+      speakIndonesian(getSpokenInstruction(list[state.qIndex]),$('speakQBtn'));
+    }
+  }else{
+    paperEl.className='paper '+(interactive?'':'print-mode ')+state.ink+' '+state.age;
+    paperEl.innerHTML=paper(state.page,interactive);
+  }
 }
 
 function triggerPageCompletionCelebration(){
@@ -486,15 +687,17 @@ function triggerPageCompletionCelebration(){
     ? 'Lanjut Level '+(state.level+1)+' ›'
     : '⟳ Soal Baru (Lv 5)';
   if(score===list.length){
+    speakIndonesian('Wah, '+p.name+' hebat sekali! Semua soal berhasil diselesaikan!');
     showCelebration({
       emoji:'🏆',stars:'⭐⭐⭐',
       title:'Wah, '+p.name+', Hebat Sekali!',
-      msg:'Semua '+list.length+' soal di halaman ini berhasil dijawab dengan benar!',
+      msg:'Semua '+list.length+' soal di sesi ini berhasil dijawab dengan benar!',
       confetti:true,sound:'win',
       extraBtn:{label:'Tutup',onClick:null},
       primaryBtn:{label:nextLabel,onClick:advanceStudioNext}
     });
   }else if(ratio>=0.6){
+    speakIndonesian('Keren '+p.name+'! Kamu berhasil!');
     showCelebration({
       emoji:'🌟',stars:'⭐⭐',
       title:'Keren, '+p.name+', Kamu Berhasil!',
@@ -504,10 +707,11 @@ function triggerPageCompletionCelebration(){
       primaryBtn:{label:nextLabel,onClick:advanceStudioNext}
     });
   }else{
+    speakIndonesian('Semangat '+p.name+'! Bagus sekali sudah mencoba. Ayo kita coba lagi!');
     showCelebration({
       emoji:'💪',stars:'⭐',
       title:'Semangat, '+p.name+'!',
-      msg:'Kamu sudah menyelesaikan '+score+' dari '+list.length+' soal. Yuk coba lagi pelan-pelan!',
+      msg:'Bagus sudah mencoba! Yuk kita ulangi pelan-pelan bersama, pasti bisa!',
       confetti:false,sound:'try',
       extraBtn:{label:'Tutup',onClick:null},
       primaryBtn:{label:'↺ Mulai Ulang',onClick:resetCurrentPage}
@@ -516,6 +720,7 @@ function triggerPageCompletionCelebration(){
 }
 
 function switchView(view){
+  stopSpeech();
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==view);
   document.querySelectorAll('.nav,.qtab').forEach(v=>v.classList.toggle('active',v.dataset.view===view));
   closeDrawer();
@@ -538,6 +743,7 @@ function saveObs(code,val){
     const idx=SYLLABUS.findIndex(x=>x.code===code),s=SYLLABUS[idx];
     const nextS=idx>=0&&idx<SYLLABUS.length-1?SYLLABUS[idx+1]:null;
     const p=getActiveProfile();
+    speakIndonesian('Luar biasa '+p.name+'! Misi selesai secara mandiri!');
     showCelebration({
       emoji:'🌟',stars:'⭐⭐⭐',
       title:'Misi Sesi '+code+' Mandiri!',
@@ -569,7 +775,7 @@ $('warmupBtn').onclick=()=>{
   wuInterval=setInterval(()=>{
     wuSec--;
     $('warmupClock').textContent=formatWu(wuSec);
-    if(wuSec<=0){clearInterval(wuInterval);wuInterval=null;$('warmupClock').textContent='Selesai!';$('warmupBtn').textContent='⟳ Ulang';playCheerSound('win');}
+    if(wuSec<=0){clearInterval(wuInterval);wuInterval=null;$('warmupClock').textContent='Selesai!';$('warmupBtn').textContent='⟳ Ulang';playCheerSound('win');speakIndonesian('Pemanasan selesai! Ayo kita mulai bermain!');}
   },1000);
 };
 $('warmupResetBtn').onclick=()=>{if(wuInterval){clearInterval(wuInterval);wuInterval=null;}wuSec=120;$('warmupClock').textContent='02:00';$('warmupBtn').textContent='▶ Mulai';};
@@ -585,7 +791,7 @@ $('printObsBtn').onclick=()=>{
   const p=getActiveProfile(),obs=readObs(p.id);
   const list=SYLLABUS.filter(s=>s.age===state.sylAge);
   const rows=list.map(s=>'<tr><td><b>'+s.code+'</b></td><td>'+esc(s.wk)+'</td><td>'+esc(s.title)+'</td><td>'+esc(s.skill)+'</td><td><b>'+(obs[s.code]||'—')+'</b></td></tr>').join('');
-  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.1 <span>SILABUS USIA '+state.sylAge+' TAHUN</span></div><h3>Laporan Observasi Perkembangan (MM / BB / M)</h3><div class="name-line"><span>Nama Anak: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><table class="obs-table"><thead><tr><th>Kode</th><th>Sesi</th><th>Aktivitas</th><th>Kemampuan</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="paper-instruction" style="margin-top:12px"><b>Keterangan:</b> MM = Mulai Mengenal · BB = Berkembang dengan Bantuan · M = Mandiri. Catatan ini bersifat observasi edukatif, bukan asesmen diagnosis klinis.</p></section>';
+  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.2 <span>SILABUS USIA '+state.sylAge+' TAHUN</span></div><h3>Laporan Observasi Perkembangan (MM / BB / M)</h3><div class="name-line"><span>Nama Anak: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><table class="obs-table"><thead><tr><th>Kode</th><th>Sesi</th><th>Aktivitas</th><th>Kemampuan</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table><p class="paper-instruction" style="margin-top:12px"><b>Keterangan:</b> MM = Mulai Mengenal · BB = Berkembang dengan Bantuan · M = Mandiri. Catatan ini bersifat observasi edukatif, bukan asesmen diagnosis klinis.</p></section>';
   window.print();
 };
 
@@ -730,6 +936,7 @@ $('clearCanvasBtn').onclick=()=>{strokes=[];renderCanvasTemplate(false);};
 $('finishCanvasBtn').onclick=()=>{
   const p=getActiveProfile(),sel=$('canvasMode'),label=sel.selectedOptions[0].text;
   const nextOpt=sel.options[(sel.selectedIndex+1)%sel.options.length];
+  speakIndonesian('Yeay '+p.name+', misi berhasil! Hebat sekali!');
   showCelebration({
     emoji:'🎉',stars:'⭐⭐⭐',
     title:'Yeay, '+p.name+', Misi Berhasil!',
@@ -743,7 +950,7 @@ $('printCanvasBtn').onclick=()=>{
   const mode=$('canvasMode').value;
   if(mode==='symmetry'){window.print();return;}
   const p=getActiveProfile(),dataUrl=$('drawCanvas').toDataURL('image/png');
-  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.1 <span>KANVAS MOTORIK &amp; LABIRIN</span></div><h3>'+esc($('canvasMode').selectedOptions[0].text)+'</h3><p class="paper-instruction">'+esc(CANVAS_DESC[mode]||'')+'</p><div class="name-line"><span>Peserta: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><img src="'+dataUrl+'" style="width:100%;border:1px solid #d5e0d9;border-radius:8px;margin-top:8px"></section>';
+  $('printRoot').innerHTML='<section class="paper"><div class="paper-brand">✳ BrainFit Studio v3.2 <span>KANVAS MOTORIK &amp; LABIRIN</span></div><h3>'+esc($('canvasMode').selectedOptions[0].text)+'</h3><p class="paper-instruction">'+esc(CANVAS_DESC[mode]||'')+'</p><div class="name-line"><span>Peserta: '+esc(p.avatar+' '+p.name)+'</span><span>Tanggal: '+new Date().toLocaleDateString('id-ID')+'</span></div><img src="'+dataUrl+'" style="width:100%;border:1px solid #d5e0d9;border-radius:8px;margin-top:8px"></section>';
   window.print();
 };
 
@@ -774,7 +981,7 @@ function renderHistory(){
   let obsBanner='<div class="history-row" style="background:#f0f8f2;padding:10px 12px;border-radius:10px;margin-bottom:10px"><div><b>Rekap Silabus '+esc(p.avatar+' '+p.name)+'</b><br><small>'+obsCount+' dari 30 sesi sudah dicatat (MM / BB / M)</small></div><button class="outline quiet" data-view="syllabus">Buka Silabus</button></div>';
   $('historyContent').innerHTML=obsBanner+(h.length
     ?h.map(r=>'<div class="history-row"><div>'+(scope==='all'?'<span class="player-tag">'+esc((r.profileAvatar||'👤')+' '+(r.profileName||'Pemain'))+'</span>':'')+'<b>'+esc(r.name)+'</b><br><small>'+esc(r.age)+' · Level '+r.level+' · Hal '+r.page+' · '+new Date(r.date).toLocaleDateString('id-ID')+'</small></div><strong>'+r.score+' / '+r.total+'</strong></div>').join('')+'<button id="clearHistory" class="outline quiet" style="margin-top:12px">'+(scope==='all'?'Hapus semua riwayat':'Hapus riwayat '+esc(p.name))+'</button>'
-    :'<p style="color:var(--muted);margin:8px 0 12px">Belum ada riwayat skor. Selesaikan satu halaman di mode Main untuk menyimpan hasil otomatis.</p><button class="primary quiet" data-view="studio">Mulai latihan</button>');
+    :'<p style="color:var(--muted);margin:8px 0 12px">Belum ada riwayat skor. Selesaikan satu sesi di mode Main untuk menyimpan hasil otomatis.</p><button class="primary quiet" data-view="studio">Mulai latihan</button>');
   let c=$('clearHistory');
   if(c)c.onclick=()=>{
     if(scope==='all'){
@@ -811,12 +1018,10 @@ $('saveProfileBtn').onclick=()=>{
   if(!name){$('profName').focus();return;}
 
   if(editingProfileId){
-    // Save edits to existing profile
     const p=profiles.find(x=>x.id===editingProfileId);
     if(p){
       p.name=name;p.age=age;p.level=level;p.theme=theme;p.avatar=selectedAvatar;
       saveProfiles();
-      // Sync updated name/avatar in existing history entries for this profile
       try{
         const hist=readHistory().map(h=>h.profileId===p.id?{...h,profileName:p.name,profileAvatar:p.avatar}:h);
         localStorage.setItem('brainfit-history',JSON.stringify(hist));
@@ -832,7 +1037,6 @@ $('saveProfileBtn').onclick=()=>{
     renderProfileDialog();
     playCheerSound('ding');
   }else{
-    // Add new profile
     const id='p'+Date.now();
     profiles.push({id,name,avatar:selectedAvatar,age,level,theme});
     resetProfileForm();
@@ -868,7 +1072,7 @@ document.addEventListener('click',e=>{
   }
   if(b.dataset.level){
     state.level=Number(b.dataset.level);
-    syncActiveProfilePrefs();settingsNotes();build();return;
+    syncActiveProfilePrefs();settingsNotes();build(true);return;
   }
   if(b.dataset.launch){
     let a=ACTIVITIES.find(a=>a.id===b.dataset.launch);
@@ -877,7 +1081,8 @@ document.addEventListener('click',e=>{
     if(!a.ages.includes(state.age))state.age=a.ages[0];
     state.activity=a.id;state.theme=['adult','senior'].includes(state.age)?'shapes':'animals';
     state.mode='interactive';
-    syncActiveProfilePrefs();syncAge();build();switchView('studio');return;
+    autoApplyPromptModeForAge();
+    syncActiveProfilePrefs();syncAge();build(true);switchView('studio');return;
   }
   if(b.dataset.syl){state.sylAge=b.dataset.syl;renderSyllabus();return;}
   if(b.dataset.obsCode){saveObs(b.dataset.obsCode,b.dataset.obsVal);return;}
@@ -893,6 +1098,7 @@ document.addEventListener('click',e=>{
     const done=renderSymmetryBoard();
     if(done){
       const p=getActiveProfile();
+      speakIndonesian('Sempurna '+p.name+'! Pola simetris berhasil dibuat!');
       showCelebration({
         emoji:'🪞',stars:'⭐⭐⭐',
         title:'Sempurna, '+p.name+'!',
@@ -905,10 +1111,36 @@ document.addEventListener('click',e=>{
     return;
   }
   if(b.dataset.symReset){symUser.clear();renderSymmetryBoard();return;}
+
+  // Speak question button
+  if(b.dataset.speakQ){
+    const [p,i]=b.dataset.speakQ.split('-').map(Number);
+    const q=state.sheets[p]&&state.sheets[p][i];
+    if(q) speakIndonesian(getSpokenInstruction(q),b);
+    return;
+  }
+
+  // Single-question navigation buttons
+  if(b.dataset.jumpQ!==undefined){
+    state.qIndex=Number(b.dataset.jumpQ);render(true);return;
+  }
+  if(b.dataset.prevQ){
+    if(state.qIndex>0){state.qIndex--;render(true);}
+    return;
+  }
+  if(b.dataset.nextQ){
+    const list=state.sheets[state.page]||[];
+    if(state.qIndex<list.length-1){state.qIndex++;render(true);}
+    return;
+  }
+  if(b.dataset.finishPage){
+    triggerPageCompletionCelebration();return;
+  }
+
   if(b.dataset.clearQ){delete state.answers[b.dataset.clearQ];state.checked=false;$('feedback').textContent='';render();return;}
   if(b.dataset.memory){let k=b.dataset.memory;state.mem[k]=!state.mem[k];delete state.answers[k];state.checked=false;$('feedback').textContent='';render();return;}
 
-  // === INSTANT APPRECIATION ON EVERY ANSWER CHOICE ===
+  // === INSTANT POSITIVE FEEDBACK & VOICE APPRECIATION ON EVERY ANSWER ===
   if(b.dataset.question){
     let [p,i]=b.dataset.question.split('-').map(Number);
     let q=state.sheets[p][i];
@@ -924,14 +1156,17 @@ document.addEventListener('click',e=>{
     render();
     if(isCorrect){
       playCheerSound('ding');
-      launchConfetti(14);
+      launchConfetti(16);
       const list=state.sheets[p];
       const allRight=list.every((item,idx)=>state.answers[p+'-'+idx]===item.answer);
       if(allRight && !state.pageCelebrated[p]){
-        setTimeout(()=>triggerPageCompletionCelebration(),420);
+        setTimeout(()=>triggerPageCompletionCelebration(),550);
+      }else{
+        speakIndonesian(CHEER_OK_VOICE[(p*7+i)%CHEER_OK_VOICE.length]);
       }
     }else{
       playCheerSound('nudge');
+      speakIndonesian(CHEER_TRY_VOICE[(p*3+i)%CHEER_TRY_VOICE.length]);
     }
   }
 });
@@ -939,19 +1174,22 @@ document.addEventListener('click',e=>{
 $('ageSelect').onchange=()=>{
   state.age=$('ageSelect').value;
   state.theme=['adult','senior'].includes(state.age)?'shapes':'animals';
-  syncActiveProfilePrefs();syncAge();build();
+  state.promptModeManual=false;
+  autoApplyPromptModeForAge();
+  syncActiveProfilePrefs();syncAge();build(true);
 };
-$('activity').onchange=()=>{settingsNotes();build();};
-$('theme').onchange=()=>{state.theme=$('theme').value;syncActiveProfilePrefs();build();};
-$('pages').onchange=build;
+$('activity').onchange=()=>{settingsNotes();build(true);};
+$('theme').onchange=()=>{state.theme=$('theme').value;syncActiveProfilePrefs();build(true);};
+$('pages').onchange=()=>build(false);
 $('ink').onchange=()=>{state.ink=$('ink').value;render();};
-$('generate').onclick=build;
+$('playLayout').onchange=()=>{state.playLayout=$('playLayout').value;render();};
+$('generate').onclick=()=>build(true);
 $('resetPage').onclick=resetCurrentPage;
-$('newSet').onclick=build;
-$('prev').onclick=()=>{state.page--;state.checked=false;$('feedback').textContent='';render();};
-$('next').onclick=()=>{state.page++;state.checked=false;$('feedback').textContent='';render();};
-$('modePreview').onclick=()=>{state.mode='preview';$('feedback').textContent='';render();};
-$('modeInteractive').onclick=()=>{state.mode='interactive';render();};
+$('newSet').onclick=()=>build(true);
+$('prev').onclick=()=>{state.page--;state.qIndex=0;state.checked=false;$('feedback').textContent='';render(true);};
+$('next').onclick=()=>{state.page++;state.qIndex=0;state.checked=false;$('feedback').textContent='';render(true);};
+$('modePreview').onclick=()=>{stopSpeech();state.mode='preview';$('feedback').textContent='';render();};
+$('modeInteractive').onclick=()=>{state.mode='interactive';render(true);};
 $('check').onclick=()=>{
   let list=state.sheets[state.page],answered=list.filter((q,i)=>state.answers[state.page+'-'+i]!==undefined).length;
   if(answered<list.length){$('feedback').textContent='Jawab semua soal terlebih dahulu ('+answered+'/'+list.length+').';return;}
