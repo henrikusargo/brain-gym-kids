@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrainFit Studio v4.0.1 — Peta Petualangan (4 Pulau, 10 Level & Literasi)</title>
+  <title>BrainFit Studio v4.0.2 — Peta Petualangan (4 Pulau, 10 Level & Literasi)</title>
   <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 4 pulau, 18 pos permainan, 10 level, dan multi-profil." />
   <meta name="theme-color" content="#246b59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -155,7 +155,7 @@
         <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border border-emerald-100 shadow-sm">
           <div class="w-9 h-9 rounded-xl bg-[#246b59] text-white flex items-center justify-center font-black text-xl">✳</div>
           <div>
-            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.0.1</div>
+            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.0.2</div>
             <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">4 Pulau • 10 Level • Literasi</div>
           </div>
         </div>
@@ -233,8 +233,9 @@
       <!-- 4 Tab Pulau Bergambar -->
       <div id="islandTabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-      <!-- Illustrated Map Container -->
-      <div class="relative rounded-[2rem] bg-gradient-to-b from-[#dcf2ff] via-[#e5f7ec] to-[#ccecd9] border-2 border-white shadow-inner p-4 sm:p-7 overflow-hidden">
+      <!-- Peta baru tampil sesudah pemain memilih pulau. -->
+      <p id="islandChoiceHint" class="text-center text-sm font-bold text-emerald-900/75 py-3">Pilih salah satu pulau untuk memulai petualangan.</p>
+      <div id="adventureMap" hidden class="relative rounded-[2rem] bg-gradient-to-b from-[#dcf2ff] via-[#e5f7ec] to-[#ccecd9] border-2 border-white shadow-inner p-4 sm:p-7 overflow-hidden">
         <svg viewBox="0 0 800 900" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full">
           <ellipse cx="150" cy="200" rx="260" ry="100" fill="#d3f0df" opacity="0.8"/>
           <ellipse cx="660" cy="450" rx="280" ry="120" fill="#c7ebd6" opacity="0.75"/>
@@ -636,6 +637,7 @@
       maze:null, mazePath:[], mazeHint:[], mazeWallHit:null, mazeMsg:'', mazeGoalPulse:false, mazeDragging:false, mazeWon:false
     };
     let editingProfileId = null, modalAvatar = 'bunny', userInteracted = false;
+    let islandSelectedThisVisit = false;
 
     ['pointerdown','touchstart','keydown'].forEach(ev => {
       window.addEventListener(ev, () => { userInteracted = true; unlockAudio(); }, { once:true, passive:true });
@@ -779,6 +781,7 @@
     }
     function goToProfiles() { renderProfileScreen(); showScreen('screenProfile'); }
     function goToRoute() {
+      islandSelectedThisVisit = false;
       const p = getActiveProfile();
       if (!appData.promptManual) appData.promptMode = ['3','4','5'].includes(p.age) ? 'visual' : 'text';
       playSound('ding'); renderRouteScreen(); showScreen('screenRoute');
@@ -788,7 +791,56 @@
       renderRouteScreen(); showScreen('screenRoute');
     }
 
+    // v4.0.2: renderer profil yang sebelumnya dipanggil tetapi belum didefinisikan.
+    function renderProfileScreen() {
+      const host = document.getElementById('profileCardsGrid');
+      if (!host) return;
+      host.replaceChildren();
+      const active = getActiveProfile();
+      for (const p of appData.profiles) {
+        const selected = p.id === active?.id;
+        const card = document.createElement('article');
+        card.className = 'relative flex flex-col rounded-3xl bg-white/95 border-2 shadow-sm overflow-hidden transition ' +
+          (selected ? 'border-[#246b59] ring-4 ring-emerald-200' : 'border-emerald-100');
+        const choose = document.createElement('button');
+        choose.type = 'button';
+        choose.className = 'flex-1 min-w-0 w-full px-3 pt-4 pb-3 flex flex-col items-center justify-center gap-2 hover:bg-emerald-50 focus-visible:outline-emerald-700';
+        choose.setAttribute('aria-pressed', String(selected));
+        choose.setAttribute('aria-label', 'Pilih pemain ' + p.name);
+        choose.addEventListener('click', () => selectProfile(p.id));
+        const avatar = document.createElement('span');
+        avatar.className = 'w-20 h-20 rounded-3xl bg-[#e6f4ef] flex items-center justify-center';
+        avatar.innerHTML = renderSVG(ALL_OBJECTS.includes(p.avatar) ? p.avatar : 'bunny', 66);
+        const name = document.createElement('span');
+        name.className = 'max-w-full break-words font-black text-lg text-[#194f41]';
+        name.textContent = p.name;
+        const age = document.createElement('span');
+        age.className = 'text-xs font-bold text-slate-600';
+        age.textContent = AGE_LABELS[p.age] || 'Pemain';
+        const status = document.createElement('span');
+        status.className = 'rounded-full px-3 py-1 text-xs font-extrabold ' +
+          (selected ? 'bg-[#246b59] text-white' : 'bg-slate-100 text-slate-600');
+        status.textContent = selected ? '✓ Terpilih' : 'Pilih pemain';
+        choose.append(avatar, name, age, status);
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'border-t border-emerald-100 px-3 py-2 text-xs font-extrabold text-[#246b59] hover:bg-emerald-50';
+        edit.textContent = '✎ Edit profil';
+        edit.setAttribute('aria-label', 'Edit profil ' + p.name);
+        edit.addEventListener('click', () => openProfileModal(p.id));
+        card.append(choose, edit);
+        host.append(card);
+      }
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'min-h-[190px] rounded-3xl border-2 border-dashed border-emerald-400 bg-white/60 hover:bg-white flex flex-col items-center justify-center gap-2 p-4 text-[#246b59]';
+      add.innerHTML = '<span class="w-14 h-14 rounded-full bg-[#e6f4ef] flex items-center justify-center text-3xl font-black" aria-hidden="true">+</span><span class="font-black text-sm">Tambah Pemain</span>';
+      add.addEventListener('click', () => openProfileModal(null));
+      host.append(add);
+    }
+
     function selectProfile(id) {
+      if (!appData.profiles.some(p => p.id === id)) return;
       appData.activeProfileId = id;
       appData.promptManual = false;
       saveData(); playSound('ding'); renderProfileScreen();
@@ -853,6 +905,8 @@
       saveData(); playSound('ding'); renderRouteScreen();
     }
     function selectIsland(islandId) {
+      if (!ISLANDS.some(i => i.id === islandId)) return;
+      islandSelectedThisVisit = true;
       appData.activeIsland = islandId;
       saveData(); playSound('ding'); renderRouteScreen();
     }
@@ -888,7 +942,7 @@
       }
 
       document.getElementById('islandTabs').innerHTML = ISLANDS.map(isl => {
-        const active = isl.id === appData.activeIsland;
+        const active = islandSelectedThisVisit && isl.id === appData.activeIsland;
         const islandStations = STATIONS.filter(s => s.island === isl.id);
         const islandStars = islandStations.reduce((acc, s) => acc + Number(p.levelStars?.[s.id]?.[appData.level]||0), 0);
         const maxStars = islandStations.length * 3;
@@ -907,7 +961,15 @@
           </button>`;
       }).join('');
 
-      const activeIsl = ISLANDS.find(i => i.id === appData.activeIsland) || ISLANDS[0];
+      const activeIsl = islandSelectedThisVisit ? ISLANDS.find(i => i.id === appData.activeIsland) : null;
+      const mapEl = document.getElementById('adventureMap');
+      mapEl.hidden = !activeIsl;
+      document.getElementById('islandChoiceHint').hidden = !!activeIsl;
+      if (!activeIsl) {
+        document.getElementById('islandHeader').innerHTML = '';
+        document.getElementById('routeStationsGrid').innerHTML = '';
+        return;
+      }
       document.getElementById('islandHeader').innerHTML = `
         <h2 class="text-xl sm:text-2xl font-black text-[#194f41]">${activeIsl.label}</h2>
         <p class="text-xs sm:text-sm font-bold text-emerald-900/75 mt-0.5">${activeIsl.desc}</p>`;
@@ -945,6 +1007,7 @@
     function switchTurnOnMap() {
       const nextP = getNextProfile();
       if (!nextP) return;
+      islandSelectedThisVisit = false;
       appData.activeProfileId = nextP.id;
       appData.promptManual = false;
       appData.promptMode = ['3','4','5'].includes(nextP.age) ? 'visual' : 'text';
@@ -984,7 +1047,7 @@
       pairs:i+2, flipPreview:5000-i*250,
       gridRows:[2,2,2,3,3,3,4,4,4,4][i],
       gridCols:[2,3,4,3,4,4,4,4,5,5][i],
-      targets:i+1, posPreview:5000-i*200,
+      targets:i+1, posPreview:2400-i*100, posPeek:850-i*50,
       mazeSize:i+4, coverRadius:36-i*1.4, corridorRadius:52-i*1.6,
       coverage:0.74+i*0.018, precision:0.55+i*0.037, zoneCov:0.50+i*0.035
     }));
@@ -1400,6 +1463,7 @@
     }
 
     function hideMemoryPosNow() {
+      if (memState.phase !== 'show') return;
       clearTimeout(memState.timer);
       memState.phase = 'guess';
       memState.msg = '🙈 Kotak sudah ditutup! Ayo ketuk tempat persembunyiannya!';
@@ -1407,14 +1471,14 @@
     }
 
     function peekMemoryPos() {
-      if (memState.phase === 'show') return;
+      if (memState.phase !== 'guess') return;
       clearTimeout(memState.timer);
       memState.phase = 'show';
       memState.msg = '👀 Mengintip sebentar... ayo diingat posisinya!';
       renderMemoryPosArena(false);
       memState.timer = setTimeout(() => {
         if (session.stationId === 'memory_pos') hideMemoryPosNow();
-      }, 1800);
+      }, cfg(appData.level).posPeek);
     }
 
     function guessMemoryPos(cellIdx) {
@@ -1486,7 +1550,7 @@
 
       const actionBtn = memState.phase === 'show'
         ? `<button onclick="hideMemoryPosNow()" class="px-5 py-2 rounded-full bg-[#246b59] hover:bg-[#194f41] text-white font-black text-xs sm:text-sm">🙈 Tutup &amp; Mulai</button>`
-        : `<button onclick="peekMemoryPos()" class="px-4 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm">👀 Intip Lagi</button>`;
+        : memState.phase === 'guess' ? `<button onclick="peekMemoryPos()" class="px-4 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs sm:text-sm">👀 Intip Lagi</button>` : '';
 
       const msgHTML = memState.msg
         ? `<div class="w-full max-w-lg px-4 py-2.5 rounded-2xl text-sm font-extrabold animate-pop ${memState.msg.startsWith('✨') || memState.msg.startsWith('🌟') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${memState.msg}</div>`
@@ -2348,6 +2412,7 @@
       document.getElementById('celebrateModal').classList.add('hidden');
       const nextP = getNextProfile();
       if (!nextP) { exitArenaToRoute(); return; }
+      islandSelectedThisVisit = false;
       appData.activeProfileId = nextP.id;
       appData.promptManual = false;
       appData.promptMode = ['3','4','5'].includes(nextP.age) ? 'visual' : 'text';
