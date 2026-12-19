@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brainfit-studio-v2.4';
+const CACHE_NAME = 'brainfit-studio-v3.0';
 const ASSETS = [
   './',
   './index.html',

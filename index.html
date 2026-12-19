@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BrainFit Studio">
-  <title>BrainFit Studio v2.4 — Kids to Adults</title>
+  <title>BrainFit Studio v3.0 — Kids to Adults</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -18,7 +18,7 @@
   <aside class="sidebar">
     <div class="brand">
       <span class="brandmark">✳</span>
-      <div>BrainFit<span> Studio</span><small>KIDS TO ADULTS</small></div>
+      <div>BrainFit<span> Studio</span><small>MULTI-PLAYER · PWA</small></div>
     </div>
     <nav>
       <div class="nav-label">WORKSPACE</div>
@@ -27,56 +27,52 @@
       <button class="nav" data-view="canvas"><span>✎</span> Kanvas &amp; Labirin</button>
       <button class="nav" data-view="library"><span>▦</span> Bank Latihan</button>
       <button class="nav" data-view="history"><span>◷</span> Riwayat &amp; Laporan</button>
-      <div class="nav-label second">PENGATURAN</div>
+      <div class="nav-label">PENGATURAN</div>
+      <button class="nav" id="navProfiles"><span>👥</span> Kelola Profil</button>
       <button class="nav" data-view="guide"><span>ⓘ</span> Panduan</button>
     </nav>
     <div class="sidebar-bottom">
       <div class="tip">
-        <b>Belajar tanpa tekanan</b>
-        <p>Luangkan waktu, nikmati proses, dan gunakan pemanasan gerak 2 menit sebelum mulai.</p>
+        <b>Main Bergantian</b>
+        <p>Tambahkan 2+ profil pemain untuk bergantian main dengan progres terpisah.</p>
       </div>
-      <div class="version">BrainFit Studio <span>v2.4 PWA</span></div>
+      <div class="version">BrainFit Studio <span>v3.0 PWA</span></div>
     </div>
   </aside>
 
   <main>
     <header class="topbar">
-      <div>
+      <div class="topbar-left">
         <button id="menu" class="mobile-menu" aria-label="Buka menu">☰</button>
         <span class="breadcrumb">Workspace <span>/</span> <b id="crumb">Worksheet Studio</b></span>
       </div>
       <div class="topbar-right">
-        <span id="netStatus" class="status-pill">Online • Siap Offline</span>
-        <button id="soundBtn" class="outline quiet" title="Nyalakan atau matikan efek suara perayaan">🔊 Suara: ON</button>
-        <button id="installBtn" class="quiet install-btn">📲 Pasang Aplikasi</button>
-        <button class="outline quiet" data-view="guide">ⓘ Panduan</button>
+        <div class="player-bar">
+          <button id="openProfilesBtn" class="player-pill" title="Klik untuk ganti atau tambah profil pemain">
+            <span id="activeAvatar" class="player-avatar">🧸</span>
+            <span id="activeName">Pemain 1</span>
+            <span id="activeAgeTag" class="player-meta">(5 th)</span>
+            <span style="font-size:10px;opacity:.7">▾</span>
+          </button>
+          <button id="nextTurnBtn" class="turn-btn" hidden title="Ganti cepat ke giliran pemain berikutnya">⇄ Giliran</button>
+        </div>
+        <button id="soundBtn" class="outline quiet" title="Nyalakan atau matikan efek suara">🔊 ON</button>
+        <span id="netStatus" class="status-pill">Online</span>
+        <button id="installBtn" class="quiet install-btn">📲 Pasang</button>
       </div>
     </header>
 
-    <!-- VIEW 1: WORKSHEET STUDIO -->
+    <!-- VIEW 1: WORKSHEET STUDIO (SPACE-EFFICIENT, ZERO WASTED TOP SPACE) -->
     <div id="studio" class="view">
-      <section class="intro">
-        <div>
-          <div class="eyebrow">BRAIN GYM &amp; COGNITIVE SKILLS · 18 JENIS LATIHAN</div>
-          <h1>Worksheet Studio</h1>
-          <p>Buat latihan acak sesuai usia (3 tahun hingga lansia), kerjakan langsung di layar, atau cetak A4 hemat tinta kapan saja—bahkan tanpa internet.</p>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="tile t1">◈</div>
-          <div class="tile t2">🧩</div>
-          <div class="tile t3">✳</div>
-          <div class="tile t4">🔢</div>
-        </div>
-      </section>
-
-      <section class="age-section">
-        <div class="section-head"><h2>Pilih kelompok usia</h2><span>6 kelompok</span></div>
-        <div id="ages" class="age-cards"></div>
-      </section>
+      <div id="ages" class="age-strip" aria-label="Pilih kelompok usia"></div>
 
       <div class="workspace">
         <section class="settings panel">
-          <div class="section-head"><h2>Pengaturan latihan</h2></div>
+          <div class="settings-title">
+            <span>Pengaturan Latihan</span>
+            <span style="font-size:11px;font-weight:600;color:var(--muted)">18 jenis</span>
+          </div>
+
           <label for="activity">Jenis latihan</label>
           <select id="activity"></select>
           <div id="activityDesc" class="field-note"></div>
@@ -85,44 +81,45 @@
           <div id="levels" class="levels"></div>
           <div id="levelDesc" class="field-note"></div>
 
-          <label for="theme">Tema ilustrasi</label>
-          <select id="theme">
-            <option value="animals">Hewan lucu</option>
-            <option value="fruit">Buah-buahan</option>
-            <option value="transport">Kendaraan</option>
-            <option value="sea">Dunia laut</option>
-            <option value="space">Luar angkasa</option>
-            <option value="nature">Alam &amp; taman</option>
-            <option value="shapes">Bentuk &amp; simbol</option>
-            <option value="daily">Benda sehari-hari</option>
-          </select>
-
-          <label for="pages">Jumlah halaman</label>
-          <select id="pages">
-            <option value="1">1 halaman</option>
-            <option value="2">2 halaman</option>
-            <option value="3">3 halaman</option>
-            <option value="5">5 halaman</option>
-          </select>
+          <div class="field-row">
+            <div>
+              <label for="theme">Tema</label>
+              <select id="theme">
+                <option value="animals">Hewan</option>
+                <option value="fruit">Buah</option>
+                <option value="transport">Kendaraan</option>
+                <option value="sea">Laut</option>
+                <option value="space">Angkasa</option>
+                <option value="nature">Alam</option>
+                <option value="shapes">Bentuk</option>
+                <option value="daily">Harian</option>
+              </select>
+            </div>
+            <div>
+              <label for="pages">Halaman</label>
+              <select id="pages">
+                <option value="1">1 hal</option>
+                <option value="2">2 hal</option>
+                <option value="3">3 hal</option>
+                <option value="5">5 hal</option>
+              </select>
+            </div>
+          </div>
 
           <label for="ink">Mode tampilan</label>
           <select id="ink">
             <option value="color">Berwarna</option>
-            <option value="gray">Hemat tinta</option>
+            <option value="gray">Hemat tinta (Hitam-Putih)</option>
           </select>
-
-          <label for="participant">Nama peserta (opsional)</label>
-          <input id="participant" placeholder="Nama peserta" maxlength="55">
 
           <div class="setting-footer">
             <button id="generate" class="primary wide">⟳ &nbsp; Buat worksheet baru</button>
-            <p class="field-note">Kombinasi soal baru setiap kali dibuat.</p>
           </div>
         </section>
 
         <section class="preview panel">
           <div class="preview-head">
-            <div><h2>Pratinjau worksheet</h2><p id="summary"></p></div>
+            <div><h2 id="previewTitle">Pratinjau Worksheet</h2><p id="summary"></p></div>
             <div class="segmented">
               <button id="modePreview" class="selected">▤ Cetak</button>
               <button id="modeInteractive">▷ Interaktif</button>
@@ -140,11 +137,11 @@
             <div id="paper" class="paper"></div>
           </div>
           <div class="preview-footer">
-            <button id="key" class="outline">✓ Kunci jawaban</button>
+            <button id="key" class="outline quiet">✓ Kunci</button>
             <div class="footer-actions">
-              <button id="resetPage" class="outline" hidden title="Hapus semua jawaban di halaman ini untuk mengulang">↺ Mulai ulang</button>
-              <button id="newSet" class="outline" hidden title="Buat kombinasi soal acak baru">⟳ Soal baru</button>
-              <button id="print" class="primary">⎙ Cetak / Simpan PDF</button>
+              <button id="resetPage" class="outline quiet" hidden title="Hapus semua jawaban di halaman ini">↺ Ulang</button>
+              <button id="newSet" class="outline quiet" hidden title="Buat kombinasi soal acak baru">⟳ Soal baru</button>
+              <button id="print" class="primary">⎙ Cetak / PDF</button>
               <button id="check" class="primary" hidden>✓ Periksa jawaban</button>
             </div>
           </div>
@@ -155,27 +152,29 @@
 
     <!-- VIEW 2: SILABUS 3-5 TAHUN -->
     <div id="syllabus" class="view" hidden>
-      <section class="page-title">
-        <h1>Silabus Terstruktur Usia 3–5 Tahun</h1>
-        <p>Program 5 minggu (10 sesi per usia) dengan pemanasan gerak 2 menit dan observasi kualitatif <b>MM / BB / M</b>.</p>
-      </section>
+      <div class="view-head">
+        <div>
+          <h1>Silabus Usia 3–5 Tahun</h1>
+          <p id="sylPlayerNote">Program 5 minggu (10 sesi/usia) · Observasi MM / BB / M tersimpan khusus untuk pemain aktif.</p>
+        </div>
+        <div class="syl-top-actions">
+          <button id="resetObsBtn" class="outline quiet">↺ Reset Observasi</button>
+          <button id="printObsBtn" class="primary quiet">⎙ Cetak Laporan</button>
+        </div>
+      </div>
       <div class="warmup-bar">
-        <div>🤸 <b>Pemanasan Gerak Brain Gym (2 Menit):</b> Regangkan jari kedua tangan, tepuk silang lutut kanan-kiri perlahan, lalu tarik napas dalam sebelum mengerjakan sesi.</div>
+        <div>🤸 <b>Pemanasan 2 Menit:</b> Regangkan jari, tepuk silang lutut kanan-kiri perlahan, lalu tarik napas dalam.</div>
         <div class="warmup-controls">
           <span id="warmupClock" class="warmup-clock">02:00</span>
-          <button id="warmupBtn" class="primary">▶ Mulai</button>
-          <button id="warmupResetBtn" class="outline quiet" title="Kembalikan timer ke 02:00">↺ Reset</button>
+          <button id="warmupBtn" class="primary quiet">▶ Mulai</button>
+          <button id="warmupResetBtn" class="outline quiet">↺ Reset</button>
         </div>
       </div>
       <div class="syllabus-top">
         <div class="syl-tabs" id="sylTabs">
-          <button class="syl-tab active" data-syl="3">🧸 Usia 3 Tahun (Explorer)</button>
-          <button class="syl-tab" data-syl="4">🌱 Usia 4 Tahun (Discovery)</button>
-          <button class="syl-tab" data-syl="5">🎨 Usia 5 Tahun (Adventure)</button>
-        </div>
-        <div class="syl-top-actions">
-          <button id="resetObsBtn" class="outline quiet" title="Kosongkan semua status observasi pada usia ini">↺ Reset Observasi</button>
-          <button id="printObsBtn" class="outline">⎙ Cetak Laporan MM/BB/M</button>
+          <button class="syl-tab active" data-syl="3">🧸 Usia 3 Th (Explorer)</button>
+          <button class="syl-tab" data-syl="4">🌱 Usia 4 Th (Discovery)</button>
+          <button class="syl-tab" data-syl="5">🎨 Usia 5 Th (Adventure)</button>
         </div>
       </div>
       <div id="syllabusList" class="syllabus-grid"></div>
@@ -183,29 +182,31 @@
 
     <!-- VIEW 3: KANVAS MOTORIK & LABIRIN -->
     <div id="canvas" class="view" hidden>
-      <section class="page-title">
-        <h1>Kanvas Motorik, Bilateral &amp; Labirin</h1>
-        <p>Latihan menggambar garis, koordinasi dua tangan (Lazy 8 &amp; cermin), labirin acak terverifikasi, hubungkan titik, dan papan simetri.</p>
-      </section>
+      <div class="view-head">
+        <div>
+          <h1>Kanvas Motorik, Bilateral &amp; Labirin</h1>
+          <p>Gambar garis, koordinasi 2 tangan (Lazy 8 &amp; cermin), labirin acak terverifikasi, titik 1–10, dan papan simetri.</p>
+        </div>
+      </div>
       <div class="canvas-layout">
         <section class="panel settings">
-          <div class="section-head"><h2>Pilih Aktivitas Kanvas</h2></div>
-          <label for="canvasMode">Template latihan</label>
+          <div class="settings-title"><span>Template Kanvas</span></div>
+          <label for="canvasMode">Pilih aktivitas</label>
           <select id="canvasMode">
-            <option value="trace">Tebalkan Garis (Usia 3 Th)</option>
-            <option value="bilateral">Koordinasi 2 Tangan Cermin (Usia 4 Th)</option>
-            <option value="lazy8">Angka 8 Tidur / Lazy 8 (Usia 5–6 Th)</option>
-            <option value="maze4">Labirin Lebar 4×4 (Usia 3 Th)</option>
-            <option value="maze5">Labirin 5×5 (Usia 3–4 Th)</option>
-            <option value="maze7">Labirin 7×7 (Usia 4–5 Th)</option>
-            <option value="maze9">Labirin Bertingkat 9×9 (Usia 5–6 Th)</option>
+            <option value="trace">Tebalkan Garis (3 Th)</option>
+            <option value="bilateral">2 Tangan Cermin (4 Th)</option>
+            <option value="lazy8">Angka 8 Tidur / Lazy 8 (5–6 Th)</option>
+            <option value="maze4">Labirin Lebar 4×4 (3 Th)</option>
+            <option value="maze5">Labirin 5×5 (3–4 Th)</option>
+            <option value="maze7">Labirin 7×7 (4–5 Th)</option>
+            <option value="maze9">Labirin 9×9 (5–6 Th)</option>
             <option value="dots">Hubungkan Titik 1–10 (Rumah)</option>
-            <option value="symmetry">Papan Simetri Cermin (Interaktif)</option>
+            <option value="symmetry">Papan Simetri Cermin</option>
           </select>
           <div id="canvasDesc" class="field-note"></div>
           <div class="setting-footer">
             <button id="newCanvasBtn" class="primary wide">⟳ &nbsp; Acak / Muat Ulang</button>
-            <button id="printCanvasBtn" class="outline wide" style="margin-top:8px">⎙ &nbsp; Cetak Kanvas A4</button>
+            <button id="printCanvasBtn" class="outline wide" style="margin-top:7px">⎙ &nbsp; Cetak Kanvas A4</button>
           </div>
         </section>
         <section class="panel canvas-panel">
@@ -216,14 +217,14 @@
               <button class="color-dot" data-color="#dc2626" style="background:#dc2626" title="Merah"></button>
               <button class="color-dot" data-color="#d97706" style="background:#d97706" title="Oranye"></button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <button id="undoCanvasBtn" class="outline quiet" disabled title="Batalkan goresan terakhir">↩ Batalkan (Undo)</button>
-              <button id="clearCanvasBtn" class="outline quiet" title="Hapus semua coretan dan mulai ulang">↺ Mulai Ulang Coretan</button>
-              <button id="finishCanvasBtn" class="quiet btn-celebrate" title="Rayakan keberhasilan setelah menyelesaikan jalur atau labirin">⭐ Misi Selesai!</button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <button id="undoCanvasBtn" class="outline quiet" disabled>↩ Undo</button>
+              <button id="clearCanvasBtn" class="outline quiet">↺ Ulangi</button>
+              <button id="finishCanvasBtn" class="quiet btn-celebrate">⭐ Misi Selesai!</button>
             </div>
           </div>
           <div id="canvasHost">
-            <canvas id="drawCanvas" width="840" height="520"></canvas>
+            <canvas id="drawCanvas" width="840" height="500"></canvas>
           </div>
           <div id="symHost" hidden></div>
         </section>
@@ -232,39 +233,52 @@
 
     <!-- VIEW 4: BANK LATIHAN -->
     <div id="library" class="view" hidden>
-      <section class="page-title">
-        <h1>Bank Latihan (18 Jenis)</h1>
-        <p>Jelajahi seluruh koleksi latihan kognitif yang dapat dihasilkan ulang tanpa batas.</p>
-      </section>
-      <div class="filter">
-        <label for="filterAge">Kelompok usia</label>
-        <select id="filterAge"><option value="all">Semua usia</option></select>
+      <div class="view-head">
+        <div>
+          <h1>Bank Latihan (18 Jenis)</h1>
+          <p>Klik kartu latihan untuk langsung membuatnya di Worksheet Studio.</p>
+        </div>
+        <div class="filter" style="margin:0">
+          <label for="filterAge">Usia:</label>
+          <select id="filterAge"><option value="all">Semua usia</option></select>
+        </div>
       </div>
       <div id="activityCards" class="activity-grid"></div>
     </div>
 
     <!-- VIEW 5: RIWAYAT & LAPORAN -->
     <div id="history" class="view" hidden>
-      <section class="page-title">
-        <h1>Riwayat Latihan &amp; Observasi</h1>
-        <p>Skor sesi interaktif dan rekap observasi MM / BB / M yang tersimpan aman di perangkat ini.</p>
-      </section>
+      <div class="view-head">
+        <div>
+          <h1>Riwayat Latihan &amp; Observasi</h1>
+          <p>Pantau perkembangan tiap pemain secara terpisah maupun gabungan.</p>
+        </div>
+        <div class="filter" style="margin:0">
+          <label for="historyScope">Tampilkan:</label>
+          <select id="historyScope">
+            <option value="active">Pemain Aktif Saja</option>
+            <option value="all">Semua Pemain</option>
+          </select>
+        </div>
+      </div>
       <div id="historyContent" class="panel history-content"></div>
     </div>
 
     <!-- VIEW 6: PANDUAN -->
     <div id="guide" class="view" hidden>
-      <section class="page-title">
-        <h1>Panduan BrainFit Studio v2.4</h1>
-        <p>Cara memaksimalkan Worksheet Studio, Silabus 3–5 Tahun, Kanvas Motorik, dan Mode Offline (PWA).</p>
-      </section>
+      <div class="view-head">
+        <div>
+          <h1>Panduan BrainFit Studio v3.0</h1>
+          <p>Cara menggunakan fitur Multi-Profil (Main Bergantian), Silabus 3–5 Tahun, dan Mode Offline (PWA).</p>
+        </div>
+      </div>
       <div class="guide-grid">
         <article class="panel">
-          <h2>1. Worksheet Studio &amp; Bank Soal</h2>
+          <h2>1. Mode Multi-Profil (2+ Pengguna Bergantian)</h2>
           <ol>
-            <li>Pilih kelompok usia (3, 4, 5, 6 tahun, dewasa, atau lansia) dan salah satu dari 18 jenis latihan atau mode Campuran.</li>
-            <li>Atur tingkat kesulitan (1–5), 8 tema ilustrasi, jumlah halaman, serta mode Berwarna atau Hemat Tinta.</li>
-            <li>Pilih mode <b>Interaktif</b> untuk mengerjakan langsung atau <b>Cetak / Simpan PDF</b> untuk lembar A4.</li>
+            <li>Klik tombol nama pemain di bar atas (atau menu <b>Kelola Profil</b>) untuk menambah profil baru (nama, avatar, dan usia bawaan).</li>
+            <li>Saat sudah ada 2 profil atau lebih, tombol <b>⇄ Giliran</b> muncul otomatis di bar atas dan di pop-up perayaan agar pengguna bisa bergantian dalam 1 klik.</li>
+            <li>Skor riwayat dan catatan observasi <b>MM/BB/M</b> disimpan terpisah untuk setiap profil.</li>
           </ol>
         </article>
         <article class="panel">
@@ -277,7 +291,7 @@
         </article>
         <article class="panel">
           <h2>3. Mode Offline (PWA) di HP &amp; Tablet</h2>
-          <p>Aplikasi ini dapat dipasang ke layar utama HP/tablet melalui tombol <b>Pasang Aplikasi</b> (Android/Chrome) atau <b>Share → Add to Home Screen</b> (iPad/iPhone Safari). Setelah terbuka sekali, aplikasi tetap berjalan tanpa internet.</p>
+          <p>Pasang aplikasi lewat tombol <b>📲 Pasang</b> (Android/Chrome) atau <b>Share → Add to Home Screen</b> (iPad/iPhone Safari) agar tampil layar penuh dan bisa dimainkan tanpa internet.</p>
         </article>
         <article class="panel">
           <h2>4. Catatan Edukatif &amp; Batasan</h2>
@@ -288,9 +302,42 @@
   </main>
 </div>
 
+<!-- DIALOG: KELOLA & GANTI PROFIL PEMAIN -->
+<dialog id="profileDialog">
+  <div class="dialog-head">
+    <h2>👥 Profil Pemain (Main Bergantian)</h2>
+    <button class="small-button" id="closeProfile" aria-label="Tutup">×</button>
+  </div>
+  <div id="profileList" class="profile-list"></div>
+  <div class="add-profile-box">
+    <h3>+ Tambah Pemain Baru</h3>
+    <div class="field-row">
+      <div>
+        <label for="newProfileName">Nama pemain</label>
+        <input id="newProfileName" placeholder="Misal: Adik, Kakak, Ayah..." maxlength="28">
+      </div>
+      <div>
+        <label for="newProfileAge">Kelompok usia</label>
+        <select id="newProfileAge">
+          <option value="3">3 tahun (Explorer)</option>
+          <option value="4">4 tahun (Discovery)</option>
+          <option value="5" selected>5 tahun (Adventure)</option>
+          <option value="6">6 tahun (Challenge)</option>
+          <option value="adult">Dewasa (Brain Fitness)</option>
+          <option value="senior">Lansia (Active Mind)</option>
+        </select>
+      </div>
+    </div>
+    <label>Pilih avatar</label>
+    <div id="avatarPicker" class="avatar-picker"></div>
+    <button id="addProfileBtn" class="primary wide">+ Tambah &amp; Jadikan Pemain Aktif</button>
+  </div>
+</dialog>
+
+<!-- DIALOG: KUNCI JAWABAN -->
 <dialog id="keyDialog">
   <div class="dialog-head">
-    <h2>Kunci jawaban</h2>
+    <h2>Kunci Jawaban</h2>
     <button class="small-button" id="closeKey" aria-label="Tutup">×</button>
   </div>
   <div id="answerKey"></div>
@@ -300,14 +347,13 @@
   </div>
 </dialog>
 
+<!-- DIALOG: PERAYAAN MISI BERHASIL -->
 <dialog id="celebrateDialog" class="celebrate-dialog">
   <div id="celEmoji" class="cel-emoji">🎉</div>
   <div id="celStars" class="cel-stars">⭐⭐⭐</div>
   <h2 id="celTitle" class="cel-title">Kamu Hebat!</h2>
   <p id="celMsg" class="cel-msg">Misi berhasil diselesaikan dengan sangat baik!</p>
-  <div id="celActions" class="cel-actions">
-    <button id="celClose" class="primary">Lanjutkan</button>
-  </div>
+  <div id="celActions" class="cel-actions"></div>
 </dialog>
 
 <div id="printRoot"></div>
