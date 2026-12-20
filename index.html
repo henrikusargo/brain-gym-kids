@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrainFit Studio v4.1.1 — Peta Petualangan (6 Pulau, 30 Permainan, 10 Level)</title>
-  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 6 pulau, 30 pos permainan, 10 level, dan multi-profil." />
+  <title>BrainFit Studio v4.2 — Peta Petualangan (7 Pulau, 40 Permainan, 10 Level)</title>
+  <meta name="description" content="Aplikasi edukatif Brain Gym & stimulasi kognitif untuk anak usia dini hingga dewasa dengan 7 pulau, 40 pos permainan, 10 level, dan multi-profil." />
   <meta name="theme-color" content="#246b59" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -145,6 +145,14 @@
     .voice-status{max-width:850px;margin:8px auto;padding:10px 14px;background:#e8f6ee;color:#215c43;border:1px solid #b7e0c8;border-radius:12px;font:600 13px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
     .voice-status.voice-error{background:#fff6df;border-color:#f5cc7c;color:#7b4b0c}
     .voice-status[hidden]{display:none!important}
+    .sm-card{max-width:810px;margin:auto;background:#fff;border:2px solid #dbece6;border-radius:26px;padding:clamp(16px,3vw,30px);display:grid;gap:16px;color:#25443c;box-shadow:0 8px 24px #1c5c4010}
+    .sm-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.sm-top small{font-size:12px;color:#567870;font-weight:800}.sm-top h2{font-size:22px;font-weight:900}.sm-question{font-size:clamp(18px,3vw,25px);line-height:1.45;font-weight:800}
+    .sm-phase{display:flex;gap:7px;flex-wrap:wrap}.sm-phase button,.sm-soft{border:1px solid #b9dbce;border-radius:12px;padding:9px 13px;font-weight:800;color:#246b59;background:#f3faf6}.sm-phase .sm-active{background:#246b59;color:white}.sm-model{background:#f5faf9;border:1px solid #d5e9e1;padding:15px;border-radius:16px;display:grid;gap:12px}.sm-model small{color:#567870;font-size:12px}
+    .sm-total{text-align:center;font-size:15px;font-weight:800;border-bottom:2px solid #607d74;padding:6px;max-width:100%}.sm-bar,.sm-fraction{display:flex;gap:2px;width:100%;min-height:48px}.sm-segment{min-width:45px;display:flex;justify-content:center;align-items:center;padding:7px 3px;font-weight:900;border-radius:5px;overflow-wrap:anywhere;text-align:center;font-size:clamp(11px,2.5vw,17px)}.sm-blue{background:#4285c5!important;color:white}.sm-green{background:#2e9a77!important;color:white}
+    .sm-parts,.sm-groups,.sm-place{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sm-parts>div,.sm-group,.sm-place>div{border:1px solid #c4e0d4;padding:8px;border-radius:10px;min-width:70px;text-align:center;background:white;flex:1}.sm-group{flex:0 1 100px}.sm-tiles{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}.sm-tile{width:26px;height:26px;background:#dcebf9;border:1px solid #a2c6e6;border-radius:6px;color:#347fc2;font-size:19px;line-height:1}.sm-marked{opacity:.4;outline:2px solid #d48a1f!important}.sm-unknown{padding:12px;text-align:center;font-size:22px;font-weight:900;background:#fff1d7;border-radius:8px}
+    .sm-place b{display:block;font-size:28px}.sm-place small{font-size:10px}.sm-place .sm-highlight{background:#fff0ce;border:2px solid #dfab48}.sm-fraction button{flex:1;min-width:0;background:white;border-radius:3px;border:1px solid #b5cbd0;min-height:45px}.sm-grid-area{display:grid;gap:1px;max-width:400px;margin:auto;background:#d3e3df;border:1px solid #83a9a0}.sm-grid-area button{aspect-ratio:1;background:#b5e1d5;border:1px solid #85b9ac}.sm-rectangle{text-align:center;font-weight:800}.sm-timeline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px;background:white;border-radius:10px}.sm-step{display:grid;gap:5px;margin:8px 0}
+    .sm-equation{text-align:center;background:#fff3d8;color:#7d5017;border-radius:12px;padding:13px;font-size:clamp(20px,4vw,29px);font-weight:900}.sm-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px}.sm-answer{border:2px solid #c5dfd5;background:white;border-radius:13px;font-size:clamp(20px,3vw,26px);font-weight:900;padding:12px}.sm-answer:hover{background:#eaf6ee}.sm-answer.sm-correct,.sm-success{background:#def5e2;border-color:#4b9a6e;color:#17613a}.sm-hint{background:#fff5dc;color:#82500d;padding:12px;border-radius:10px}.sm-success,.sm-solution{padding:12px;border-radius:10px}.sm-solution{background:#edf8f0}.sm-next{background:#246b59;color:white;font-weight:900;border-radius:12px;padding:12px 18px;margin-top:12px;width:100%}.sm-class-select{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}.sm-class-select button{border-radius:10px;border:1px solid #a8cfc0;background:white;padding:9px 12px;font-weight:800;color:#246b59}.sm-class-select .sm-active{background:#246b59;color:white}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -194,8 +202,8 @@
         <div class="flex items-center gap-2.5 bg-white/90 backdrop-blur px-3.5 py-2 rounded-2xl border border-emerald-100 shadow-sm">
           <div class="w-9 h-9 rounded-xl bg-[#246b59] text-white flex items-center justify-center font-black text-xl">✳</div>
           <div>
-            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.1.1</div>
-            <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">6 Pulau • 10 Level • Kognitif</div>
+            <div class="text-base sm:text-lg font-black text-[#246b59] leading-none">BrainFit Studio v4.2</div>
+            <div class="text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mt-0.5">7 Pulau • 10 Level • Kognitif</div>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -244,7 +252,7 @@
             </div>
             <div class="flex items-center gap-1 text-xs font-extrabold text-amber-600 mt-0.5">
               <span id="routeStarIcon"></span>
-              <span><span id="routeTotalStars">0</span> / 90 Bintang (level aktif)</span>
+              <span><span id="routeTotalStars">0</span> / <span id="routeMaxStars">120</span> Bintang (level aktif)</span>
             </div>
           </div>
         </div>
@@ -274,7 +282,7 @@
         <p id="ageRecommendation" class="text-xs font-bold text-slate-600"></p>
       </div>
 
-      <!-- 6 Tab Pulau Bergambar -->
+      <!-- 7 Tab Pulau Bergambar -->
       <div id="islandTabs" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
 
       <!-- Peta baru tampil sesudah pemain memilih pulau. -->
@@ -357,7 +365,7 @@
             <option value="4">Usia 4 Tahun (Discovery)</option>
             <option value="5">Usia 5 Tahun (Adventure)</option>
             <option value="6">Usia 6 Tahun (Challenge)</option>
-            <option value="adult">Dewasa (Brain Fitness)</option><option value="senior">Lansia (Latihan Kognitif)</option>
+            <option value="adult">Dewasa (Brain Fitness)</option><option value="senior">Lansia (Latihan Kognitif)</option><option value="sd">Anak SD (Kelas 1–6)</option>
           </select>
         </div>
         <div>
@@ -608,6 +616,7 @@
 
     ISLAND_SVG.focus = '<rect width="200" height="125" rx="18" fill="#ffe8ee"/><circle cx="166" cy="24" r="13" fill="#ffcc73"/><path d="M0 91Q50 76 100 91T200 91V125H0Z" fill="#88d5e6"/><ellipse cx="100" cy="87" rx="78" ry="24" fill="#f1d69d" stroke="#c8914b" stroke-width="2"/><ellipse cx="100" cy="81" rx="65" ry="15" fill="#a9dfaa"/><circle cx="91" cy="54" r="32" fill="#fffcf6" stroke="#ef7a84" stroke-width="8"/><circle cx="91" cy="54" r="19" fill="#fff" stroke="#ef7a84" stroke-width="6"/><circle cx="91" cy="54" r="6" fill="#ef7a84"/><path d="M115 77L140 96" stroke="#345c60" stroke-width="9" stroke-linecap="round"/><path d="M132 26L140 17M144 42L157 39" stroke="#d79b37" stroke-width="4" stroke-linecap="round"/>';
     ISLAND_SVG.geometry = '<rect width="200" height="125" rx="18" fill="#d8f7f3"/><circle cx="167" cy="23" r="13" fill="#f5d66e"/><path d="M0 91Q50 76 100 91T200 91V125H0Z" fill="#74d2df"/><ellipse cx="100" cy="87" rx="78" ry="24" fill="#f4d49b" stroke="#c8914b" stroke-width="2"/><ellipse cx="100" cy="81" rx="65" ry="15" fill="#8fdaaf"/><path d="M51 76L83 23L115 76Z" fill="#ee987c" stroke="#ad6553" stroke-width="3"/><rect x="105" y="44" width="40" height="40" rx="5" fill="#78b4ed" stroke="#3f83bd" stroke-width="3"/><path d="M105 44L145 84" stroke="#edf9ff" stroke-width="3"/><circle cx="64" cy="91" r="10" fill="#f8d76d" stroke="#cc9935" stroke-width="2"/>';
+    ISLAND_SVG.schoolmath='<rect width="200" height="125" rx="16" fill="#dcf0ff"/><circle cx="169" cy="23" r="13" fill="#ffd97c"/><path d="M0 91Q50 76 100 91T200 91V125H0Z" fill="#72c5df"/><ellipse cx="100" cy="86" rx="78" ry="25" fill="#f3d99c" stroke="#b78851" stroke-width="2"/><ellipse cx="100" cy="77" rx="67" ry="17" fill="#a7dc95"/><rect x="39" y="36" width="40" height="40" rx="6" fill="#fff" stroke="#5688bc" stroke-width="3"/><text x="59" y="64" text-anchor="middle" font-size="25" font-weight="bold" fill="#3978b8">+</text><rect x="84" y="38" width="39" height="39" rx="6" fill="#ffcc64" stroke="#b68a30" stroke-width="2"/><text x="103" y="64" text-anchor="middle" font-size="24" font-weight="bold" fill="#674513">×</text><path d="M132 78V31L171 78Z" fill="#ef9a9e" stroke="#a45c60" stroke-width="3"/><path d="M144 68V53L158 68Z" fill="#fff5ef"/>';
     function renderIslandSVG(id) {
       return `<svg viewBox="0 0 200 125" class="w-full h-24 sm:h-28 block" aria-hidden="true">${ISLAND_SVG[id] || ISLAND_SVG.literacy}</svg>`;
     }
@@ -617,13 +626,13 @@
     }
 
     // =========================================================================
-    // 2. KONFIGURASI 6 PULAU, 30 POS PERMAINAN & 10 LEVEL KESULITAN
+    // 2. KONFIGURASI 7 PULAU, 40 POS PERMAINAN & 10 LEVEL KESULITAN
     // =========================================================================
     const LEVEL_NAMES = [
       'Pengenalan', 'Eksplorasi Awal', 'Dasar Ceria', 'Tantangan Ringan', 'Pengembangan',
       'Mahir Awal', 'Penjelajah', 'Tantangan Cerdas', 'Ahli Kognitif', 'Master Petualang'
     ];
-    const AGE_LABELS = { '3':'Usia 3 Tahun', '4':'Usia 4 Tahun', '5':'Usia 5 Tahun', '6':'Usia 6 Tahun', 'adult':'Dewasa', 'senior':'Lansia' };
+    const AGE_LABELS = { '3':'Usia 3 Tahun', '4':'Usia 4 Tahun', '5':'Usia 5 Tahun', '6':'Usia 6 Tahun', 'adult':'Dewasa', 'senior':'Lansia', 'sd':'Anak SD' };
 
     const ISLANDS = [
       { id:'literacy', label:'🔤 Pulau Huruf & Angka', desc:'Menebalkan huruf & angka, pasangan besar-kecil, huruf awal benda, alfabet, dan berhitung.', color:'#0ea5e9', soft:'#e0f2fe' },
@@ -631,7 +640,8 @@
       { id:'logic',    label:'🧩 Pulau Pola & Logika', desc:'Pengenalan pola, perbandingan ukuran, aritmetika, dan rotasi arah.', color:'#f59e0b', soft:'#fef3c7' },
       { id:'canvas',   label:'🎨 Pulau Kanvas & Labirin', desc:'Motorik halus menebalkan garis, Lazy 8, dan labirin acak 4×4 s.d. 13×13.', color:'#10b981', soft:'#dcfce7' },
       {id:'focus',label:'🎯 Pulau Fokus & Konsentrasi',desc:'Pencarian visual, ketelitian, kontrol respons, warna dan pergantian aturan.',color:'#e8798b',soft:'#fce7ee'},
-      {id:'geometry',label:'🧩 Pulau Ruang & Geometri',desc:'Susun potongan, simetri, rotasi bentuk, pola kotak, arah dan Sudoku gambar.',color:'#0d9488',soft:'#ccfbf1'}
+      {id:'geometry',label:'🧩 Pulau Ruang & Geometri',desc:'Susun potongan, simetri, rotasi bentuk, pola kotak, arah dan Sudoku gambar.',color:'#0d9488',soft:'#ccfbf1'},
+      {id:'schoolmath',label:'📐 Pulau Matematika SD',desc:'Singapore Math: representasi CPA, number bonds, model batang, soal cerita dan pembahasan.',color:'#3978b8',soft:'#dcecff'}
     ];
 
     const STATIONS = [
@@ -664,7 +674,17 @@
       {id:'shape_rotate',island:'geometry',pos:27,name:'Rotasi Bentuk',tag:'Putar pola',emblem:'rocket',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
       {id:'pixel_copy',island:'geometry',pos:28,name:'Pixel Copy',tag:'Salin pola',emblem:'apple',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
       {id:'route_grid',island:'geometry',pos:29,name:'Ikuti Arah di Grid',tag:'Navigasi spasial',emblem:'car',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
-      {id:'shape_sudoku',island:'geometry',pos:30,name:'Sudoku Gambar',tag:'Logika 4×4',emblem:'star',type:'expansion',bg:'#ccfbf1',border:'#5eead4'}
+      {id:'shape_sudoku',island:'geometry',pos:30,name:'Sudoku Gambar',tag:'Logika 4×4',emblem:'star',type:'expansion',bg:'#ccfbf1',border:'#5eead4'},
+      {id:'sm_bond',island:'schoolmath',pos:31,name:'Number Bonds',tag:'Bagian & keseluruhan',emblem:'apple',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_place',island:'schoolmath',pos:32,name:'Nilai Tempat',tag:'Satuan, puluhan, ribuan',emblem:'star',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_add',island:'schoolmath',pos:33,name:'Tambah & Kurang',tag:'Model batang',emblem:'ball',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_mult',island:'schoolmath',pos:34,name:'Perkalian',tag:'Kelompok sama banyak',emblem:'tree',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_div',island:'schoolmath',pos:35,name:'Pembagian',tag:'Berbagi & mengelompokkan',emblem:'fish',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_fraction',island:'schoolmath',pos:36,name:'Pecahan & Desimal',tag:'Bagian sama besar',emblem:'flower',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_measure',island:'schoolmath',pos:37,name:'Pengukuran & Geometri',tag:'Panjang, luas, keliling',emblem:'rocket',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_money',island:'schoolmath',pos:38,name:'Uang & Waktu',tag:'Kehidupan sehari-hari',emblem:'car',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_ratio',island:'schoolmath',pos:39,name:'Rasio & Persentase',tag:'Perbandingan',emblem:'sun',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'},
+      {id:'sm_story',island:'schoolmath',pos:40,name:'Soal Cerita',tag:'Penalaran bertahap',emblem:'cat',type:'schoolmath',bg:'#dcecff',border:'#97c5ed'}
     ];
 
     const CHEER_OK = ['✨ Hebat! Benar sekali!', '🌟 Pintar sekali!', '🎉 Keren! Jawabanmu tepat!', '👏 Luar biasa! Mantap!'];
@@ -1046,7 +1066,9 @@
 
     function renderRouteScreen() {
       const p = getActiveProfile();
-      const totalStars = STATIONS.reduce((a,g)=>a+Number(p.levelStars?.[g.id]?.[appData.level]||0),0);
+      const eligible=STATIONS.filter(g=>stationEligible(g,p));
+      const totalStars=eligible.reduce((a,g)=>a+stationStars(p,g),0);
+      document.getElementById("routeMaxStars").textContent=eligible.length*3;
       document.getElementById('routeAvatar').innerHTML = renderSVG(p.avatar, 38);
       document.getElementById('routePlayerName').textContent = p.name;
       document.getElementById('routePlayerAge').textContent = AGE_LABELS[p.age] || p.age;
@@ -1079,8 +1101,9 @@
       document.getElementById('islandTabs').innerHTML = ISLANDS.map(isl => {
         const active = islandSelectedThisVisit && isl.id === appData.activeIsland;
         const islandStations = STATIONS.filter(s => s.island === isl.id);
-        const islandStars = islandStations.reduce((acc, s) => acc + Number(p.levelStars?.[s.id]?.[appData.level]||0), 0);
-        const maxStars = islandStations.length * 3;
+        const available=islandStations.filter(s=>stationEligible(s,p));
+        const islandStars=available.reduce((acc,s)=>acc+stationStars(p,s),0);
+        const maxStars = available.length * 3;
         return `
           <button onclick="selectIsland('${isl.id}')" class="group relative rounded-3xl overflow-hidden border-[3px] text-left transition-all bg-white shadow-sm hover:shadow-lg
             ${active ? 'border-[#246b59] ring-4 ring-emerald-200/70 scale-[1.02] island-active-float' : 'border-white hover:border-emerald-300 opacity-90 hover:opacity-100'}">
@@ -1091,7 +1114,7 @@
             </div>
             <div class="px-3 py-2 flex items-center justify-between gap-1 ${active ? 'bg-[#246b59] text-white' : 'bg-white text-slate-800'}">
               <span class="font-black text-xs sm:text-sm truncate">${isl.label.replace(/^[^\w\s]+\s*/, '')}</span>
-              <span class="text-[11px] font-extrabold opacity-80 shrink-0">${islandStations.length} Pos</span>
+              <span class="text-[11px] font-extrabold opacity-80 shrink-0">${available.length} Pos</span>
             </div>
           </button>`;
       }).join('');
@@ -1108,10 +1131,11 @@
       document.getElementById('islandHeader').innerHTML = `
         <h2 class="text-xl sm:text-2xl font-black text-[#194f41]">${activeIsl.label}</h2>
         <p class="text-xs sm:text-sm font-bold text-emerald-900/75 mt-0.5">${activeIsl.desc}</p>`;
+      if(activeIsl.id==='schoolmath'){document.getElementById('islandHeader').innerHTML += '<div class="sm-class-select" aria-label="Pilih kelas SD">'+Array.from({length:6},(_,i)=>'<button class="'+(smGrade(p)===i+1?'sm-active':'')+'" onclick="setSchoolGrade('+(i+1)+')">Kelas '+(i+1)+'</button>').join('')+'</div><p class="text-xs font-bold mt-2">Kelas memilih cakupan materi · Level 1–10 memilih tantangan · Bintang terpisah per kelas</p>';}
 
-      const list = STATIONS.filter(s => s.island === activeIsl.id);
+      const list = STATIONS.filter(s => s.island === activeIsl.id && stationEligible(s,p));
       document.getElementById('routeStationsGrid').innerHTML = list.map((g, idx) => {
-        const earned = Number(p.levelStars?.[g.id]?.[appData.level]||0);
+        const earned = stationStars(p,g);
         const alignRight = idx % 2 === 1;
         const starsHTML = [1,2,3].map(n => renderSVG(n <= earned ? 'starFilled' : 'starEmpty', 20)).join('');
         return `
@@ -1293,7 +1317,8 @@
       saveData(); syncPromptBtn();
       const st = STATIONS.find(s => s.id === session.stationId);
       if (!st) return;
-      if (st.type === 'expansion') renderExpansion(false);
+      if(st.type==='schoolmath')renderSchoolMath(false);
+      else if (st.type === 'expansion') renderExpansion(false);
       else if (st.type === 'quiz') renderArena(false);
       else if (st.type === 'memory_flip') renderMemoryFlipArena(false);
       else if (st.type === 'memory_pos') renderMemoryPosArena(false);
@@ -1307,7 +1332,7 @@
 
     function startStation(stationId) {
       const st = STATIONS.find(s => s.id === stationId);
-      if (!st) return;
+      if (!st||!stationEligible(st)) return;
       clearTimeout(memState.timer);
       session.stationId = stationId;
       session.runId=(session.runId||0)+1;
@@ -1318,8 +1343,11 @@
       document.getElementById('arenaGameTitle').textContent = st.name;
       document.getElementById('arenaLevelSelect').value = String(appData.level);
       syncPromptBtn();
+      document.getElementById('promptModeBtn').hidden=st.type==='schoolmath';
 
-      if(st.type==='expansion'){
+      if(st.type==='schoolmath'){
+        initSchoolMath(stationId);showScreen('screenArena');renderSchoolMath(true);
+      }else if(st.type==='expansion'){
         initExpansion(stationId);
         showScreen('screenArena');
         renderExpansion(true);
@@ -1340,6 +1368,123 @@
         showScreen('screenArena');
         renderCanvasArena(true);
       }
+    }
+
+    // v4.2: original Singapore Math-inspired exercises, not a reproduction of a textbook.
+    const SM_TOPICS = {
+      sm_bond:1,sm_place:1,sm_add:1,sm_mult:2,sm_div:2,sm_fraction:2,sm_measure:1,sm_money:1,sm_ratio:5,sm_story:1
+    };
+    function smGrade(p=getActiveProfile()){return Math.max(1,Math.min(6,Number(p.schoolGrade)||1));}
+    function setSchoolGrade(v){getActiveProfile().schoolGrade=Math.max(1,Math.min(6,Number(v)||1));saveData();renderRouteScreen();}
+    function stationEligible(st,p=getActiveProfile()){return st.island!=='schoolmath'||smGrade(p)>=SM_TOPICS[st.id];}
+    function stationStars(p,st,lv=appData.level){return Number(st.island==='schoolmath'?p.schoolStars?.[smGrade(p)]?.[st.id]?.[lv]||0:p.levelStars?.[st.id]?.[lv]||0);}
+    const smInt=(a,b)=>a+rand(b-a+1);
+    const smFmt=n=>typeof n==='number'?n.toLocaleString('id-ID'):String(n);
+    const smGcd=(a,b)=>b?smGcd(b,a%b):Math.abs(a);
+    const smFrac=(a,b)=>{const d=smGcd(a,b);return a/d+'/'+b/d;};
+    const smNum=(n)=>String(n);
+    function smSize(g,l){return [10,30,80,150,300,500][g-1]+([2,5,10,20,30,50][g-1])*l;}
+    function smGenerate(id,g,l,round=0){
+      g=Math.max(1,Math.min(6,Math.floor(g)));l=Math.max(1,Math.min(10,Math.floor(l)));
+      if(!(id in SM_TOPICS)||g<SM_TOPICS[id])throw Error('Materi belum tersedia untuk kelas ini');
+      const q={id,g,l,question:'',equation:'',answer:'',explain:'',hint:'',model:null,options:[]};
+      const cap=smSize(g,l);
+      const a=smInt(Math.max(2,Math.floor(cap/5)),Math.max(3,Math.floor(cap/2)));
+      const b=smInt(1,Math.max(2,Math.floor(cap/4)));
+      const num=(v)=>{q.answer=String(v);const step=Math.max(1,Math.floor(Math.abs(v)/8));const vals=[v,v+1,Math.max(0,v-1),v+step,v+2*step,Math.max(0,v-step),v+3*step,v+2];q.options=shuffle([...new Set(vals)].slice(0,Math.min(6,3+Math.floor((l-1)/3))).map(String));};
+      const choices=(ans,ds)=>{q.answer=String(ans);q.options=shuffle([...new Set([q.answer,...ds.map(String)])].slice(0,Math.min(6,3+Math.floor((l-1)/3))));};
+      const part=(units,labels,total)=>({kind:'bar',units,labels,total});
+      if(id==='sm_bond'){
+        const x=g===1?smInt(2,4+l):a,y=g===1?smInt(1,2+l):b,t=x+y,missing=(l+round)%3;
+        if(missing===0){q.question='Dua bagian berisi '+x+' dan '+y+'. Berapa jumlah seluruhnya?';q.equation=x+' + '+y+' = ?';num(t);q.model=part([x,y],[x,y],'?');q.explain=x+' + '+y+' = '+t;}
+        else{q.question='Jumlah seluruhnya '+t+'. Salah satu bagian '+(missing===1?x:y)+'. Berapa bagian lainnya?';q.equation=t+' − '+(missing===1?x:y)+' = ?';num(missing===1?y:x);q.model=part([x,y],missing===1?[x,'?']:['?',y],t);q.explain=t+' − '+(missing===1?x:y)+' = '+q.answer;}
+        q.hint='Jumlah keseluruhan = bagian pertama + bagian kedua.';
+      }else if(id==='sm_place'){
+        const digits=Math.min(g===1?2:g===2?3:g===3?4:g===4?5:6,2+Math.floor((g-1)/1)+Math.floor((l-1)/5));
+        const lo=10**(digits-1),hi=lo+Math.ceil((10**digits-1-lo)*l/10),n=smInt(lo,hi),pos=smInt(0,digits-1),d=Math.floor(n/10**pos)%10,value=d*10**pos;
+        const names=['satuan','puluhan','ratusan','ribuan','puluh ribuan','ratus ribuan'];
+        q.question='Pada bilangan '+smFmt(n)+', berapa nilai angka di tempat '+names[pos]+'?';q.equation=smFmt(n)+' → '+names[pos]+' = ?';num(value);q.model={kind:'place',digits:String(n).split(''),pos,names};q.hint='Kalikan angka dengan nilai tempatnya.';q.explain=d+' × '+smFmt(10**pos)+' = '+smFmt(value)+'.';
+      }else if(id==='sm_add'){
+        const x=a+b,y=b,sub=(l+round)%2===0;
+        q.question=sub?'Toko memiliki '+x+' buku. Terjual '+y+' buku. Berapa buku yang tersisa?':'Rani memiliki '+a+' kelereng. Ia mendapat '+b+' lagi. Berapa jumlah kelerengnya?';
+        q.equation=sub?x+' − '+y+' = ?':a+' + '+b+' = ?';num(sub?x-y:a+b);q.model=part([a,b],sub?['?',b]:[a,b],sub?x:'?');q.hint=sub?'Pisahkan bagian yang terjual dari jumlah awal.':'Gabungkan kedua bagian.';q.explain=q.equation.replace('?',q.answer);
+      }else if(id==='sm_mult'||id==='sm_div'){
+        const group=smInt(2,Math.min(12,2+Math.floor(l/2)+g)),each=smInt(2,Math.min(18,3+l+g)),t=group*each;
+        if(id==='sm_mult'){q.question='Ada '+group+' keranjang. Setiap keranjang berisi '+each+' apel. Berapa apel seluruhnya?';q.equation=group+' × '+each+' = ?';num(t);q.model={kind:'groups',groups:group,each,labels:Array(group).fill(each),total:'?'};q.hint='Hitung jumlah kelompok dikali isi tiap kelompok.';}
+        else{const type=(l+round)%2===0;q.question=type?t+' apel dibagi rata ke '+group+' keranjang. Berapa apel tiap keranjang?':t+' apel dimasukkan ke keranjang, masing-masing '+each+' apel. Berapa keranjang yang diperlukan?';q.equation=t+' ÷ '+(type?group:each)+' = ?';num(type?each:group);q.model={kind:'groups',groups:group,each,labels:type?Array(group).fill('?'):Array(group).fill(each),total:t,hideEach:type,hideGroups:!type};q.hint=type?'Bagikan merata ke kelompok.':'Cari jumlah kelompok dengan isi sama.';}
+        q.explain=q.equation.replace('?',q.answer);
+      }else if(id==='sm_fraction'){
+        const den=smInt(2,Math.min(12,3+g+Math.floor(l/2))),n=smInt(1,den-1);
+        if(g>=4&&l>=4&&round%3===0){
+          const base=g>=5&&l>=7?100:10,pieces=smInt(1,base-1),asDecimal=v=>(v/base).toLocaleString('id-ID',{maximumFractionDigits:2});
+          q.question='Ubah '+pieces+'/'+base+' menjadi bilangan desimal.';q.equation=pieces+' ÷ '+base+' = ?';choices(asDecimal(pieces),[asDecimal(pieces+1),asDecimal(Math.max(0,pieces-1)),asDecimal(Math.min(base,pieces+2)),String(pieces),asDecimal(base-pieces)]);q.model={kind:'decimal',den:base,n:pieces};q.hint='Penyebut 10 berarti persepuluhan, penyebut 100 berarti perseratusan.';q.explain=pieces+'/'+base+' = '+asDecimal(pieces)+'.';
+        }else if(g>=5&&l>=8&&round%3===1){
+          const d1=pick([2,3,4,5]),d2=d1*2,n1=1,n2=smInt(1,d2-2),sum=2*n1+n2,ans=smFrac(sum,d2);
+          q.question='Berapa '+n1+'/'+d1+' + '+n2+'/'+d2+' dalam bentuk paling sederhana?';q.equation=n1+'/'+d1+' + '+n2+'/'+d2+' = ?';choices(ans,[smFrac(n1+n2,d1+d2),smFrac(n1+n2,d2),smFrac(sum+1,d2),smFrac(sum,d2+1)]);q.model={kind:'steps',steps:[{kind:'fraction',den:d1,n:n1},{kind:'fraction',den:d2,n:n2}]};q.hint='Samakan penyebut. Ubah pecahan pertama menjadi pecahan senilai dengan penyebut '+d2+'.';q.explain=n1+'/'+d1+' = '+(2*n1)+'/'+d2+'; '+(2*n1)+'/'+d2+' + '+n2+'/'+d2+' = '+ans+'.';
+        }else if(g>=4&&l>=5){const n2=smInt(1,den-n),total=n+n2;const ans=smFrac(total,den);q.question='Berapa hasil '+n+'/'+den+' + '+n2+'/'+den+' dalam bentuk paling sederhana?';q.equation=n+'/'+den+' + '+n2+'/'+den+' = ?';choices(ans,[smFrac(n+n2,den*2),smFrac(n,den),smFrac(total+1,den),smFrac(total,den+1),smFrac(total+2,den)].filter(x=>x!==ans));q.model={kind:'fraction',den,n,n2};q.hint='Penyebut sama: jumlahkan pembilang, lalu sederhanakan.';q.explain=n+'/'+den+' + '+n2+'/'+den+' = '+total+'/'+den+' = '+ans+'.';}
+        else{q.question='Ada '+den+' bagian sama besar. '+n+' bagian diarsir. Berapa pecahan yang diarsir dalam bentuk paling sederhana?';q.equation='Bagian diarsir ÷ semua bagian = ?';const ans=smFrac(n,den);choices(ans,[smFrac(den-n,den),smFrac(n+1,den),smFrac(n,den+1),smFrac(n,den+2),smFrac(n+2,den)].filter(x=>x!==ans));q.model={kind:'fraction',den,n};q.hint='Pembilang adalah bagian diarsir; penyebut adalah semua bagian.';q.explain=n+'/'+den+' = '+ans+'.';}
+      }else if(id==='sm_measure'){
+        const w=smInt(2,3+l+g),h=smInt(2,4+g+Math.floor(l/2));
+        if(g<=2){q.question='Pita A panjangnya '+w+' cm, pita B '+h+' cm. Berapa panjang dua pita jika disambung?';q.equation=w+' + '+h+' = ? cm';num(w+h);q.model=part([w,h],[w+' cm',h+' cm'],'? cm');q.hint='Jumlahkan panjang dengan satuan sama.';q.explain=w+' + '+h+' = '+(w+h)+' cm.';}
+        else{const area=(l+round)%2===0;q.question='Persegi panjang berukuran '+w+' cm × '+h+' cm. Berapa '+(area?'luasnya dalam cm²':'kelilingnya dalam cm')+'?';q.equation=area?w+' × '+h+' = ? cm²':'2 × ('+w+' + '+h+') = ? cm';num(area?w*h:2*(w+h));q.model={kind:'rectangle',w,h};q.hint=area?'Luas = panjang × lebar.':'Keliling = jumlah keempat sisi.';q.explain=q.equation.replace('?',q.answer);}
+      }else if(id==='sm_money'){
+        if(g>=3&&(round+l)%2===0){const h=smInt(7,14),m=smInt(0,11)*5,delta=smInt(1,2+l)*5,end=h*60+m+delta;const time=(v)=>String(Math.floor(v/60)%24).padStart(2,'0')+':'+String(v%60).padStart(2,'0');q.question='Kegiatan dimulai pukul '+time(h*60+m)+' dan berlangsung '+delta+' menit. Pukul berapa selesai?';q.equation=time(h*60+m)+' + '+delta+' menit = ?';choices(time(end),[time(end+5),time(end-5),time(end+10),time(end+15),time(end-10)]);q.model={kind:'timeline',start:time(h*60+m),delta};q.hint='Tambahkan menit; setiap 60 menit menjadi satu jam.';q.explain='Waktu selesai = '+time(end)+'.';}
+        else{const price=smInt(2,5+l+g)*1000,pay=price+smInt(1,3+l+g)*1000;q.question='Harga buku Rp'+smFmt(price)+'. Dibayar dengan Rp'+smFmt(pay)+'. Berapa uang kembaliannya (rupiah)?';q.equation='Rp'+smFmt(pay)+' − Rp'+smFmt(price)+' = ?';num(pay-price);q.model=part([price,pay-price],['Rp'+smFmt(price),'?'], 'Rp'+smFmt(pay));q.hint='Kembalian = uang yang dibayarkan − harga.';q.explain='Rp'+smFmt(pay-price)+'.';}
+      }else if(id==='sm_ratio'){
+        if((l+round)%2===0){const x=smInt(2,4+g),y=smInt(1,2+l),u=smInt(2,3+l),total=(x+y)*u;q.question='Perbandingan kelereng merah dan biru adalah '+x+':'+y+'. Jumlahnya '+total+'. Berapa kelereng merah?';q.equation=total+' ÷ ('+x+' + '+y+') × '+x+' = ?';num(x*u);q.model=part([x,y],[x+' bagian',y+' bagian'],total);q.hint='Cari nilai satu bagian dengan membagi total dengan jumlah rasio.';q.explain='Satu bagian = '+u+'. Merah = '+x+' × '+u+' = '+q.answer+'.';}
+        else{const pct=pick([10,20,25,30,40,50,60,75,80]),base=smInt(2,5+l+g)*100;const val=base*pct/100;q.question=pct+'% dari '+base+' adalah berapa?';q.equation=pct+'/100 × '+base+' = ?';num(val);q.model=part([pct,100-pct],[pct+'%','Sisa'],base);q.hint='Persen berarti per seratus.';q.explain=pct+' × '+base+' ÷ 100 = '+val+'.';}
+      }else if(id==='sm_story'){
+        if(g<=2){const start=a+b,spent=b,more=smInt(1,2+l);if(l<=3){q.question='Clara memiliki '+start+' stiker. Ia memberikan '+spent+' kepada temannya. Berapa stiker Clara sekarang?';q.equation=start+' − '+spent+' = ?';num(start-spent);q.model=part([a,b],['?',b],start);q.explain=start+' − '+spent+' = '+a+'.';}else{q.question='Clara memiliki '+start+' stiker. Ia memberikan '+spent+', lalu mendapat '+more+' stiker baru. Berapa stiker sekarang?';q.equation=start+' − '+spent+' + '+more+' = ?';num(a+more);q.model={kind:'steps',steps:[part([a,b],['Sisa',b],start),part([a,more],['Sisa',more],'?')]};q.explain=start+' − '+spent+' = '+a+'; '+a+' + '+more+' = '+(a+more)+'.';}q.hint='Urutkan kejadian: kurangi yang diberikan, lalu tambah yang diterima.';}
+        else{const boxes=smInt(2,4+g+Math.floor(l/2)),each=smInt(3,5+l+g),gift=smInt(1,each),total=boxes*each;q.question='Sekolah membeli '+boxes+' kotak pensil, masing-masing berisi '+each+' pensil. Sebanyak '+gift+' pensil diberikan kepada guru. Berapa pensil tersisa?';q.equation=boxes+' × '+each+' − '+gift+' = ?';num(total-gift);q.model={kind:'steps',steps:[{kind:'groups',groups:boxes,each,labels:Array(boxes).fill(each),total:'Jumlah awal'},part([total-gift,gift],['?',gift],'Jumlah awal')]};q.hint='Hitung jumlah pensil dahulu, kemudian kurangi yang diberikan.';q.explain=boxes+' × '+each+' = '+total+'; '+total+' − '+gift+' = '+(total-gift)+'.';}
+      }
+      if(!q.options.includes(q.answer)||q.options.length<2)throw Error('Soal matematika tidak valid: '+id);
+      return q;
+    }
+    let smState=null;
+    function initSchoolMath(id){
+      const grade=smGrade(),level=Number(appData.level);
+      smState={id,grade,level,idx:0,done:false,phase:level<=3?'C':level<=7?'P':'A',hint:false,msg:'',marked:new Set(),questions:Array.from({length:3+Math.floor((level-1)/2)},(_,r)=>smGenerate(id,grade,level,r))};
+    }
+    // Manipulatives are digital representations: tap tiles to mark/cross-count.
+    function smMark(i){if(!smState||smState.done)return;smState.marked.has(i)?smState.marked.delete(i):smState.marked.add(i);renderSchoolMath(false);}
+    function smPhase(v){smState.phase=v;smState.marked.clear();renderSchoolMath(false);}
+    function smHint(){smState.hint=true;renderSchoolMath(false);}
+    function smCurrent(){return smState.questions[smState.idx];}
+    function smSpeak(){if(smState)speak(smCurrent().question);}
+    function smChoose(i){
+      const s=smState,q=smCurrent();if(s.done||!q.options[i])return;
+      if(q.options[i]===q.answer){s.done=true;s.msg='Hebat! Jawaban tepat.';playSound('ding');launchConfetti(12);renderSchoolMath(false);speak('Hebat! Jawaban tepat. '+q.explain);}
+      else{session.mistakes++;s.msg='Belum tepat. Ayo gunakan petunjuk atau model visual.';playSound('try');renderSchoolMath(false);speak('Belum tepat. Ayo coba lagi.');}
+    }
+    function smNext(){if(!smState.done)return;if(smState.idx===smState.questions.length-1){finishStationSession();return;}smState.idx++;Object.assign(smState,{done:false,hint:false,msg:'',marked:new Set(),phase:smState.level<=3?'C':smState.level<=7?'P':'A'});renderSchoolMath(true);}
+    function smModel(m,phase,offset=0){
+      if(!m)return '';
+      const tiles=(n,shift=0)=>'<div class="sm-tiles">'+Array.from({length:n},(_,i)=>'<button type="button" class="sm-tile '+(smState.marked.has(offset+shift+i)?'sm-marked':'')+'" onclick="smMark('+(offset+shift+i)+')" aria-label="Tandai benda '+(i+1)+'">●</button>').join('')+'</div>';
+      if(m.kind==='bar'){
+        const bar='<div class="sm-total">Keseluruhan: '+m.total+'</div><div class="sm-bar">'+m.units.map((n,i)=>'<div style="flex:'+Math.max(1,n)+' 1 0" class="sm-segment '+(i%2?'sm-green':'sm-blue')+'">'+m.labels[i]+'</div>').join('')+'</div>';
+        // Only display known parts as tiles: a missing part must be inferred.
+        return phase==='C'&&m.units.reduce((a,b)=>a+b,0)<=40?'<div class="sm-parts">'+m.units.map((n,i)=>'<div><b>'+m.labels[i]+'</b>'+(m.labels[i]==='?'?' <div class="sm-unknown">?</div>':tiles(n,i*100))+'</div>').join('')+'</div>'+bar:bar;
+      }
+      if(m.kind==='groups'){
+        if(m.hideGroups)return '<div class="sm-total">Keseluruhan: '+m.total+'</div><div class="sm-unknown">? kelompok × '+m.each+'</div>';
+        return '<div class="sm-total">Keseluruhan: '+m.total+'</div><div class="sm-groups">'+m.labels.map((v,i)=>'<div class="sm-group"><b>'+v+'</b>'+(phase==='C'&&!m.hideEach?tiles(m.each,100*i):'')+'</div>').join('')+'</div>';
+      }
+      if(m.kind==='place')return '<div class="sm-place">'+m.digits.map((d,i)=>'<div class="'+(m.digits.length-i-1===m.pos?'sm-highlight':'')+'"><small>'+m.names[m.digits.length-i-1]+'</small><b>'+d+'</b>'+(phase==='C'?tiles(Number(d),100*i):'')+'</div>').join('')+'</div>';
+      if(m.kind==='fraction')return '<div class="sm-fraction">'+Array.from({length:m.den},(_,i)=>'<button class="'+(i<m.n?'sm-blue':i<m.n+(m.n2||0)?'sm-green':'')+' '+(smState.marked.has(offset+i)?'sm-marked':'')+'" onclick="smMark('+(offset+i)+')" aria-label="Bagian '+(i+1)+'">'+(i<m.n+(m.n2||0)?'●':'')+'</button>').join('')+'</div>';
+      if(m.kind==='decimal')return '<div class="sm-grid-area" style="grid-template-columns:repeat(10,1fr)">'+Array.from({length:m.den},(_,i)=>'<button style="background:'+(i<m.n?'#4285c5':'#fff')+'" class="'+(smState.marked.has(offset+i)?'sm-marked':'')+'" onclick="smMark('+(offset+i)+')" aria-label="Bagian '+(i+1)+'"></button>').join('')+'</div><small>'+m.den+' bagian sama besar</small>';
+      if(m.kind==='rectangle')return '<div class="sm-rectangle"><div>'+m.w+' cm</div><div class="sm-grid-area" style="grid-template-columns:repeat('+m.w+',1fr)">'+Array.from({length:m.w*m.h},(_,i)=>'<button class="'+(smState.marked.has(offset+i)?'sm-marked':'')+'" onclick="smMark('+(offset+i)+')" aria-label="Kotak '+(i+1)+'"></button>').join('')+'</div><span>'+m.h+' cm</span></div>';
+      if(m.kind==='timeline')return '<div class="sm-timeline"><b>'+m.start+'</b><span>+'+m.delta+' menit →</span><b>?</b></div>';
+      if(m.kind==='steps')return m.steps.map((step,i)=>'<div class="sm-step"><b>Langkah '+(i+1)+'</b>'+smModel(step,phase,offset+1000*(i+1))+'</div>').join('');
+      return '';
+    }
+    function renderSchoolMath(autoSpeak=false){
+      const s=smState;if(!s)return;const q=smCurrent();
+      document.getElementById('arenaProgressDots').innerHTML=s.questions.map((_,i)=>'<span class="ex-dot '+(i<s.idx||i===s.idx&&s.done?'ex-good':i===s.idx?'ex-current':'')+'">'+(i<s.idx||i===s.idx&&s.done?'✓':i+1)+'</span>').join('');
+      const phase={C:'Benda digital',P:'Model gambar',A:'Simbol'}[s.phase];
+      const model=s.phase==='A'?'':smModel(q.model,s.phase);
+      const buttons=q.options.map((o,i)=>'<button class="sm-answer '+(s.done&&o===q.answer?'sm-correct':'')+'" onclick="smChoose('+i+')" '+(s.done?'disabled':'')+'>'+((/^[0-9]+$/.test(o))?smFmt(Number(o)):o)+'</button>').join('');
+      document.getElementById('arenaHost').innerHTML='<section class="sm-card"><div class="sm-top"><div><small>Matematika SD · Kelas '+s.grade+' · Level '+s.level+'</small><h2>Soal '+(s.idx+1)+' dari '+s.questions.length+'</h2></div><button class="sm-soft" onclick="smSpeak()">🔊 Dengar soal</button></div><p class="sm-question">'+q.question+'</p><div class="sm-phase" role="group" aria-label="Representasi CPA">'+[['C','Benda digital'],['P','Model gambar'],['A','Simbol']].map(([v,t])=>'<button class="'+(s.phase===v?'sm-active':'')+'" aria-pressed="'+(s.phase===v)+'" onclick="smPhase(\''+v+'\')">'+t+'</button>').join('')+'</div>'+(model?'<div class="sm-model">'+model+(s.phase==='C'?'<small>Ketuk benda atau kotak untuk menandai saat menghitung, bila tersedia.</small>':'')+'</div>':'')+'<div class="sm-equation">'+q.equation+'</div><div class="sm-answers">'+buttons+'</div><button class="sm-soft" onclick="smHint()">💡 Petunjuk</button>'+(s.hint?'<p class="sm-hint">'+q.hint+'</p>':'')+(s.msg?'<p class="'+(s.done?'sm-success':'sm-hint')+'">'+s.msg+'</p>':'')+(s.done?'<div class="sm-solution"><b>Pembahasan</b><p>'+q.explain+'</p><button class="sm-next" onclick="smNext()">'+(s.idx===s.questions.length-1?'Selesai & ambil bintang':'Soal berikutnya →')+'</button></div>':'')+'</section>';
+      if(autoSpeak&&userInteracted)smSpeak();
     }
 
     // v4.1 — Cognitive Expansion. Independent mechanics; legacy station IDs and data unchanged.
@@ -2681,6 +2826,7 @@
     function finishStationSession() {
       const p = getActiveProfile();
       const st = STATIONS.find(s => s.id === session.stationId);
+      if(st.type==='schoolmath'&&(!smState||!smState.done||smState.idx!==smState.questions.length-1))return;
       if(st.type==='expansion' && (!exState || exState.completed!==exState.total || !exState.done)) return;
       if(st.type==='quiz' && !session.questions.every((q,i)=>session.answers[i]===q.answer)) {
         session.qIndex=session.questions.findIndex((q,i)=>session.answers[i]!==q.answer);renderArena(true);return;
@@ -2690,10 +2836,15 @@
       }
       const earned = session.mistakes === 0 ? 3 : session.mistakes <= 2 ? 2 : 1;
       if (!p.stars) p.stars = {};
-      p.stars[session.stationId] = Math.max(p.stars[session.stationId] || 0, earned);
-      p.levelStars ||= {};
-      p.levelStars[session.stationId] ||= {};
-      p.levelStars[session.stationId][appData.level] = Math.max(p.levelStars[session.stationId][appData.level] || 0, earned);
+      if(st.type==='schoolmath'){
+        p.schoolStars ||= {};p.schoolStars[smState.grade] ||= {};p.schoolStars[smState.grade][st.id] ||= {};
+        const slot=p.schoolStars[smState.grade][st.id];slot[smState.level]=Math.max(slot[smState.level]||0,earned);
+      }else{
+        p.stars[session.stationId] = Math.max(p.stars[session.stationId] || 0, earned);
+        p.levelStars ||= {};
+        p.levelStars[session.stationId] ||= {};
+        p.levelStars[session.stationId][appData.level] = Math.max(p.levelStars[session.stationId][appData.level] || 0, earned);
+      }
       saveData();
 
       document.getElementById('celTrophyHost').innerHTML = renderSVG('trophy', 84);
